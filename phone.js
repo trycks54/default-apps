@@ -17,6 +17,34 @@
     number.value = number.value.slice(0, -1);
     update();
   };
+  // Each keypad position combines one row and one column frequency.
+  const rows = [697, 770, 852, 941];
+  const columns = [1209, 1336, 1477];
+  let audio;
+  function dialTone(index) {
+    const Context = window.AudioContext || window.webkitAudioContext;
+    if (!Context) return;
+    try {
+      audio ??= new Context();
+      if (audio.state !== 'running') audio.resume().catch(() => {});
+      const start = audio.currentTime;
+      const envelope = audio.createGain();
+      envelope.gain.setValueAtTime(0, start);
+      envelope.gain.linearRampToValueAtTime(.075, start + .004);
+      envelope.gain.setValueAtTime(.075, start + .095);
+      envelope.gain.linearRampToValueAtTime(0, start + .12);
+      envelope.connect(audio.destination);
+      for (const frequency of [rows[Math.floor(index / 3)], columns[index % 3]]) {
+        const oscillator = audio.createOscillator();
+        oscillator.frequency.value = frequency;
+        oscillator.connect(envelope);
+        oscillator.start(start);
+        oscillator.stop(start + .12);
+      }
+    } catch {
+      // Audio may be unavailable in a restricted web view. Keep dialing usable.
+    }
+  }
   const letters = ['', 'ABC', 'DEF', 'GHI', 'JKL', 'MNO', 'PQRS', 'TUV', 'WXYZ', '', '+', ''];
   [...'123456789*0#'].forEach((key, i) => {
     const button = document.createElement('button');
@@ -26,6 +54,7 @@
     button.onpointerdown = () => { down = performance.now(); };
     button.onclick = event => {
       if (number.value.length >= number.maxLength) return;
+      dialTone(i);
       const plus = key === '0' && !number.value && event.detail && performance.now() - down >= 500;
       number.value += plus ? '+' : key;
       update();
