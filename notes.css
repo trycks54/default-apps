@@ -27,6 +27,20 @@ h2{font-size:20px;line-height:25px;letter-spacing:-.35px;margin:28px 0 11px;font
 .note small{font-size:15px;margin-top:3px;color:#9e9ea4;line-height:19px}
 .note img{width:43px;height:43px;border-radius:9px;object-fit:cover}
 footer{position:fixed;bottom:max(42px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(calc(100% - 56px),604px);justify-content:space-between;gap:12px}
+#home{padding-top:130px}
+#home>header{position:fixed;top:var(--top);left:50%;transform:translateX(-50%);width:min(calc(100% - 40px),620px);z-index:2}
+#home>header::before{content:"";position:absolute;inset:calc(-1 * var(--top)) -20px -10px;background:#000;z-index:-1}
+#home h1,#count{
+ position:absolute;left:calc(50% * var(--collapse,0));margin:0;white-space:nowrap;
+ transform:translateX(calc(-50% * var(--collapse,0)));pointer-events:none;
+}
+#home h1{
+ top:calc(67px - 65px * var(--collapse,0));
+ font-size:calc(34px - 19px * var(--collapse,0));
+ line-height:calc(40px - 20px * var(--collapse,0));
+ letter-spacing:calc(-.65px + .65px * var(--collapse,0));
+}
+#count{top:calc(110px - 88px * var(--collapse,0));font-size:calc(15px - 1px * var(--collapse,0))}
 #results{isolation:isolate}
 #home>footer{z-index:3;bottom:max(28px,env(safe-area-inset-bottom))}
 footer .glass{height:48px;min-width:48px}

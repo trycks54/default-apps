@@ -150,6 +150,14 @@ function moveNote(note){
  dialog.showModal()
 }
 $('cancelMove').onclick=()=>$('moveSheet').close()
+const listHeader=document.querySelector('#home>header')
+function updateListHeader(){
+ const progress=Math.min(1,Math.max(0,window.scrollY/88))
+ listHeader.style.setProperty('--collapse',progress)
+}
+window.addEventListener('scroll',updateListHeader,{passive:true})
+updateListHeader()
+
 function render(){
  reveal(null)
  const q=$('query').value.trim().toLowerCase()

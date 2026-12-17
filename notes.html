@@ -32,7 +32,7 @@ svg{width:22px;height:22px;vertical-align:middle;fill:none;stroke:currentColor;s
 #actions button{min-width:65px;font-weight:500}
 #erase{margin-left:auto}
 </style>
-<link rel="stylesheet" href="notes.css?v=overlay1">
+<link rel="stylesheet" href="notes.css?v=header1">
 <section id="gate" class="ak">
 <div id="symbol"></div>
 <h1 id="prompt" aria-live="polite">Create Notes Passcode</h1>
@@ -46,10 +46,11 @@ svg{width:22px;height:22px;vertical-align:middle;fill:none;stroke:currentColor;s
 <div id="warning" role="alert"></div>
 <section id="home">
 
-<header><button class="glass" id="exit" aria-label="Home"></button><button class="glass more" popovertarget="options" aria-label="Options"></button></header>
-<div popover id="options"><button id="sort"></button><button id="lock"></button></div>
-<h1>Notes</h1>
+<header><button class="glass" id="exit" aria-label="Home"></button><button class="glass more" popovertarget="options" aria-label="Options"></button>
+<h1>All iCloud</h1>
 <div id="count"></div>
+</header>
+<div popover id="options"><button id="sort"></button><button id="lock"></button></div>
 <div id="results"></div>
 <div id="undoBar" class="glass" hidden><span role="status">Note deleted</span><button id="undoDelete">Undo</button></div>
 <dialog id="moveSheet" aria-label="Move note">
@@ -235,7 +236,7 @@ function start(){
 
 </script>
 <script src="home-swipe.js"></script>
-<script src="notes.js?v=swipe2"></script>
+<script src="notes.js?v=header1"></script>
 <script>
 installHomeSwipe(() => parent !== window, () => parent.postMessage('notes:home', '*'));
 </script>
