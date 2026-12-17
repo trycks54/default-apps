@@ -81,7 +81,7 @@ body:has(#notes:not([hidden])) #homeButton{height:40px;bottom:var(--aura-keyboar
 #openClock svg{display:block;position:absolute;inset:0;width:100%;height:77%;border-radius:28%;background:linear-gradient(145deg,#252525,#0d0d0d);box-shadow:inset 0 1px 1px #ffffff55}
 #clock{--gold:#ff9f30;--grey:#8e8e93;--line:1px solid #29292b;position:relative;color-scheme:dark;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
 body:has(:is(#clock,#phone):not([hidden])) #homeButton{height:21px}
-body:has(:is(#clock,#phone):not([hidden])) #homeButton:after{opacity:0}
+body:has(:is(#clock,#phone,#notes,#calc):not([hidden])) #homeButton:after{opacity:0}
 .clockPage{position:absolute;inset:0;margin:auto;width:min(100%,550px);overflow:auto;scrollbar-width:none;touch-action:pan-y;padding:max(6.33dvh,env(safe-area-inset-top)) 20px 125px}
 .clockPage header{display:flex;justify-content:flex-end;gap:12px;height:44px}
 .clockPage header button,:is(#phone,#clock) nav{border-radius:50px;background:#212121ed;box-shadow:inset 0 1px 1px #ffffff45,inset 0 -1px 1px #ffffff35}
