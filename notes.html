@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#faf9f5">
+<title>Notes</title>
+<script src="aurakit.js"></script>
+<link rel="stylesheet" href="aurakit-ui.css">
+<script src="aurakit-ui.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#faf9f5;color:#252621;font:16px -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+main{max-width:660px;margin:auto;padding:calc(20px + env(safe-area-inset-top)) 20px 110px}
+button,input,textarea{font:inherit;color:inherit;background:none;border:none;padding:0}
+button{cursor:pointer;touch-action:manipulation;min-height:44px}
+button:active{opacity:.65}
+svg{width:22px;height:22px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+header,footer,label,.line{display:flex;align-items:center;gap:10px}
+h1{font-size:38px;letter-spacing:-1.6px;margin:0 auto 0 0}
+.round{width:44px;border-radius:50%;background:white;box-shadow:0 1px 5px #38280210}
+label{margin:17px 0 0;background:#edede8;color:#73746c;border-radius:15px;padding:0 14px;height:44px}
+input{min-width:0;flex:1;color:#252621;outline:none}
+label:focus-within{box-shadow:0 0 0 2px #d9aa36}
+h2{font-size:20px;letter-spacing:-.5px;margin:25px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.list{background:white;border:1px solid #efeee8;border-radius:20px;overflow:hidden}
+.note{display:flex;align-items:center;text-align:left;width:100%;gap:12px;padding:16px}
+.list .note+.note{border-top:1px solid #efeee9}
+.copy{flex:1;min-width:0}
+b,small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+b{font-size:17px;letter-spacing:-.35px}
+small,time{font-size:14px;color:#777971;margin-top:5px}
+time{font-size:12px;align-self:flex-start;white-space:nowrap;margin-top:3px}
+.badge{display:grid;place-items:center;width:40px;height:40px;border-radius:13px;background:#ffefcb;color:#99670b}
+.c1{background:#e7f0df;color:#46774f}.c2{background:#eee9fa;color:#7655a8}.c3{background:#fde8de;color:#b65938}
+.grid .note{position:relative;display:block;overflow:hidden;padding:16px 15px 78px;border-radius:20px;background:#ffe8a5}
+.grid .note:nth-child(even){background:#dcebdc}
+.grid small{color:#34352cb3}
+.grid .pin{width:16px;height:16px;margin-bottom:10px;transform:rotate(35deg);fill:currentColor}
+.art{position:absolute;bottom:0;left:0;width:100%;height:73px;stroke:none}
+footer{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,660px);padding:14px 21px calc(15px + env(safe-area-inset-bottom));background:#faf9f5ee;backdrop-filter:blur(14px);justify-content:space-between}
+#count{font-size:14px;color:#696a62}
+#new{background:#ffcd46;border-radius:28px;display:flex;align-items:center;gap:8px;padding:0 19px;height:50px;font-weight:600;box-shadow:0 4px 12px #b37d1424}
+#editor header{margin-bottom:26px}
+#back{margin-right:auto;font-weight:600}
+#pin[aria-pressed=true]{background:#ffcd46}
+#delete{color:#c43a2b}
+#title{width:100%;font-size:29px;font-weight:700;letter-spacing:-.7px}
+textarea{display:block;resize:none;width:100%;height:60dvh;outline:none;font-size:18px;line-height:1.55;margin-top:15px}
+#warning{color:#aa3121}
+p{color:#74756c}
+[hidden]{display:none!important}
+@media(max-width:370px){main{padding-inline:12px}.note{padding:12px;gap:8px}.badge{display:none}}
+main{color-scheme:light}
+#gate{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:calc(22px + var(--ak-safe-top)) 16px calc(20px + var(--ak-safe-bottom));color:var(--ak-text);background:radial-gradient(ellipse at 92% 5%,#669fbb 0,transparent 56%),radial-gradient(ellipse at 0 80%,#795797 0,transparent 60%),linear-gradient(145deg,#203453,#25365a 59%,#141932);user-select:none}
+#gate svg{width:30px;height:30px;stroke-width:1.6}
+#gate h1{font-size:23px;letter-spacing:-.5px;font-weight:500;margin:18px 0 6px}
+#hint{font-size:14px;color:#ffffffce;max-width:300px;line-height:1.4;min-height:40px}
+#dots{display:flex;gap:18px;margin:16px 0 clamp(20px,5dvh,52px)}
+#dots i{border:1.5px solid white;border-radius:50%;width:14px;height:14px}
+#dots .filled{background:white}
+#pad{--size:min(21vw,10.2dvh,84px);display:grid;grid-template-columns:repeat(3,var(--size));gap:min(2dvh,18px) min(7vw,32px)}
+#pad .ak-btn{width:var(--size);height:var(--size);border-radius:50%;background:#ffffff28;border:1px solid #ffffff29;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:0;font:400 35px/1 -apple-system,system-ui;touch-action:manipulation}
+#pad .ak-btn:active{background:#ffffff68}
+#pad span{font:600 10px/1.5 system-ui;letter-spacing:2px;padding-left:2px;height:15px}
+#pad button:last-child{grid-column:2}
+#actions{display:flex;width:min(82vw,320px);margin-top:clamp(8px,3dvh,32px);justify-content:space-between}
+#actions button{min-width:65px;font-weight:500}
+#erase{margin-left:auto}
+</style>
+<section id="gate" class="ak">
+<div id="symbol"></div>
+<h1 id="prompt" aria-live="polite">Create Notes Passcode</h1>
+<div id="hint" aria-live="polite"></div>
+<div id="dots" role="status"></div>
+<div id="pad"></div>
+<div id="actions"><button id="skip">Skip</button><button id="erase">Delete</button></div>
+</section>
+<main hidden>
+
+<div id="warning" role="alert"></div>
+<section id="home">
+<header><h1>Notes</h1><button class="round" id="lock"></button><button class="round" id="sort" aria-label="Sort alphabetically"></button></header>
+<label><span id="lens"></span><input id="query" type="search" placeholder="Search notes" aria-label="Search notes"></label>
+<div id="results"></div>
+<footer><span id="count"></span><button id="new">New note</button></footer>
+</section>
+<section id="editor" hidden>
+<header><button id="back">Notes</button><button class="round" id="pin" aria-label="Pin"></button><button class="round" id="share" aria-label="Share"></button><button class="round" id="delete" aria-label="Delete"></button></header>
+<input id="title" placeholder="Title" aria-label="Title">
+<textarea id="body" placeholder="Start writing…" aria-label="Note text"></textarea>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const paths={
+ sort:'M4 6h16M4 12h11M4 18h6',alpha:'M2 16l4-11 4 11M4 12h4M14 8h7l-7 11h7',
+ lens:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',
+ new:'M12 4H5a2 2 0 0 0-2 2v13q0 2 2 2h13q2 0 2-2v-7M9 15l1-4L19 2l3 3-9 9z',
+ pin:'M7 3h10l-2 3v5l4 4H5l4-4V6zM12 15v7',
+ back:'M15 4l-8 8 8 8',share:'M12 15V2m-5 5 5-5 5 5M6 10H4v11h16V10h-2',
+ delete:'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7',
+ page:'M5 3h10l4 4v14H5zM9 11h6m-6 5h5',
+ list:'M3 6l2 2 3-4m3 2h10M3 15l2 2 3-4m3 2h10',
+ music:'M9 17V6l11-3v11M9 17a3 3 0 1 1-3-3h3M20 14a3 3 0 1 1-3-3h3',
+ heart:'M12 21 3 12C-2 4 8 0 12 7c4-7 14-3 9 5z'
+}
+const icon=k=>'<svg aria-hidden="true" class="'+k+'" viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg>'
+for(const k of ['lens','new','back','pin','share','delete']) $(k).insertAdjacentHTML('afterbegin',icon(k))
+const art=[
+'<circle cx="136" cy="24" r="18" fill="#fff6cf"/><path fill="#edb350" d="M0 53 49 12 85 48 117 30 180 70H0"/><path fill="#fff5d0" d="M29 29 49 12 67 30 52 24 46 29 43 24Z"/><path fill="#ce802e" d="M0 42Q50 74 108 46T180 42V75H0"/><path fill="#a45424" d="M0 68Q36 44 96 62T180 51V75H0"/>',
+'<circle cx="48" cy="28" r="20" fill="#f7f5d4"/><path fill="#accba9" d="M0 39Q40 19 90 47T180 30V75H0"/><path fill="#719d7a" d="M0 68Q90 62 132 36T180 24V75H0"/><path fill="#3f7059" d="M0 54Q50 35 108 59T180 50V75H0M125 61l12-32 12 32zM142 60l14-47 14 47z"/>']
+const key='default-apps.notes.v1'
+const main=document.querySelector('main')
+const lockIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="12" rx="3" fill="currentColor"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>'
+$('symbol').innerHTML=$('lock').innerHTML=lockIcon
+let notes=[],current,alpha=false,secret,salt,record,entry='',first='',busy=false
+const encoder=new TextEncoder()
+const random=n=>crypto.getRandomValues(new Uint8Array(n))
+async function derive(code,s){
+ const base=await crypto.subtle.importKey('raw',encoder.encode(code),'PBKDF2',false,['deriveKey'])
+ return crypto.subtle.deriveKey({name:'PBKDF2',salt:s,iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])
+}
+async function persist(data,k,s){
+ if(!k){localStorage.setItem(key,data);return}
+ const iv=random(12)
+ const bytes=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,encoder.encode(data))
+ const next={salt:Array.from(s),iv:Array.from(iv),cipher:Array.from(new Uint8Array(bytes))}
+ localStorage.setItem(key,JSON.stringify(next))
+ record=next
+}
+let pending=Promise.resolve(),failed=false
+function save(){
+ const data=JSON.stringify(notes),k=secret,s=salt
+ pending=pending.then(()=>persist(data,k,s)).then(()=>{
+ failed=false;$('warning').textContent=''
+ }).catch(()=>{failed=true;$('warning').textContent='Changes could not be saved. Keep this page open.'})
+}
+function showNotes(){
+ $('gate').hidden=true
+ main.hidden=false
+ $('lock').ariaLabel=secret?'Lock notes':'Set passcode'
+ render()
+}
+function draw(){
+ $('dots').innerHTML=Array.from({length:6},(_,i)=>'<i class="'+(i<entry.length?'filled':'')+'"></i>').join('')
+ $('dots').ariaLabel=entry.length+' of 6 digits entered'
+ $('erase').disabled=!entry.length
+}
+function gate(message){
+ main.hidden=true
+ $('gate').hidden=false
+ entry=''
+ $('prompt').textContent=record?'Enter Notes Passcode':first?'Confirm Notes Passcode':'Create Notes Passcode'
+ $('hint').textContent=message||(record?'Unlock your notes':first?'Enter the same six digits again.':'Choose a unique six-digit code for Notes. Forgotten codes cannot be recovered.')
+ $('skip').hidden=!!record
+ $('skip').textContent=first?'Start over':'Skip'
+ draw()
+}
+function rejectCode(message){
+ AuraKit.haptics.error()
+ gate(message)
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('dots').animate([0,-12,12,-8,8,0].map(x=>({transform:'translateX('+x+'px)'})),300)
+}
+async function digit(d){
+ if(busy)return
+ entry+=d
+ draw()
+ if(entry.length<6)return
+ if(!record&&!first){first=entry;gate();return}
+ if(!record&&first!==entry){first='';rejectCode('Codes didn’t match. Choose a code again.');return}
+ busy=true
+ try{
+ if(!crypto.subtle){gate('Open over HTTPS or localhost to use a passcode.');return}
+ salt=record?new Uint8Array(record.salt):random(16)
+ const k=await derive(entry,salt)
+ if(record){
+ const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(record.iv)},k,new Uint8Array(record.cipher))
+ notes=JSON.parse(new TextDecoder().decode(plain))
+ }else{
+ await pending
+ await persist(JSON.stringify(notes),k,salt)
+ failed=false
+ $('warning').textContent=''
+ AuraUI.toast('Notes passcode set')
+ }
+ secret=k
+ first=entry=''
+ draw()
+ AuraKit.haptics.success()
+ showNotes()
+ }catch{first='';rejectCode(record?'Couldn’t unlock notes. Check your code.':'Couldn’t save passcode. Check device storage.')}
+ finally{busy=false}
+}
+for(const [i,letters] of ['','ABC','DEF','GHI','JKL','MNO','PQRS','TUV','WXYZ',null].entries()){
+ const b=document.createElement('button'),d=String((i+1)%10)
+ b.className='ak-btn'
+ b.ariaLabel=d
+ b.innerHTML=d+(letters===null?'':'<span>'+letters+'</span>')
+ b.onclick=()=>digit(d)
+ $('pad').append(b)
+}
+$('erase').onclick=()=>{if(!busy){entry=entry.slice(0,-1);draw()}}
+$('skip').onclick=()=>{
+ if(busy||record)return
+ if(first){first='';gate();return}
+ entry='';draw();showNotes()
+}
+document.addEventListener('keydown',e=>{
+ if($('gate').hidden||e.metaKey||e.ctrlKey||e.altKey)return
+ if(/^[0-9]$/.test(e.key))digit(e.key)
+ else if(e.key==='Backspace')$('erase').click()
+ else return
+ e.preventDefault()
+})
+$('lock').onclick=async()=>{
+ if(!secret){gate();return}
+ main.inert=true
+ await pending
+ main.inert=false
+ if(failed)return
+ secret=current=null
+ notes=[]
+ $('results').replaceChildren()
+ $('query').value=$('title').value=$('body').value=''
+ gate()
+}
+function start(){
+ try{
+ const data=JSON.parse(localStorage.getItem(key))
+ if(data&&!Array.isArray(data))record=data
+ else notes=data??[]
+ if(record)gate();else showNotes()
+ }catch{
+ $('hint').textContent='Unable to load notes. Check local storage and reload.'
+ $('pad').hidden=$('actions').hidden=true
+ }
+}
+const day=t=>new Date(t).toDateString()
+const yesterday=new Date()
+yesterday.setDate(yesterday.getDate()-1)
+function render(){
+ const q=$('query').value.trim().toLowerCase()
+ const found=notes.filter(n=>(n.title+' '+n.body).toLowerCase().includes(q))
+ found.sort((a,b)=>alpha?a.title.localeCompare(b.title):b.date-a.date)
+ $('sort').innerHTML=icon(alpha?'alpha':'sort')
+ $('sort').ariaLabel=alpha?'Sort by newest':'Sort alphabetically'
+ $('count').textContent=found.length+(found.length===1?' note':' notes')
+ const root=$('results')
+ root.replaceChildren()
+ if(!found.length)root.innerHTML=q?'<p>No matching notes</p>':'<p>Tap New note to start writing.</p>'
+ const groups=new Map()
+ for(const n of found){
+ const group=n.pin?'Pinned':alpha?'A–Z':day(n.date)===day(Date.now())?'Today':day(n.date)===day(yesterday)?'Yesterday':'Earlier'
+ if(!groups.has(group))groups.set(group,[])
+ groups.get(group).push(n)
+ }
+ for(const name of new Set(['Pinned',...groups.keys()])){
+ if(!groups.has(name))continue
+ const heading=document.createElement('h2'),box=document.createElement('div')
+ heading.textContent=name
+ box.className=name==='Pinned'?'grid':'list'
+ root.append(heading,box)
+ groups.get(name).forEach((n,i)=>{
+ const btn=document.createElement('button')
+ btn.className='note'
+ btn.innerHTML=(n.pin?icon('pin')+'<svg class="art" aria-hidden="true" viewBox="0 0 180 73" preserveAspectRatio="none">'+art[i%2]+'</svg>':'<span class="badge c'+n.color+'">'+icon(['page','list','music','heart'][n.color])+'</span>')+'<div class="copy"><b></b><small></small></div>'+(n.pin?'':'<time></time>')
+ btn.querySelector('b').textContent=n.title.trim()||'Untitled'
+ btn.querySelector('small').textContent=n.body.trim()||'No additional text'
+ if(!n.pin)btn.querySelector('time').textContent=new Date(n.date).toLocaleString(undefined,day(n.date)===day(Date.now())?{hour:'numeric',minute:'2-digit'}:{month:'short',day:'numeric'})
+ btn.onclick=()=>edit(n)
+ box.append(btn)
+ })
+ }
+}
+function edit(n){
+ current=n
+ $('home').hidden=true
+ $('editor').hidden=false
+ $('title').value=n.title
+ $('body').value=n.body
+ $('pin').setAttribute('aria-pressed',n.pin)
+ $('title').focus()
+}
+function update(){
+ current.title=$('title').value
+ current.body=$('body').value
+ current.date=Date.now()
+ if(!notes.includes(current))notes.unshift(current)
+ save()
+}
+function closeNote(){
+ if(!current.title.trim()&&!current.body.trim()){notes=notes.filter(n=>n!==current);save()}
+ $('editor').hidden=true
+ $('home').hidden=false
+ render()
+}
+$('new').onclick=()=>{$('query').value='';edit({title:'',body:'',color:0,pin:false})}
+$('title').onkeydown=e=>{if(e.key==='Enter')$('body').focus()}
+$('body').oninput=$('title').oninput=update
+$('back').onclick=closeNote
+$('pin').onclick=()=>{current.pin=!current.pin;$('pin').setAttribute('aria-pressed',current.pin);update()}
+$('delete').onclick=()=>{
+ if(confirm('Delete this note?')){notes=notes.filter(n=>n!==current);save();closeNote()}
+}
+$('share').onclick=async()=>{
+ const text=[current.title,current.body].filter(Boolean).join('\n\n')
+ if(!text)return
+ try{await AuraKit.share({text})}catch(e){if(e.name!=='AbortError')prompt('Copy your note',text)}
+}
+$('query').oninput=render
+$('sort').onclick=()=>{alpha=!alpha;render()}
+AuraKit.ready().then(()=>document.addEventListener('click',e=>{
+ if(e.target.closest('button'))AuraKit.haptics.tap()
+}))
+start()
+</script>
+</html>

@@ -32,4 +32,18 @@ body.app-open .photo-footer{bottom:var(--swipe-height)}
 @media(max-aspect-ratio:3/5){#homeScreen{max-width:none}}
 @media(min-aspect-ratio:3/5){.camera{max-width:49dvh}}
 #live,#night{opacity:.55}
-body.app-transition :is(#camera,#calc){position:fixed;inset:0;background:#000;z-index:10;pointer-events:none}
+body.app-transition :is(#camera,#calc,#notes,#phone){position:fixed;inset:0;background:#000;z-index:10;pointer-events:none}
+#openNotes{left:7.5%;top:20.25%;height:9.7%}
+#openPhone{left:7.5%;top:88.9%;height:8%}
+#notes{display:block;border:0;width:100%;height:calc(100dvh - var(--swipe-height));background:#faf9f5}
+body:has(#notes:not([hidden])){background:#faf9f5}
+body:has(#notes:not([hidden])) #homeButton:after{background:#222}
+#phone{--key:min(21vw,10.25dvh);--gap:min(6vw,3.1dvh);justify-content:flex-end;padding-bottom:13dvh}
+#number{width:94%;max-width:500px;text-align:center;font:400 min(10vw,5dvh) -apple-system,BlinkMacSystemFont,sans-serif;background:none;color:white;border:none;outline:none;user-select:text;-webkit-user-select:text;margin-bottom:5dvh}
+#dial,#callRow{display:grid;grid-template-columns:repeat(3,var(--key));gap:1.6dvh var(--gap)}
+#dial button,#call{display:flex;flex-direction:column;align-items:center;justify-content:center;height:var(--key);border-radius:50%;background:#303032;font-size:calc(var(--key)*.46);line-height:1}
+#dial small{font-size:calc(var(--key)*.13);letter-spacing:.12em;font-weight:600;color:white;min-height:1em}
+#callRow{margin-top:2.4dvh}
+#call{grid-column:2;background:#30d158;color:white}
+#call:active{filter:brightness(.75)}
+#erase{font-size:calc(var(--key)*.34)}

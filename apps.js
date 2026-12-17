@@ -3,23 +3,29 @@ const $ = selector => document.querySelector(selector);
 const camera = setupCamera();
 const home = $('#homeButton');
 
-let transition;
+const icons = {calc:'#openCalculator', camera:'#openCamera', notes:'#openNotes', phone:'#openPhone'};
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+let transition, active;
 function show(app) {
   transition?.cancel();
   transition = null;
   $('#homeScreen').inert = false;
   document.body.classList.remove('app-transition');
   $('#homeScreen').hidden = !!app;
-  $('#calc').hidden = app !== 'calc';
-  $('#camera').hidden = app !== 'camera';
+  active = app;
+  for (const id of Object.keys(icons)) $('#' + id).hidden = id !== app;
   home.hidden = !app;
   document.body.classList.toggle('app-open', !!app);
   if (app === 'camera') camera.open();
   else camera.close();
 }
 
-$('#openCalculator').onclick = () => show('calc');
-$('#openCamera').onclick = () => show('camera');
+for (const [app, selector] of Object.entries(icons)) {
+  $(selector).onclick = () => {
+    show(app);
+    if (!reduced.matches) animateApp(true);
+  };
+}
 home.onclick = event => { if (event.detail === 0) show(); };
 window.onpagehide = () => show();
 
@@ -37,35 +43,52 @@ function swipe(element, direction, action, tap) {
 }
 function shrinkHome() {
   if (transition || home.hidden) return;
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return show();
+  if (reduced.matches) return show();
+  animateApp(false);
+}
 
-  const panel = $('#camera').hidden ? $('#calc') : $('#camera');
+function animateApp(opening) {
+
+  const panel = $('#' + active);
   const screen = $('#homeScreen');
   screen.inert = true;
   screen.hidden = false;
   home.hidden = true;
   document.body.classList.add('app-transition');
 
-  const icon = $(panel.id === 'camera' ? '#openCamera' : '#openCalculator').getBoundingClientRect();
+  const icon = $(icons[active]).getBoundingClientRect();
   const {left, top, width, height} = panel.getBoundingClientRect();
   const dx = icon.left + icon.width / 2 - left - width / 2;
   const dy = icon.top + icon.height / 2 - top - height / 2;
   const inset = Math.max(0, (height - width) / 2);
-  const animation = transition = panel.animate([
-    {transform:'translate(0,0) scale(1)', clipPath:'inset(0px 0px round 0px)', opacity:1},
+  const full = {transform:'translate(0,0) scale(1)', clipPath:'inset(0px 0px round 0px)', opacity:1};
+  const small = {transform:`translate(${dx}px,${dy}px) scale(${icon.width / width})`,
+    clipPath:`inset(${inset}px 0px round ${width * .23}px)`, opacity:0};
+  const frames = opening ? [small, {opacity:1, offset:.22}, full] : [
+    full,
     {transform:'translate(0,-24px) scale(.91)', clipPath:'inset(0px 0px round 46px)', opacity:1, offset:.17},
-    {opacity:1, offset:.77},
-    {transform:`translate(${dx}px,${dy}px) scale(${icon.width / width})`,
-     clipPath:`inset(${inset}px 0px round ${width * .23}px)`, opacity:0}
-  ], {duration:430, easing:'cubic-bezier(.28,.68,.28,1)', fill:'both'});
+    {opacity:1, offset:.77}, small
+  ];
+  const animation = transition = panel.animate(frames, {
+    duration:430, fill:'both',
+    easing:opening ? 'cubic-bezier(.22,.78,.24,1)' : 'cubic-bezier(.28,.68,.28,1)'
+  });
   animation.onfinish = () => {
-    if (transition === animation) show();
+    if (transition !== animation) return;
+    if (!opening) return show();
+    screen.hidden = true;
+    screen.inert = false;
+    home.hidden = false;
+    document.body.classList.remove('app-transition');
+    animation.cancel();
+    transition = null;
   };
 }
 
 // Keep the lower toolbar swipeable without intercepting its taps.
 function beginSwipe(e){
   if(!e.isPrimary) return;
+    if (e.currentTarget === home) home.setPointerCapture(e.pointerId);
   const track=move=>{
     if(move.pointerId!==e.pointerId) return;
     const rise=e.clientY-move.clientY;

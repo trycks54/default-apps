@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Default Apps</title>
-<link rel="stylesheet" href="style.css?v=swipe1">
+<link rel="stylesheet" href="style.css?v=launch2">
 <link rel="stylesheet" href="camera.css?v=toolbar1">
 <body>
 <main hidden id="camera" class="camera" aria-label="Camera">
@@ -79,11 +79,24 @@
   </main>
 <main id="homeScreen">
   <img src="home.png" loading="lazy" alt="Home screen" draggable="false">
+  <button id="openNotes" aria-label="Notes"></button>
+  <button id="openPhone" aria-label="Phone"></button>
   <button id="openCalculator" aria-label="Calculator"></button>
   <button id="openCamera" aria-label="Camera"></button>
 </main>
 <button id="homeButton" hidden aria-label="Return to Home Screen"></button>
 <section id="calc" hidden><output>0</output><div id="keys"></div></section>
+<section id="phone" hidden aria-label="Phone">
+  <input id="number" type="tel" aria-label="Phone number" autocomplete="off" maxlength="30">
+  <div id="dial"></div>
+  <div id="callRow">
+    <a id="call" aria-label="Call"><svg viewBox="0 0 24 24" fill="currentColor" width="48%"><path d="M6.6 10.8a16 16 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1.1-.2 1.2.4 2.5.6 3.8.6.6 0 1 .4 1 1v3.7c0 .6-.4 1-1 1A17.6 17.6 0 0 1 2.7 3.7c0-.6.4-1 1-1h3.7c.6 0 1 .4 1 1 0 1.3.2 2.6.6 3.8.2.4.1.8-.2 1.1z"/></svg></a>
+    <button id="erase" aria-label="Delete digit" hidden>⌫</button>
+  </div>
+</section>
+<script src="aurakit.js"></script>
+<iframe id="notes" title="Notes" src="notes.html" hidden></iframe>
+<script src="phone.js"></script>
 <script src="camera.js"></script>
-<script src="apps.js?v=swipe1"></script>
+<script src="apps.js?v=launch2"></script>
 </body></html>
