@@ -3,7 +3,7 @@ const $ = selector => document.querySelector(selector);
 const camera = setupCamera();
 const home = $('#homeButton');
 
-const icons = {calc:'#openCalculator', camera:'#openCamera', notes:'#openNotes', phone:'#openPhone'};
+const icons = {calc:'#openCalculator', camera:'#openCamera', notes:'#openNotes', phone:'#openPhone', clock:'#openClock'};
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 let transition, active;
 function show(app) {

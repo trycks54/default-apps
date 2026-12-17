@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Default Apps</title>
-<link rel="stylesheet" href="style.css?v=highSwipe">
+<link rel="stylesheet" href="style.css?v=clock1">
 <link rel="stylesheet" href="camera.css?v=toolbar1">
 <body>
 <main hidden id="camera" class="camera" aria-label="Camera">
@@ -78,7 +78,9 @@
     <input id="cameraInput" type="file" accept="image/*" capture="environment" hidden>
   </main>
 <main id="homeScreen">
-  <img src="home.png" loading="lazy" alt="Home screen" draggable="false">
+  <img src="home.png?v=clock1" alt="Home screen" draggable="false">
+  <time id="statusTime"></time>
+  <button id="openClock" aria-label="Clock"><svg viewBox="0 0 200 200" preserveAspectRatio="none" aria-hidden="true"></svg></button>
   <button id="openNotes" aria-label="Notes"></button>
   <button id="openPhone" aria-label="Phone"></button>
   <button id="openCalculator" aria-label="Calculator"></button>
@@ -108,6 +110,41 @@
 <iframe id="notes" title="Notes" src="notes.html?v=5" hidden></iframe>
 <script src="phone.js"></script>
 <script src="camera.js"></script>
+<section hidden id="clock" aria-label="Clock">
+  <div class="clockPage" id="world">
+    <h1>World Clock</h1>
+    <div id="cities"></div>
+    <label>Add city <select id="zone" aria-label="Add city"></select></label>
+  </div>
+  <div class="clockPage" id="alarm" hidden>
+    <h1>Alarms</h1>
+    <input type="time" id="wake" aria-label="Alarm time">
+    <button id="arm">Set Alarm</button>
+    <p id="alarmState"></p>
+    <small>Keep this page open and awake for alarms and timers.</small>
+  </div>
+  <div class="clockPage" id="stopwatch" hidden>
+    <h1>Stopwatch</h1>
+    <div class="digits" id="elapsed">00:00.00</div>
+    <div class="clockButtons"><button id="lap">Reset</button><button id="runWatch">Start</button></div>
+    <div id="laps"></div>
+  </div>
+  <div class="clockPage" id="timer" hidden>
+    <h1>Timers</h1>
+    <div id="duration"><input aria-label="Hours" value="0"> hr <input aria-label="Minutes" value="5"> min <input aria-label="Seconds" value="0"> sec</div>
+    <div class="digits" id="remaining" hidden></div>
+    <div class="clockButtons"><button id="cancelTimer">Cancel</button><button id="runTimer">Start</button></div>
+    <small>Keep this page open and awake for timers.</small>
+  </div>
+  <nav aria-label="Clock views">
+    <button data-page="world" aria-pressed="true">World Clock</button>
+    <button data-page="alarm">Alarms</button>
+    <button data-page="stopwatch">Stopwatch</button>
+    <button data-page="timer">Timers</button>
+  </nav>
+</section>
+<dialog id="ring"><h2></h2><button>Stop</button></dialog>
+<script src="clock.js"></script>
 <script src="home-swipe.js"></script>
-<script src="apps.js?v=highSwipe"></script>
+<script src="apps.js?v=clock1"></script>
 </body></html>

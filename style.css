@@ -23,7 +23,7 @@ body.app-open .photo-footer{bottom:var(--swipe-height)}
 @media(max-aspect-ratio:3/5){#homeScreen{max-width:none}}
 @media(min-aspect-ratio:3/5){.camera{max-width:49dvh}}
 #live,#night{opacity:.55}
-body.app-transition :is(#camera,#calc,#notes,#phone){position:fixed;inset:0;background:#000;z-index:10;pointer-events:none}
+body.app-transition :is(#camera,#calc,#notes,#phone,#clock){position:fixed;inset:0;background:#000;z-index:10;pointer-events:none}
 #openNotes{left:7.5%;top:20.25%;height:9.7%}
 #openPhone{left:7.5%;top:88.9%;height:8%}
 #notes{display:block;border:0;width:100%;height:calc(100dvh - var(--aura-keyboard-height,0px));background:black}
@@ -55,3 +55,33 @@ body:has(#notes:not([hidden])) #homeButton{height:40px;bottom:var(--aura-keyboar
 #calc [popover] button{display:block;min-height:44px;color:#ffac35;overflow-wrap:anywhere}
 #entries{margin-top:12px}
 @media(max-height:500px){#calc header button{width:32px;height:32px}}
+
+/* The screenshot fills the home panel, including its original status area. */
+#homeScreen{container-type:size}
+#statusTime,#statusTime::before{position:absolute;pointer-events:none}
+#statusTime{left:10.5%;top:1.65%;width:16.5%;height:2.9%;display:grid;place-items:center;font:600 4.2cqw/1 -apple-system,BlinkMacSystemFont,Arial,sans-serif;isolation:isolate}
+#statusTime::before{content:"";inset:0;z-index:-1;background:url("home.png?v=clock1") -10.5cqw -4.05cqh/100cqw 100cqh;filter:blur(.38cqw);mask-image:radial-gradient(ellipse,#000 55%,transparent 72%)}
+#homeScreen #openClock{left:7.75%;top:66.2%;width:15.82%;height:9.45%}
+#openClock svg{display:block;position:absolute;inset:0;width:100%;height:77%;border-radius:28%;background:linear-gradient(145deg,#252525,#0d0d0d);box-shadow:inset 0 1px 1px #ffffff55}
+#clock{padding:max(6.5dvh,env(safe-area-inset-top)) 18px max(56px,env(safe-area-inset-bottom));color-scheme:dark;font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif}
+.clockPage,#clock nav{width:min(100%,520px)}
+.clockPage{flex:1;overflow:auto;touch-action:pan-y;text-align:center}
+.clockPage h1{text-align:left;font-size:34px;letter-spacing:-1px;margin:18px 0 24px}
+#clock nav,.clockButtons{display:flex;justify-content:space-between}
+#clock nav{padding:7px;background:#1c1c1e;border-radius:40px}
+#clock nav button{flex:1;color:#aaa;font-size:12px;font-weight:600;display:grid;justify-items:center;gap:3px;min-height:48px;padding:5px 0}
+#clock nav svg{width:24px;height:24px}
+#clock nav [aria-pressed=true]{color:#ff9f0a;background:#333;border-radius:30px}
+.city,#laps div{display:flex;align-items:center;border-top:1px solid #333;gap:10px;text-align:left;padding:17px 0;font-size:22px}
+.city time,#laps span{margin-left:auto;font-size:clamp(24px,9vw,44px);font-weight:300}
+.city button,#arm,#ring button,#clock label{color:#ff9f0a;padding:10px}
+#clock input,#clock select{border:0;background:#222;color:white;border-radius:14px;padding:12px;font-size:18px;max-width:75%}
+#clock #wake,#duration,.digits{display:block;margin:12dvh auto 8dvh;font:300 min(14vw,72px) -apple-system,BlinkMacSystemFont,Arial,sans-serif;font-variant-numeric:tabular-nums}
+#clock #duration{font-size:16px}
+#duration input{width:19%;text-align:center}
+.clockButtons{margin-bottom:24px}
+.clockButtons button,#ring button{background:#333;border-radius:50%;width:82px;height:82px;outline:2px solid #000;outline-offset:-4px}
+.clockButtons button:last-child{color:#30d158;background:#0b321a}
+.clockButtons button.running{color:#ff453a;background:#391414}
+#ring{background:#181818;border:none;color:white;border-radius:26px;text-align:center;width:min(80vw,320px);padding:24px}
+#ring::backdrop{background:#0009;backdrop-filter:blur(10px)}
