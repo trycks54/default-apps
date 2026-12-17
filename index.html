@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Default Apps</title>
-<link rel="stylesheet" href="style.css?v=notes3">
+<link rel="stylesheet" href="style.css?v=calc1">
 <link rel="stylesheet" href="camera.css?v=toolbar1">
 <body>
 <main hidden id="camera" class="camera" aria-label="Camera">
@@ -85,7 +85,17 @@
   <button id="openCamera" aria-label="Camera"></button>
 </main>
 <button id="homeButton" hidden aria-label="Return to Home Screen"></button>
-<section id="calc" hidden><output>0</output><div id="keys"></div></section>
+<section id="calc" hidden aria-label="Calculator">
+  <header>
+    <button aria-label="Calculation history" popovertarget="calcHistory"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 5v8H6"/></svg></button>
+    <button aria-label="Calculator options" popovertarget="calcOptions"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="4" y="1" width="16" height="22" rx="3"/><rect x="6" y="3" width="12" height="5" rx="1.5" fill="#222"/><path stroke="#222" stroke-width="3" stroke-dasharray=".01 4.4" d="M7.6 11h10M7.6 15h10M7.6 19h10"/></svg></button>
+  </header>
+  <div id="calcHistory" popover><strong>History</strong><div id="entries">No calculations yet</div><button id="clearHistory">Clear History</button></div>
+  <div id="calcOptions" popover><strong>Basic Calculator</strong><button id="grouping">Thousands separators ✓</button></div>
+  <div id="expression"></div>
+  <output>0</output>
+  <div id="keys"></div>
+</section>
 <section id="phone" hidden aria-label="Phone">
   <input id="number" type="tel" aria-label="Phone number" autocomplete="off" maxlength="30">
   <div id="dial"></div>
@@ -98,5 +108,5 @@
 <iframe id="notes" title="Notes" src="notes.html?v=3" hidden></iframe>
 <script src="phone.js"></script>
 <script src="camera.js"></script>
-<script src="apps.js?v=notes4"></script>
+<script src="apps.js?v=calc1"></script>
 </body></html>

@@ -16,6 +16,8 @@ function show(app) {
   // The native keyboard accessory is controlled by the top-level Aura view.
   if (app === 'notes') AuraKit.keyboard.none().catch(() => {});
   else if (active === 'notes') AuraKit.keyboard.restore().catch(() => {});
+  if (app === 'calc') calculate('AC');
+  if (active === 'calc') document.querySelectorAll('#calc :popover-open').forEach(el => el.hidePopover());
   active = app;
   for (const id of Object.keys(icons)) $('#' + id).hidden = id !== app;
   home.hidden = !app;
@@ -121,23 +123,56 @@ const operations = {
   '×': (a,b) => a*b, '÷': (a,b) => a/b
 };
 let value = '0', accumulator, operator, repeat, fresh = true;
+let equation = '', grouping = true;
+const records = [];
+const operationsIcons = {
+  '⌫':'M10 3H20Q22 3 22 5V19Q22 21 20 21H10Q8 21 7 20L1 13Q0 12 1 11L7 4Q8 3 10 3ZM10 8L18 16M18 8L10 16',
+  '±':'M5 22L19 2M2 7H8M5 4V10M16 18H22',
+  '÷':'M3 12H21M11.3 5.5a.7 .7 0 1 0 1.4 0a.7 .7 0 1 0-1.4 0M11.3 18.5a.7 .7 0 1 0 1.4 0a.7 .7 0 1 0-1.4 0',
+  '×':'M5 5L19 19M19 5L5 19','−':'M3 12H21','+':'M3 12H21M12 3V21','=':'M5 8H19M5 16H19'
+};
+function grouped(raw) {
+  if (!grouping || raw.includes('e')) return raw;
+  return raw.replace(/^(-?)([0-9]+)/, (_, sign, digits) =>
+    sign + digits.replace(/\B(?=(\d{3})+(?!\d))/g, ','));
+}
 function format(n) {
   return Number.isFinite(n) ? String(Number(n.toPrecision(12))) : 'Error';
 }
 function press(key) {
   if (key === 'AC' || value === 'Error') {
     value = '0';
+    equation = '';
     operator = repeat = null;
     fresh = true;
     if (!/[0-9.]/.test(key)) return;
   }
+  if (key === 'C') {
+    value = '0';
+    fresh = true;
+    return;
+  }
+  if (key === '⌫') {
+    if (fresh && operator) {
+      value = String(accumulator);
+      operator = null;
+    } else if (!value.includes('e')) {
+      value = value.slice(0,-1);
+      if (!value || value === '-') value = '0';
+    } else value = '0';
+    equation = '';
+    repeat = null;
+    fresh = value === '0';
+    return;
+  }
+  if (key !== '=') equation = '';
   if (/[0-9.]/.test(key)) {
     if (fresh) value = '0';
     repeat = null;
     fresh = false;
     if (key === '.') {
       if (!value.includes('.') && !value.includes('e')) value += '.';
-    } else if (value.length < 12) {
+    } else if (value.length < 12 && !value.includes('e')) {
       value = value === '0' ? key : value + key;
     }
   } else if (key === '±' || key === '%') {
@@ -147,32 +182,77 @@ function press(key) {
     repeat = null;
   } else if (key === '=') {
     if (operator) repeat = {operator, operand: Number(value)};
-    if (repeat) value = format(operations[repeat.operator](operator ? accumulator : Number(value), repeat.operand));
+    if (repeat) {
+      const left = operator ? accumulator : Number(value);
+      const right = repeat.operand;
+      equation = String(left) + repeat.operator + (right < 0 ? '(' + right + ')' : right);
+      value = format(operations[repeat.operator](left, right));
+      if (value !== 'Error') {
+        records.unshift({equation,value});
+        records.length = Math.min(records.length,50);
+      }
+    }
     operator = null;
     fresh = true;
   } else {
     if (operator && !fresh) value = format(operations[operator](accumulator, Number(value)));
+    if (value === 'Error') return;
     accumulator = Number(value);
     operator = key;
     repeat = null;
     fresh = true;
   }
 }
-for (const key of 'AC ± % ÷ 7 8 9 × 4 5 6 − 1 2 3 + 0 . ='.split(' ')) {
+function fitLine(el, text) {
+  el.textContent = text;
+  el.style.fontSize = '';
+  if (el.clientWidth && el.scrollWidth > el.clientWidth)
+    el.style.fontSize = Math.floor(parseFloat(getComputedStyle(el).fontSize)*el.clientWidth/el.scrollWidth)+'px';
+}
+function drawCalc() {
+  const pending = operator && value !== 'Error';
+  const prefix = pending ? grouped(String(accumulator)) + operator : '';
+  fitLine($('#expression'), equation.replace(/[-0-9.]+(?:e[+-]?\d+)?/g, grouped));
+  fitLine($('#calc output'), prefix + (pending && fresh ? '' : grouped(value)));
+  $('#keys').children[1].textContent = fresh || value === 'Error' ? 'AC' : 'C';
+}
+function calculate(key) {
+  press(key);
+  drawCalc();
+}
+for (const key of '⌫ AC % ÷ 7 8 9 × 4 5 6 − 1 2 3 + ± 0 . ='.split(' ')) {
   const button = document.createElement('button');
-  button.textContent = key;
-  button.onclick = () => {
-    press(key);
-    const output = $('output');
-    output.textContent = value;
-    output.style.fontSize = '';
-    while (output.scrollWidth > output.clientWidth && parseFloat(getComputedStyle(output).fontSize) > 10)
-      output.style.fontSize = (parseFloat(getComputedStyle(output).fontSize)-2)+'px';
-    for (const item of $('#keys').children)
-      item.classList.toggle('selected', fresh && operator === item.textContent);
-  };
+  if (operationsIcons[key]) {
+    button.setAttribute('aria-label', key === '⌫' ? 'Backspace' : key);
+    button.innerHTML = '<svg viewBox="0 0 24 24"><path d="'+operationsIcons[key]+'"/></svg>';
+  } else button.textContent = key;
+  button.onclick = () => calculate(key === 'AC' ? button.textContent : key);
   $('#keys').append(button);
 }
+$('#grouping').onclick = () => {
+  grouping = !grouping;
+  $('#grouping').textContent = 'Thousands separators' + (grouping ? ' ✓' : '');
+  $('#calcOptions').hidePopover();
+  drawCalc();
+};
+function renderHistory() {
+  const entries = $('#entries');
+  entries.textContent = records.length ? '' : 'No calculations yet';
+  for (const record of records) {
+    const row = document.createElement('button');
+    row.textContent = record.equation + ' = ' + grouped(record.value);
+    row.onclick = () => {
+      press('AC');
+      ({value,equation} = record);
+      drawCalc();
+      $('#calcHistory').hidePopover();
+    };
+    entries.append(row);
+  }
+}
+$('#calcHistory').onbeforetoggle = renderHistory;
+$('#clearHistory').onclick = () => { records.length = 0; renderHistory(); };
+window.addEventListener('resize', () => { if (active === 'calc') drawCalc(); });
 
 // Aura reports keyboard geometry in the top-level web view.
 AuraKit.keyboard.watch().catch(() => {});
