@@ -33,13 +33,13 @@ paths.folder='M2 6q0-2 2-2h5l3 2h8q2 0 2 2v10q0 2-2 2H4q-2 0-2-2zM2 9h20'
 let openRow=null
 function reveal(item){
  if(openRow){
-  openRow.classList.remove('revealed')
+  openRow.settle(false)
   openRow.lastChild.inert=true
   openRow.firstChild.setAttribute('aria-expanded','false')
  }
  openRow=item
  if(item){
-  item.classList.add('revealed')
+  item.settle(true)
   item.lastChild.inert=false
   item.firstChild.setAttribute('aria-expanded','true')
  }
@@ -67,30 +67,56 @@ function actionRow(row,n){
  row.onkeydown=e=>{
   if(e.key==='ArrowLeft'){reveal(item);actions.firstChild.focus()}
  }
- let drag,swiped=false
+ // The trailing action grows first as the finger uncovers each slot.
+ let drag,swiped=false,progress=0,frame
+ function paint(position){
+  progress=position
+  item.style.setProperty('--slide',position)
+  item.classList.toggle('sliding',position>0)
+ }
+ item.settle=open=>{
+  cancelAnimationFrame(frame)
+  item.classList.toggle('revealed',open)
+  const from=progress,target=open?1:0
+  if(from===target||matchMedia('(prefers-reduced-motion: reduce)').matches)return paint(target)
+  const start=performance.now()
+  function step(now){
+   const t=Math.min(1,(now-start)/340)
+   if(t>=1||!item.isConnected)return paint(target)
+   const spring=1-Math.exp(-6*t)*(Math.cos(8*t)+.75*Math.sin(8*t))
+   paint(Math.max(0,from+(target-from)*spring))
+   frame=requestAnimationFrame(step)
+  }
+  frame=requestAnimationFrame(step)
+ }
  row.onpointerdown=e=>{
   if(!e.isPrimary||e.button!==0)return
   swiped=false
-  drag={x:e.clientX,y:e.clientY,id:e.pointerId,offset:item===openRow?actions.offsetWidth:0}
+  drag={x:e.clientX,y:e.clientY,id:e.pointerId,width:actions.offsetWidth}
   row.setPointerCapture(e.pointerId)
  }
  row.onpointermove=e=>{
   if(e.pointerId!==drag?.id)return
   const dx=drag.x-e.clientX
   if(!swiped){
-   if(Math.abs(dx)<8||Math.abs(dx)<=Math.abs(e.clientY-drag.y))return
+   if(Math.abs(dx)<6||Math.abs(dx)<=Math.abs(e.clientY-drag.y))return
+   cancelAnimationFrame(frame)
+   drag.offset=progress
    swiped=true
   }
-  const offset=Math.min(actions.offsetWidth,Math.max(0,drag.offset+dx))
-  row.style.transition='none'
-  row.style.transform='translateX(-'+offset+'px)'
+  const next=Math.max(0,drag.offset+dx/drag.width)
+  paint(next>1?1+.14*(1-Math.exp(1-next)):next)
  }
  row.onpointerup=row.onpointercancel=e=>{
   if(e.pointerId!==drag?.id)return
-  row.style.transition=row.style.transform=''
-  if(swiped&&e.type==='pointerup'){
+  if(swiped){
    const dx=drag.x-e.clientX
-   reveal((drag.offset?dx>-30:dx>36)?item:null)
+   const open=e.type==='pointercancel'?item===openRow:
+    (item===openRow?dx>-30:dx>36)
+   if(openRow===item&&open)item.settle(true)
+   else if(open)reveal(item)
+   else if(openRow===item)reveal(null)
+   else item.settle(false)
   }
   drag=null
  }
@@ -221,12 +247,28 @@ $('body').oninput=$('title').oninput=update
 $('done').onclick=finish
 $('back').onclick=closeNote
 $('pin').onclick=()=>{current.pin=!current.pin;update()}
+let undoTimer
+function clearUndo(){
+ clearTimeout(undoTimer)
+ $('undoBar').hidden=true
+ $('undoDelete').onclick=null
+}
 function deleteNote(note){
- if(!confirm('Delete this note?'))return
- notes=notes.filter(n=>n!==note)
+ const index=notes.indexOf(note)
+ if(index===-1){closeNote();return}
+ notes.splice(index,1)
  save()
  if($('editor').hidden)render()
  else closeNote()
+ clearUndo()
+ $('undoBar').hidden=false
+ $('undoDelete').onclick=()=>{
+  clearUndo()
+  notes.splice(index,0,note)
+  save()
+  render()
+ }
+ undoTimer=setTimeout(clearUndo,6000)
 }
 async function shareNote(note){
  const text=[note.title,note.body].filter(Boolean).join('\n\n')

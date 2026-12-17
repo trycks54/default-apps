@@ -71,10 +71,10 @@ dialog button{display:inline-block;width:50%;color:var(--gold)}
 }
 .noteItem{position:relative;--action:min(50px,12vw);--tray:calc(3 * var(--action) + 40px)}
 .noteItem+.noteItem:before{content:"";position:absolute;z-index:2;inset:0 20px auto 28px;height:1px;background:#39393c;pointer-events:none}
-.noteItem.revealed:before,.revealed+.noteItem:before{display:none}
-.note{position:relative;z-index:1;touch-action:pan-y;user-select:none;-webkit-user-select:none;padding:0 20px 0 clamp(16px,6.5vw,28px);background:#1c1c1e;transition:transform .2s ease,border-radius .2s}
+.noteItem.sliding:before,.sliding+.noteItem:before{display:none}
+.note{position:relative;z-index:1;touch-action:pan-y;user-select:none;-webkit-user-select:none;padding:0 20px 0 clamp(16px,6.5vw,28px);background:#1c1c1e;transform:translateX(calc(-1 * var(--slide,0) * var(--tray)));border-radius:0 min(28px,calc(100px * var(--slide,0))) min(28px,calc(100px * var(--slide,0))) 0}
 .note .folder{display:inline-block;vertical-align:-2px;width:16px;height:16px;margin-right:4px}
-.revealed .note{transform:translateX(calc(-1 * var(--tray)));border-radius:0 28px 28px 0;background:#2c2c2e}
+.sliding .note{background:#2c2c2e}
 .rowActions{position:absolute;inset:0 0 0 auto;width:var(--tray);display:flex;justify-content:space-evenly}
 .rowActions button{min-width:0;align-content:center;gap:5px;color:#929298;font-size:13px}
 .rowActions span{display:grid;place-items:center;width:var(--action);height:var(--action);border-radius:50%;color:white;background:#3294ff}
@@ -88,5 +88,9 @@ dialog button{display:inline-block;width:50%;color:var(--gold)}
 #newFolder input{min-width:0;background:#111;padding:10px;border-radius:12px}
 #newFolder button{width:70px}
 #moveSheet::backdrop{background:#0009}
-@media(prefers-reduced-motion:reduce){.note{transition:none}}
-.revealed .note>*{opacity:0}
+.rowActions button{--slot:2;transform:scale(clamp(0,calc(3.4 * var(--slide,0) - var(--slot) - .35),1));transform-origin:50% 45%}
+.rowActions button:nth-child(2){--slot:1}
+.rowActions button:last-child{--slot:0}
+#undoBar{position:fixed;bottom:105px;left:50%;transform:translateX(-50%);z-index:4;padding:2px 20px;gap:22px;white-space:nowrap}
+#undoDelete{color:var(--gold);font-weight:600}
+.noteItem .note>*{opacity:clamp(0,calc(5 - 5 * var(--slide,0)),1)}
