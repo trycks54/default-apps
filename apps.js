@@ -97,29 +97,10 @@ function animateApp(opening) {
   };
 }
 
-// Keep the lower toolbar swipeable without intercepting its taps.
-function beginSwipe(e){
-  if(!e.isPrimary) return;
-  if (e.currentTarget === home) home.setPointerCapture(e.pointerId);
-  const track=move=>{
-    if(move.pointerId!==e.pointerId) return;
-    const rise=e.clientY-move.clientY;
-    if(rise>24 && rise>Math.abs(move.clientX-e.clientX)){
-      stop();
-      shrinkHome();
-    }
-  };
-  function stop(){
-    window.removeEventListener('pointermove',track);
-    window.removeEventListener('pointerup',stop);
-    window.removeEventListener('pointercancel',stop);
-  }
-  window.addEventListener('pointermove',track);
-  window.addEventListener('pointerup',stop);
-  window.addEventListener('pointercancel',stop);
-}
-home.onpointerdown=beginSwipe;
-$('.bottombar').addEventListener('pointerdown',beginSwipe);
+installHomeSwipe(() => !!active && !transition, shrinkHome);
+home.onpointerdown = e => {
+  if (e.isPrimary) home.setPointerCapture(e.pointerId);
+};
 
 swipe($('#still'), 1, () => $('#photoBack').click(),
   () => document.body.classList.toggle('photo-clean'));

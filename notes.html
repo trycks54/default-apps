@@ -226,5 +226,9 @@ function start(){
 }
 
 </script>
+<script src="home-swipe.js"></script>
 <script src="notes.js"></script>
+<script>
+installHomeSwipe(() => parent !== window, () => parent.postMessage('notes:home', '*'));
+</script>
 </html>
