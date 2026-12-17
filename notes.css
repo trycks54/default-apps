@@ -27,7 +27,7 @@ h2{font-size:20px;line-height:25px;letter-spacing:-.35px;margin:28px 0 11px;font
 .note b{font-size:17px;font-weight:600;line-height:23px}
 .note small{font-size:15px;margin-top:3px;color:#9e9ea4;line-height:19px}
 .note img{width:43px;height:43px;border-radius:9px;object-fit:cover}
-footer{position:fixed;bottom:max(28px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(calc(100% - 56px),604px);justify-content:space-between;gap:12px}
+footer{position:fixed;bottom:max(42px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(calc(100% - 56px),604px);justify-content:space-between;gap:12px}
 footer .glass{height:48px;min-width:48px}
 label{flex:1;gap:9px;padding:0 12px;min-width:0}
 #query{flex:1;min-width:0;font-size:17px;outline:none}
@@ -43,7 +43,7 @@ textarea{resize:none;line-height:1.45;font-size:17px;min-height:calc(100dvh - 27
 .editing :is(#done,#format,#table){display:grid}
 #done{background:#e7af04;box-shadow:inset 0 0 0 1px #ffcf21}
 #done svg{stroke-width:2.5}
-.editing footer{bottom:8px;width:min(calc(100% - 16px),644px)}
+.editing footer{bottom:42px;width:min(calc(100% - 16px),644px)}
 .editing #tools{width:100%}
 #format{font-size:22px}
 #pictures img{max-width:100%;border-radius:12px}
@@ -57,7 +57,7 @@ dialog button{display:inline-block;width:50%;color:var(--gold)}
 @media(pointer:fine) and (min-height:500px){
  .editing{--keys:min(37.8dvh,352px);padding-bottom:var(--keys)}
  .editing footer{bottom:calc(var(--keys) + 8px)}
- .editing #keyboard{position:fixed;bottom:0;left:50%;transform:translateX(-50%);display:grid;width:min(100%,660px);height:var(--keys);background:#202020;border-radius:32px 32px 0 0;padding:2.6dvh 7px 5px;grid-template-rows:.85fr repeat(4,1fr) 1.4fr;gap:min(1.2dvh,11px);box-shadow:inset 0 1px 1px #ffffff47}
+ .editing #keyboard{position:fixed;bottom:0;left:50%;transform:translateX(-50%);display:grid;width:min(100%,660px);height:var(--keys);background:#202020;border-radius:32px 32px 0 0;padding:2.6dvh 7px 40px;grid-template-rows:.85fr repeat(4,1fr) 1.4fr;gap:min(1.2dvh,11px);box-shadow:inset 0 1px 1px #ffffff47}
  #keyboard div{display:flex;gap:1.45%;justify-content:center}
  #keyboard button{flex:1;min-width:0;min-height:0;font-size:min(5.6vw,2.95dvh,26px);background:#434343;border-radius:10px}
  #keyboard div:first-child button{font-size:min(5vw,2.5dvh)}

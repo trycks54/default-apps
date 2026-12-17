@@ -14,8 +14,13 @@ function show(app) {
   $('#homeScreen').hidden = !!app;
   if (active === "notes" && !app) $("#notes").contentWindow.postMessage("notes:reset", "*");
   // The native keyboard accessory is controlled by the top-level Aura view.
-  if (app === 'notes') AuraKit.keyboard.none().catch(() => {});
-  else if (active === 'notes') AuraKit.keyboard.restore().catch(() => {});
+  if (app === 'notes') {
+    AuraKit.keyboard.none().catch(() => {});
+    AuraKit.systemGestures.defer(['bottom']).catch(() => {});
+  } else if (active === 'notes') {
+    AuraKit.keyboard.restore().catch(() => {});
+    AuraKit.systemGestures.reset().catch(() => {});
+  }
   if (app === 'calc') calculate('AC');
   if (active === 'calc') document.querySelectorAll('#calc :popover-open').forEach(el => el.hidePopover());
   active = app;
@@ -50,6 +55,7 @@ function swipe(element, direction, action, tap) {
 function shrinkHome() {
   if (transition || home.hidden) return;
   if (reduced.matches) return show();
+  if (active === 'notes') AuraKit.keyboard.hide().catch(() => {});
   animateApp(false);
 }
 
@@ -94,7 +100,7 @@ function animateApp(opening) {
 // Keep the lower toolbar swipeable without intercepting its taps.
 function beginSwipe(e){
   if(!e.isPrimary) return;
-    if (e.currentTarget === home) home.setPointerCapture(e.pointerId);
+  if (e.currentTarget === home) home.setPointerCapture(e.pointerId);
   const track=move=>{
     if(move.pointerId!==e.pointerId) return;
     const rise=e.clientY-move.clientY;

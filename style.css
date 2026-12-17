@@ -27,9 +27,7 @@ body.app-transition :is(#camera,#calc,#notes,#phone){position:fixed;inset:0;back
 #openNotes{left:7.5%;top:20.25%;height:9.7%}
 #openPhone{left:7.5%;top:88.9%;height:8%}
 #notes{display:block;border:0;width:100%;height:calc(100dvh - var(--aura-keyboard-height,0px));background:black}
-body:has(#notes:not([hidden])) #homeButton{height:24px}
-body:has(#notes:not([hidden])) #homeButton:after{opacity:0}
-.aura-keyboard-visible body:has(#notes:not([hidden])) #homeButton{display:none}
+body:has(#notes:not([hidden])) #homeButton{height:40px;bottom:var(--aura-keyboard-height,0px)}
 #phone{--key:min(21vw,10.25dvh);--gap:min(6vw,3.1dvh);justify-content:flex-end;padding-bottom:13dvh}
 #number{width:94%;max-width:500px;text-align:center;font:400 min(10vw,5dvh) -apple-system,BlinkMacSystemFont,sans-serif;background:none;color:white;border:none;outline:none;user-select:text;-webkit-user-select:text;margin-bottom:5dvh}
 #dial,#callRow{display:grid;grid-template-columns:repeat(3,var(--key));gap:1.6dvh var(--gap)}
