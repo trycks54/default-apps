@@ -13,6 +13,9 @@ function show(app) {
   document.body.classList.remove('app-transition');
   $('#homeScreen').hidden = !!app;
   if (active === "notes" && !app) $("#notes").contentWindow.postMessage("notes:reset", "*");
+  // The native keyboard accessory is controlled by the top-level Aura view.
+  if (app === 'notes') AuraKit.keyboard.none().catch(() => {});
+  else if (active === 'notes') AuraKit.keyboard.restore().catch(() => {});
   active = app;
   for (const id of Object.keys(icons)) $('#' + id).hidden = id !== app;
   home.hidden = !app;
