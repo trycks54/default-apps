@@ -1,0 +1,250 @@
+'use strict'
+Object.assign(paths,{
+ mic:'M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0zM5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8',
+ check:'M9 6a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0M4 6l1 1 2-3M9 18a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0M13 6h9m-9 12h9',
+ clip:'M20 11 10 21a5.5 5.5 0 0 1-8-8L13 2a4 4 0 0 1 6 6L9 18a2 2 0 0 1-3-3l8-8',
+ draw:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M8 21l1.5-8h5l1.5 8M10 13l2-6 2 6',
+ table:'M3 4h18q2 0 2 2v12q0 2-2 2H3q-2 0-2-2V6q0-2 2-2M1 10h22M1 15h22M12 4v16',
+ done:'M4 13l6 7L20 4'
+})
+for(const id of ['lens','mic','new','back','share','done','check','clip','table','draw']) $(id).innerHTML=icon(id)
+$('exit').innerHTML=icon('back')
+$('compose').innerHTML=icon('new')
+$('exit').onclick=()=>parent.postMessage('notes:home','*')
+
+// Only initialize a new library. An existing empty array means the user cleared it.
+function starterNotes(){
+ return [
+  ['Weekend plans','Visit the market',3],['xmas gift list','Wrapping paper',5],['Reading list','Short stories',7],
+  ['A quick brown fox jumps over the lazy dog','Typing practice',11],['goat','',14],['apple','banana',19],
+  ['Travel ideas','Canada',22],['bike','Check tire pressure',26],['New Note','',38]
+ ].map(([title,body,days])=>({title,body,pin:false,date:Date.now()-days*86400000}))
+}
+function groupFor(n){
+ const date=new Date(n.date),today=new Date()
+ const midnight=d=>Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())
+ const days=(midnight(today)-midnight(date))/86400000
+ const group=days<=0?'Today':days===1?'Yesterday':days<=7?'Previous 7 Days':days<=30?'Previous 30 Days':
+ date.toLocaleString('en-US',date.getFullYear()===today.getFullYear()?{month:'long'}:{month:'long',year:'numeric'})
+ const label=date.toLocaleString('en-US',days<=0?{hour:'numeric',minute:'2-digit'}:days<7?{weekday:'long'}:{dateStyle:'short'})
+ return [n.pin?'Pinned':alpha?'A–Z':group,label]
+}
+function render(){
+ const q=$('query').value.trim().toLowerCase()
+ const found=notes.filter(n=>(n.title+' '+n.body).toLowerCase().includes(q))
+ found.sort((a,b)=>Number(!!b.pin)-Number(!!a.pin)||(alpha?a.title.localeCompare(b.title):b.date-a.date))
+ $('sort').textContent=alpha?'Sort by newest':'Sort alphabetically'
+ $('lock').textContent=secret?'Lock notes':'Set passcode'
+ $('count').textContent=found.length+(found.length===1?' Note':' Notes')
+ const root=$('results')
+ root.replaceChildren()
+ if(!found.length) root.textContent=q?'No matching notes':''
+ let last,box
+ for(const n of found){
+  const [group,label]=groupFor(n)
+  if(group!==last){
+   const heading=document.createElement('h2')
+   heading.textContent=last=group
+   box=document.createElement('div')
+   box.className='group'
+   root.append(heading,box)
+  }
+  const row=document.createElement('button')
+  row.className='note'
+  row.innerHTML='<div><b></b><small></small></div>'
+  row.querySelector('b').textContent=n.title.trim()||n.body.trim().split('\n')[0]||'New Note'
+  row.querySelector('small').textContent=label+'  '+(n.body.trim()||(n.image?'1 attachment':'No additional text'))
+  if(n.image) row.append(picture(n))
+  row.onclick=()=>edit(n)
+  box.append(row)
+ }
+}
+function picture(n){
+ const img=new Image()
+ img.src=n.image
+ img.alt='Note attachment'
+ return img
+}
+function refresh(){
+ $('share').disabled=$('compose').disabled=!current.title.trim()&&!current.body.trim()&&!current.image
+ $('pin').textContent=current.pin?'Unpin':'Pin'
+ $('stamp').textContent=new Date(current.date).toLocaleString('en-US',{dateStyle:'long',timeStyle:'short'})
+ $('body').style.fontSize=current.large?'23px':''
+ $('body').style.height='auto'
+ $('body').style.height=$('body').scrollHeight+'px'
+}
+function edit(n){
+ current=n
+ $('home').hidden=true
+ $('editor').hidden=false
+ $('title').value=n.title
+ $('body').value=n.body
+ $('pictures').replaceChildren(...(n.image?[picture(n)]:[]))
+ refresh()
+ window.scrollTo(0,0)
+}
+function update(){
+ current.title=$('title').value
+ current.body=$('body').value
+ current.date=Date.now()
+ refresh()
+ if($('compose').disabled) notes=notes.filter(n=>n!==current)
+ else if(!notes.includes(current)) notes.unshift(current)
+ save()
+}
+function finish(){
+ document.activeElement.blur()
+ $('editor').classList.remove('editing')
+}
+function closeNote(){
+ finish()
+ $('editor').hidden=true
+ $('home').hidden=false
+ render()
+}
+$('new').onclick=$('compose').onclick=()=>{
+ finish()
+ $('query').value=''
+ edit({title:'',body:'',date:Date.now(),pin:false})
+}
+$('paper').addEventListener('focusin',()=>$('editor').classList.add('editing'))
+$('body').onpointerdown=e=>{
+ if(!$('title').value&&!$('body').value&&!$('editor').classList.contains('editing')){
+  e.preventDefault()
+  $('title').focus()
+ }
+}
+$('title').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('body').focus()}}
+$('body').onkeydown=e=>{
+ if(e.key==='Backspace'&&!$('body').value){e.preventDefault();$('title').focus()}
+}
+$('body').oninput=$('title').oninput=update
+$('done').onclick=finish
+$('back').onclick=closeNote
+$('pin').onclick=()=>{current.pin=!current.pin;update()}
+$('delete').onclick=()=>{
+ if(confirm('Delete this note?')){notes=notes.filter(n=>n!==current);save();closeNote()}
+}
+$('share').onclick=async()=>{
+ const text=[current.title,current.body].filter(Boolean).join('\n\n')
+ if(!text)return
+ try{await AuraKit.share({text})}catch(e){if(e.name!=='AbortError')prompt('Copy your note',text)}
+}
+$('query').oninput=render
+$('sort').onclick=()=>{alpha=!alpha;render()}
+document.querySelectorAll('[popover]').forEach(menu=>menu.onclick=()=>menu.hidePopover())
+$('tools').onmousedown=e=>e.preventDefault()
+function insertText(text){
+ const field=$('body')
+ field.focus()
+ field.setRangeText(text,field.selectionStart,field.selectionEnd,'end')
+ update()
+}
+$('check').onclick=()=>insertText(($('body').selectionStart?'\n':'')+'☐ ')
+$('table').onclick=()=>insertText('\nColumn 1  |  Column 2\n──────────────\n')
+$('format').onclick=()=>{current.large=!current.large;update();$('body').focus()}
+$('clip').onclick=()=>$('file').click()
+function attach(canvas){
+ current.image=canvas.toDataURL('image/jpeg',.8)
+ $('pictures').replaceChildren(picture(current))
+ update()
+}
+$('file').onchange=async event=>{
+ const file=event.target.files[0],note=current
+ if(!file)return
+ event.target.value=''
+ const img=new Image()
+ img.src=URL.createObjectURL(file)
+ try{
+  await img.decode()
+  if(current!==note)return
+  const canvas=document.createElement('canvas')
+  const scale=Math.min(1,1024/Math.max(img.width,img.height))
+  canvas.width=img.width*scale
+  canvas.height=img.height*scale
+  canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height)
+  attach(canvas)
+ }catch{AuraUI.toast('Unable to load image')}
+ finally{URL.revokeObjectURL(img.src)}
+}
+const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d')
+$('draw').onclick=()=>{
+ ctx.fillStyle='black'
+ ctx.fillRect(0,0,720,720)
+ ctx.strokeStyle='#ffc400'
+ ctx.lineWidth=4
+ $('sketch').showModal()
+}
+canvas.onpointerdown=e=>{
+ canvas.setPointerCapture(e.pointerId)
+ ctx.beginPath()
+ ctx.moveTo(e.offsetX*720/canvas.clientWidth,e.offsetY*720/canvas.clientWidth)
+}
+canvas.onpointermove=e=>{
+ if(!canvas.hasPointerCapture(e.pointerId))return
+ ctx.lineTo(e.offsetX*720/canvas.clientWidth,e.offsetY*720/canvas.clientWidth)
+ ctx.stroke()
+}
+$('cancel').onclick=()=>$('sketch').close()
+$('insert').onclick=()=>{attach(canvas);$('sketch').close()}
+window.addEventListener('message',e=>{
+ if(e.source!==parent||e.data!=='notes:reset')return
+ $('sketch').close()
+ document.querySelectorAll('[popover]').forEach(menu=>menu.hidePopover())
+ $('query').value=''
+ if(!main.hidden)closeNote()
+})
+AuraKit.ready().then(()=>document.addEventListener('click',e=>{
+ if(e.target.closest('button'))AuraKit.haptics.tap()
+}))
+start()
+
+// Desktop previews have no system touch keyboard. Keep physical typing available.
+if(matchMedia('(pointer:fine)').matches){
+ const keys=document.createElement('div')
+ keys.id='keyboard'
+ $('editor').append(keys)
+ let shift=false,mode=0
+ function layout(){
+  const rows=[
+   ['1234567890','qwertyuiop','asdfghjkl','zxcvbnm'],
+   ['1234567890','-/:;()$&@"','.,?!\'[]{}','+=*#%_~'],
+   ['😀😃😄😁😅😂🥲😊😇🙂','😍🥰😘😜😎🥳🤩🤔😴😬','👍👏🙏👌💛🔥💡✨🎉','🐶🐱🌸🍎🍕⭐🌙']
+  ][mode].map(row=>Array.from(shift?row.toUpperCase():row))
+  rows[3]=['⇧',...rows[3],'⌫']
+  rows.push([mode?'ABC':'123','☻',' ','↩'],['◎','⌄'])
+  keys.replaceChildren()
+  for(const row of rows){
+   const line=document.createElement('div')
+   for(const key of row){
+    const button=document.createElement('button')
+    button.textContent=key
+    button.tabIndex=-1
+    button.onclick=()=>typeKey(key)
+    line.append(button)
+   }
+   keys.append(line)
+  }
+ }
+ keys.onpointerdown=e=>e.preventDefault()
+ function typeKey(key){
+  if(key==='⌄')return finish()
+  if(key==='⇧'){shift=!shift;return layout()}
+  if(['123','ABC','☻','◎'].includes(key)){
+   mode=key==='◎'?(mode+1)%3:['ABC','123','☻'].indexOf(key)
+   return layout()
+  }
+  const field=document.activeElement===$('title')?$('title'):$('body')
+  field.focus()
+  if(key==='↩'&&field===$('title'))return $('body').focus()
+  let from=field.selectionStart,to=field.selectionEnd
+  if(key==='⌫'&&from===to){
+   if(!from&&field===$('body'))return $('title').focus()
+   from-=Array.from(field.value.slice(0,from)).pop()?.length||0
+  }
+  field.setRangeText(key==='⌫'?'':key==='↩'?'\n':key,from,to,'end')
+  update()
+  if(shift){shift=false;layout()}
+ }
+ layout()
+}

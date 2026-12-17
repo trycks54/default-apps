@@ -12,6 +12,7 @@ function show(app) {
   $('#homeScreen').inert = false;
   document.body.classList.remove('app-transition');
   $('#homeScreen').hidden = !!app;
+  if (active === "notes" && !app) $("#notes").contentWindow.postMessage("notes:reset", "*");
   active = app;
   for (const id of Object.keys(icons)) $('#' + id).hidden = id !== app;
   home.hidden = !app;
@@ -169,3 +170,9 @@ for (const key of 'AC ± % ÷ 7 8 9 × 4 5 6 − 1 2 3 + 0 . ='.split(' ')) {
   };
   $('#keys').append(button);
 }
+
+// Aura reports keyboard geometry in the top-level web view.
+AuraKit.keyboard.watch().catch(() => {});
+window.addEventListener('message', event => {
+  if (event.source === $('#notes').contentWindow && event.data === 'notes:home' && active === 'notes') shrinkHome();
+});

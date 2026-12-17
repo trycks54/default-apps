@@ -2,56 +2,20 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#faf9f5">
+<meta name="theme-color" content="#000">
 <title>Notes</title>
 <script src="aurakit.js"></script>
 <link rel="stylesheet" href="aurakit-ui.css">
 <script src="aurakit-ui.js"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#faf9f5;color:#252621;font:16px -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+body{margin:0;background:#000;color:#fff;font:16px -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
 main{max-width:660px;margin:auto;padding:calc(20px + env(safe-area-inset-top)) 20px 110px}
 button,input,textarea{font:inherit;color:inherit;background:none;border:none;padding:0}
 button{cursor:pointer;touch-action:manipulation;min-height:44px}
 button:active{opacity:.65}
 svg{width:22px;height:22px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
-header,footer,label,.line{display:flex;align-items:center;gap:10px}
-h1{font-size:38px;letter-spacing:-1.6px;margin:0 auto 0 0}
-.round{width:44px;border-radius:50%;background:white;box-shadow:0 1px 5px #38280210}
-label{margin:17px 0 0;background:#edede8;color:#73746c;border-radius:15px;padding:0 14px;height:44px}
-input{min-width:0;flex:1;color:#252621;outline:none}
-label:focus-within{box-shadow:0 0 0 2px #d9aa36}
-h2{font-size:20px;letter-spacing:-.5px;margin:25px 0 12px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.list{background:white;border:1px solid #efeee8;border-radius:20px;overflow:hidden}
-.note{display:flex;align-items:center;text-align:left;width:100%;gap:12px;padding:16px}
-.list .note+.note{border-top:1px solid #efeee9}
-.copy{flex:1;min-width:0}
-b,small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-b{font-size:17px;letter-spacing:-.35px}
-small,time{font-size:14px;color:#777971;margin-top:5px}
-time{font-size:12px;align-self:flex-start;white-space:nowrap;margin-top:3px}
-.badge{display:grid;place-items:center;width:40px;height:40px;border-radius:13px;background:#ffefcb;color:#99670b}
-.c1{background:#e7f0df;color:#46774f}.c2{background:#eee9fa;color:#7655a8}.c3{background:#fde8de;color:#b65938}
-.grid .note{position:relative;display:block;overflow:hidden;padding:16px 15px 78px;border-radius:20px;background:#ffe8a5}
-.grid .note:nth-child(even){background:#dcebdc}
-.grid small{color:#34352cb3}
-.grid .pin{width:16px;height:16px;margin-bottom:10px;transform:rotate(35deg);fill:currentColor}
-.art{position:absolute;bottom:0;left:0;width:100%;height:73px;stroke:none}
-footer{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,660px);padding:14px 21px calc(15px + env(safe-area-inset-bottom));background:#faf9f5ee;backdrop-filter:blur(14px);justify-content:space-between}
-#count{font-size:14px;color:#696a62}
-#new{background:#ffcd46;border-radius:28px;display:flex;align-items:center;gap:8px;padding:0 19px;height:50px;font-weight:600;box-shadow:0 4px 12px #b37d1424}
-#editor header{margin-bottom:26px}
-#back{margin-right:auto;font-weight:600}
-#pin[aria-pressed=true]{background:#ffcd46}
-#delete{color:#c43a2b}
-#title{width:100%;font-size:29px;font-weight:700;letter-spacing:-.7px}
-textarea{display:block;resize:none;width:100%;height:60dvh;outline:none;font-size:18px;line-height:1.55;margin-top:15px}
-#warning{color:#aa3121}
-p{color:#74756c}
 [hidden]{display:none!important}
-@media(max-width:370px){main{padding-inline:12px}.note{padding:12px;gap:8px}.badge{display:none}}
-main{color-scheme:light}
 #gate{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:calc(22px + var(--ak-safe-top)) 16px calc(20px + var(--ak-safe-bottom));color:var(--ak-text);background:radial-gradient(ellipse at 92% 5%,#669fbb 0,transparent 56%),radial-gradient(ellipse at 0 80%,#795797 0,transparent 60%),linear-gradient(145deg,#203453,#25365a 59%,#141932);user-select:none}
 #gate svg{width:30px;height:30px;stroke-width:1.6}
 #gate h1{font-size:23px;letter-spacing:-.5px;font-weight:500;margin:18px 0 6px}
@@ -68,6 +32,7 @@ main{color-scheme:light}
 #actions button{min-width:65px;font-weight:500}
 #erase{margin-left:auto}
 </style>
+<link rel="stylesheet" href="notes.css">
 <section id="gate" class="ak">
 <div id="symbol"></div>
 <h1 id="prompt" aria-live="polite">Create Notes Passcode</h1>
@@ -80,15 +45,42 @@ main{color-scheme:light}
 
 <div id="warning" role="alert"></div>
 <section id="home">
-<header><h1>Notes</h1><button class="round" id="lock"></button><button class="round" id="sort" aria-label="Sort alphabetically"></button></header>
-<label><span id="lens"></span><input id="query" type="search" placeholder="Search notes" aria-label="Search notes"></label>
+
+<header><button class="glass" id="exit" aria-label="Home"></button><button class="glass more" popovertarget="options" aria-label="Options"></button></header>
+<div popover id="options"><button id="sort"></button><button id="lock"></button></div>
+<h1>Notes</h1>
+<div id="count"></div>
 <div id="results"></div>
-<footer><span id="count"></span><button id="new">New note</button></footer>
+<footer>
+<label class="glass"><span id="lens"></span><input id="query" type="search" placeholder="Search" aria-label="Search notes"><span id="mic"></span></label>
+<button class="glass" id="new" aria-label="New note"></button>
+</footer>
 </section>
 <section id="editor" hidden>
-<header><button id="back">Notes</button><button class="round" id="pin" aria-label="Pin"></button><button class="round" id="share" aria-label="Share"></button><button class="round" id="delete" aria-label="Delete"></button></header>
-<input id="title" placeholder="Title" aria-label="Title">
-<textarea id="body" placeholder="Start writing…" aria-label="Note text"></textarea>
+<header>
+<button class="glass" id="back" aria-label="Notes"></button>
+<div class="glass"><button id="share" aria-label="Share"></button><button class="more" popovertarget="actionsMenu" aria-label="Note options"></button></div>
+<button class="glass" id="done" aria-label="Done"></button>
+</header>
+<div popover id="actionsMenu"><button id="pin"></button><button id="delete">Delete</button></div>
+<time id="stamp"></time>
+<div id="paper">
+<input id="title" aria-label="Title" enterkeyhint="next">
+<textarea id="body" aria-label="Note text"></textarea>
+<div id="pictures"></div>
+</div>
+<footer>
+<div class="glass" id="tools">
+<button id="format" aria-label="Text size">Aa</button>
+<button id="check" aria-label="Checklist"></button>
+<button id="table" aria-label="Insert text table"></button>
+<button id="clip" aria-label="Attach image"></button>
+<button id="draw" aria-label="Sketch"></button>
+</div>
+<button class="glass" id="compose" aria-label="New note"></button>
+</footer>
+<input hidden type="file" accept="image/*" id="file">
+<dialog id="sketch"><canvas width="720" height="720"></canvas><button id="cancel">Cancel</button><button id="insert">Insert</button></dialog>
 </section>
 </main>
 <script>
@@ -106,14 +98,10 @@ const paths={
  heart:'M12 21 3 12C-2 4 8 0 12 7c4-7 14-3 9 5z'
 }
 const icon=k=>'<svg aria-hidden="true" class="'+k+'" viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg>'
-for(const k of ['lens','new','back','pin','share','delete']) $(k).insertAdjacentHTML('afterbegin',icon(k))
-const art=[
-'<circle cx="136" cy="24" r="18" fill="#fff6cf"/><path fill="#edb350" d="M0 53 49 12 85 48 117 30 180 70H0"/><path fill="#fff5d0" d="M29 29 49 12 67 30 52 24 46 29 43 24Z"/><path fill="#ce802e" d="M0 42Q50 74 108 46T180 42V75H0"/><path fill="#a45424" d="M0 68Q36 44 96 62T180 51V75H0"/>',
-'<circle cx="48" cy="28" r="20" fill="#f7f5d4"/><path fill="#accba9" d="M0 39Q40 19 90 47T180 30V75H0"/><path fill="#719d7a" d="M0 68Q90 62 132 36T180 24V75H0"/><path fill="#3f7059" d="M0 54Q50 35 108 59T180 50V75H0M125 61l12-32 12 32zM142 60l14-47 14 47z"/>']
 const key='default-apps.notes.v1'
 const main=document.querySelector('main')
 const lockIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="12" rx="3" fill="currentColor"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>'
-$('symbol').innerHTML=$('lock').innerHTML=lockIcon
+$('symbol').innerHTML=lockIcon
 let notes=[],current,alpha=false,secret,salt,record,entry='',first='',busy=false
 const encoder=new TextEncoder()
 const random=n=>crypto.getRandomValues(new Uint8Array(n))
@@ -229,90 +217,14 @@ function start(){
  try{
  const data=JSON.parse(localStorage.getItem(key))
  if(data&&!Array.isArray(data))record=data
- else notes=data??[]
+ else notes=data??starterNotes()
  if(record)gate();else showNotes()
  }catch{
  $('hint').textContent='Unable to load notes. Check local storage and reload.'
  $('pad').hidden=$('actions').hidden=true
  }
 }
-const day=t=>new Date(t).toDateString()
-const yesterday=new Date()
-yesterday.setDate(yesterday.getDate()-1)
-function render(){
- const q=$('query').value.trim().toLowerCase()
- const found=notes.filter(n=>(n.title+' '+n.body).toLowerCase().includes(q))
- found.sort((a,b)=>alpha?a.title.localeCompare(b.title):b.date-a.date)
- $('sort').innerHTML=icon(alpha?'alpha':'sort')
- $('sort').ariaLabel=alpha?'Sort by newest':'Sort alphabetically'
- $('count').textContent=found.length+(found.length===1?' note':' notes')
- const root=$('results')
- root.replaceChildren()
- if(!found.length)root.innerHTML=q?'<p>No matching notes</p>':'<p>Tap New note to start writing.</p>'
- const groups=new Map()
- for(const n of found){
- const group=n.pin?'Pinned':alpha?'A–Z':day(n.date)===day(Date.now())?'Today':day(n.date)===day(yesterday)?'Yesterday':'Earlier'
- if(!groups.has(group))groups.set(group,[])
- groups.get(group).push(n)
- }
- for(const name of new Set(['Pinned',...groups.keys()])){
- if(!groups.has(name))continue
- const heading=document.createElement('h2'),box=document.createElement('div')
- heading.textContent=name
- box.className=name==='Pinned'?'grid':'list'
- root.append(heading,box)
- groups.get(name).forEach((n,i)=>{
- const btn=document.createElement('button')
- btn.className='note'
- btn.innerHTML=(n.pin?icon('pin')+'<svg class="art" aria-hidden="true" viewBox="0 0 180 73" preserveAspectRatio="none">'+art[i%2]+'</svg>':'<span class="badge c'+n.color+'">'+icon(['page','list','music','heart'][n.color])+'</span>')+'<div class="copy"><b></b><small></small></div>'+(n.pin?'':'<time></time>')
- btn.querySelector('b').textContent=n.title.trim()||'Untitled'
- btn.querySelector('small').textContent=n.body.trim()||'No additional text'
- if(!n.pin)btn.querySelector('time').textContent=new Date(n.date).toLocaleString(undefined,day(n.date)===day(Date.now())?{hour:'numeric',minute:'2-digit'}:{month:'short',day:'numeric'})
- btn.onclick=()=>edit(n)
- box.append(btn)
- })
- }
-}
-function edit(n){
- current=n
- $('home').hidden=true
- $('editor').hidden=false
- $('title').value=n.title
- $('body').value=n.body
- $('pin').setAttribute('aria-pressed',n.pin)
- $('title').focus()
-}
-function update(){
- current.title=$('title').value
- current.body=$('body').value
- current.date=Date.now()
- if(!notes.includes(current))notes.unshift(current)
- save()
-}
-function closeNote(){
- if(!current.title.trim()&&!current.body.trim()){notes=notes.filter(n=>n!==current);save()}
- $('editor').hidden=true
- $('home').hidden=false
- render()
-}
-$('new').onclick=()=>{$('query').value='';edit({title:'',body:'',color:0,pin:false})}
-$('title').onkeydown=e=>{if(e.key==='Enter')$('body').focus()}
-$('body').oninput=$('title').oninput=update
-$('back').onclick=closeNote
-$('pin').onclick=()=>{current.pin=!current.pin;$('pin').setAttribute('aria-pressed',current.pin);update()}
-$('delete').onclick=()=>{
- if(confirm('Delete this note?')){notes=notes.filter(n=>n!==current);save();closeNote()}
-}
-$('share').onclick=async()=>{
- const text=[current.title,current.body].filter(Boolean).join('\n\n')
- if(!text)return
- try{await AuraKit.share({text})}catch(e){if(e.name!=='AbortError')prompt('Copy your note',text)}
-}
-$('query').oninput=render
-$('sort').onclick=()=>{alpha=!alpha;render()}
-AuraKit.ready().then(()=>document.addEventListener('click',e=>{
- if(e.target.closest('button'))AuraKit.haptics.tap()
-}))
-start()
+
 </script>
+<script src="notes.js"></script>
 </html>
