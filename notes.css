@@ -43,7 +43,7 @@ textarea{resize:none;line-height:1.45;font-size:17px;min-height:calc(100dvh - 27
 .editing :is(#done,#format,#table){display:grid}
 #done{background:#e7af04;box-shadow:inset 0 0 0 1px #ffcf21}
 #done svg{stroke-width:2.5}
-.editing footer{bottom:42px;width:min(calc(100% - 16px),644px)}
+.editing footer{bottom:8px;width:min(calc(100% - 16px),644px)}
 .editing #tools{width:100%}
 #format{font-size:22px}
 #pictures img{max-width:100%;border-radius:12px}

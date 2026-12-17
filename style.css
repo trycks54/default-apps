@@ -27,7 +27,7 @@ body.app-transition :is(#camera,#calc,#notes,#phone,#clock){position:fixed;inset
 #openNotes{left:7.5%;top:20.25%;height:9.7%}
 #openPhone{left:7.5%;top:88.9%;height:8%}
 #notes{display:block;border:0;width:100%;height:calc(100dvh - var(--aura-keyboard-height,0px));background:black}
-body:has(#notes:not([hidden])) #homeButton{height:40px;bottom:var(--aura-keyboard-height,0px)}
+body:has(#notes:not([hidden])) #homeButton{height:8px;bottom:var(--aura-keyboard-height,0px)}
 #phone{--gold:#009aff;--key:min(20.47vw,9.44dvh,96px);--gap:calc(var(--key)*.273);position:relative;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
 #keypadPage{position:absolute;top:0;justify-content:flex-end;bottom:max(15.13dvh,calc(92px + env(safe-area-inset-bottom)));width:100%;display:flex;flex-direction:column;align-items:center}
 #phone nav button{position:relative;font-weight:500}
