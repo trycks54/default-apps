@@ -2,7 +2,7 @@
 
 [Open Default Apps](https://trycks54.github.io/default-apps/)
 
-Tap Clock, Calculator, Notes, Phone, or Camera. Swipe up near the bottom to go home. The status time and analog clock use device time. Other icons and status indicators are static. Clock supports world times, a stopwatch, one alarm and a countdown. Keep the page open and awake with sound enabled for alerts. Reloading clears Clock settings.
+Tap Clock, Calculator, Notes, Phone, or Camera. Swipe up near the bottom to go home. The status time and analog clock use device time. Other icons and status indicators are static. Clock supports world times, a stopwatch, one-time alarms and a countdown. Keep the page open and awake with sound enabled for alerts. Reloading clears Clock settings.
 
 Allow camera access over HTTPS or localhost. Tap the shutter, then the thumbnail to preview. Swipe down to return. Only the latest photo is held in memory. Use the preview menu to download the original before reloading or taking another photo. Brightness changes affect the preview only. Torch and wide angle depend on device support. Live Photos and night mode are decorative.
 

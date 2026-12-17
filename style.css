@@ -63,25 +63,80 @@ body:has(#notes:not([hidden])) #homeButton{height:40px;bottom:var(--aura-keyboar
 #statusTime::before{content:"";inset:0;z-index:-1;background:url("home.png?v=clock1") -10.5cqw -4.05cqh/100cqw 100cqh;filter:blur(.38cqw);mask-image:radial-gradient(ellipse,#000 55%,transparent 72%)}
 #homeScreen #openClock{left:7.75%;top:66.2%;width:15.82%;height:9.45%}
 #openClock svg{display:block;position:absolute;inset:0;width:100%;height:77%;border-radius:28%;background:linear-gradient(145deg,#252525,#0d0d0d);box-shadow:inset 0 1px 1px #ffffff55}
-#clock{padding:max(6.5dvh,env(safe-area-inset-top)) 18px max(56px,env(safe-area-inset-bottom));color-scheme:dark;font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif}
-.clockPage,#clock nav{width:min(100%,520px)}
-.clockPage{flex:1;overflow:auto;touch-action:pan-y;text-align:center}
-.clockPage h1{text-align:left;font-size:34px;letter-spacing:-1px;margin:18px 0 24px}
-#clock nav,.clockButtons{display:flex;justify-content:space-between}
-#clock nav{padding:7px;background:#1c1c1e;border-radius:40px}
-#clock nav button{flex:1;color:#aaa;font-size:12px;font-weight:600;display:grid;justify-items:center;gap:3px;min-height:48px;padding:5px 0}
-#clock nav svg{width:24px;height:24px}
-#clock nav [aria-pressed=true]{color:#ff9f0a;background:#333;border-radius:30px}
-.city,#laps div{display:flex;align-items:center;border-top:1px solid #333;gap:10px;text-align:left;padding:17px 0;font-size:22px}
-.city time,#laps span{margin-left:auto;font-size:clamp(24px,9vw,44px);font-weight:300}
-.city button,#arm,#ring button,#clock label{color:#ff9f0a;padding:10px}
-#clock input,#clock select{border:0;background:#222;color:white;border-radius:14px;padding:12px;font-size:18px;max-width:75%}
-#clock #wake,#duration,.digits{display:block;margin:12dvh auto 8dvh;font:300 min(14vw,72px) -apple-system,BlinkMacSystemFont,Arial,sans-serif;font-variant-numeric:tabular-nums}
-#clock #duration{font-size:16px}
-#duration input{width:19%;text-align:center}
-.clockButtons{margin-bottom:24px}
-.clockButtons button,#ring button{background:#333;border-radius:50%;width:82px;height:82px;outline:2px solid #000;outline-offset:-4px}
-.clockButtons button:last-child{color:#30d158;background:#0b321a}
+#clock{--gold:#ff9f30;--grey:#8e8e93;--line:1px solid #29292b;position:relative;color-scheme:dark;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+body:has(#clock:not([hidden])) #homeButton{height:21px}
+body:has(#clock:not([hidden])) #homeButton:after{opacity:0}
+.clockPage{position:absolute;inset:0;margin:auto;width:min(100%,550px);overflow:auto;scrollbar-width:none;touch-action:pan-y;padding:max(6.33dvh,env(safe-area-inset-top)) 20px 125px}
+.clockPage header{display:flex;justify-content:flex-end;gap:12px;height:44px}
+.clockPage header button,#clock nav{border-radius:50px;background:#212121ed;box-shadow:inset 0 1px 1px #ffffff45,inset 0 -1px 1px #ffffff35}
+.clockPage header button{padding:0 16px;font-weight:500;font-size:17px}
+.plus{position:relative;width:44px}
+.plus:before,.plus:after{content:'';position:absolute;inset:0;margin:auto;width:18px;height:2px;background:white;border-radius:2px}
+.plus:after{transform:rotate(90deg)}
+.clockPage h1{font-size:34px;letter-spacing:-.8px;line-height:41px;margin:13px 0 8px}
+.clockPage h2{display:flex;align-items:center;gap:4px;font-size:20px;letter-spacing:-.4px;line-height:25px;margin:59px 0 11px}
+#alarm h1+h2{margin-top:40px}
+#clock nav{position:absolute;bottom:max(21px,env(safe-area-inset-bottom));display:flex;padding:4px;width:min(calc(100% - 42px),508px);height:62px;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);background:#292929cd}
+#clock nav button{flex:1;display:grid;justify-items:center;align-content:center;gap:3px;font-size:clamp(9px,2.4vw,11px);font-weight:500}
+#clock nav svg{width:25px;height:25px}
+#clock nav [aria-pressed=true]{color:var(--gold);background:#050505c9;border-radius:32px}
+.clockRow,.clockButtons,#laps div{display:flex;align-items:center;justify-content:space-between}
+.clockRow{border-bottom:var(--line);height:96px;gap:6px;font-size:clamp(19px,6.35vw,28px);letter-spacing:-.6px}
+#cities,#sleep,#alarms,#laps,#recents{border-top:var(--line)}
+.clockRow small{display:block;color:var(--grey);text-align:left;font-size:15px;letter-spacing:0;line-height:23px}
+.clockRow time,#wakeTime,#recents strong{font-size:clamp(37px,12.5vw,54px);letter-spacing:-.5px;font-weight:300;white-space:nowrap}
+.clockRow time span{font-size:.55em;letter-spacing:0;font-weight:400;margin-left:5px}
+.clockRow>div,.alarmInfo{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:left}
+#sleep{height:91px}
+#wakeTime{font-size:clamp(33px,10vw,43px)}
+#changeWake{font-size:15px;font-weight:600;border-radius:22px;padding:8px 11px;color:var(--gold);background:#272729}
+#alarms .clockRow{height:102px}
+.clockRow.off,#recents{color:var(--grey)}
+.switch{width:63px;height:28px;background:#454548;border-radius:20px;padding:2px;flex:none}
+.switch:before{content:'';display:block;width:37px;height:24px;border-radius:20px;background:white}
+.switch[aria-checked=true]{background:#34c759}
+.switch[aria-checked=true]:before{margin-left:auto}
+.remove{color:#ff453a;font-size:28px;min-width:32px}
+#stopwatch{padding:0 16px 120px}
+#watchFace,#timerFace{display:grid;place-items:center;font-size:min(20vw,92px);font-weight:200;font-variant-numeric:tabular-nums;letter-spacing:0}
+#watchFace{height:46.1dvh;padding-top:1.8dvh;touch-action:pan-y}
+#analog{width:min(95%,42dvh)}
+.clockButtons button,.play,#ring button{width:84px;height:84px;border-radius:50%;background:#1c1c1e;font-size:17px}
+.clockButtons button:disabled{color:#99999f}
+.clockButtons button:last-child,#clock .play{color:#30d158;background:#0b2b14}
 .clockButtons button.running{color:#ff453a;background:#391414}
-#ring{background:#181818;border:none;color:white;border-radius:26px;text-align:center;width:min(80vw,320px);padding:24px}
-#ring::backdrop{background:#0009;backdrop-filter:blur(10px)}
+#clock #dots{width:54px;height:44px;background:none;display:flex;align-items:center;justify-content:center;gap:10px}
+#dots:before,#dots:after{content:'';width:8px;height:8px;background:white;border-radius:50%}
+#dots:after,#dots.other:before{background:#777}
+#dots.other:after{background:white}
+#laps{margin-top:16px}
+#laps div{padding:14px 0;border-bottom:var(--line)}
+#timerFace{height:clamp(210px,29.7dvh,330px);font-size:min(17vw,75px)}
+#duration{position:relative;bottom:7px;display:flex;width:min(100%,302px);height:210px;letter-spacing:0;font-size:21px;font-weight:400;touch-action:none}
+#duration:before{content:'';position:absolute;inset:88px 0;background:#161618;border-radius:24px}
+.wheel{position:relative;flex:1;cursor:ns-resize}
+.wheel span,.wheel b{position:absolute;top:88px;height:34px;line-height:34px;pointer-events:none}
+.wheel span{right:53%;text-align:right}
+.wheel b{left:51%;font-size:17px;font-weight:600}
+#timer .clockButtons button{width:72px;height:72px;font-size:38px;font-weight:200}
+#cancelTimer:disabled{color:#5b5b60}
+.play:before{content:'';display:block;margin:auto;width:0;border:11px solid transparent;border-right:0;border-left:18px solid currentColor;transform:translateX(2px)}
+#clock .play.running:before{width:7px;height:24px;transform:none;border:solid currentColor;border-width:0 5px}
+#settings{margin-top:20px;background:#1c1c1e;padding:0 20px;border-radius:26px}
+#settings label{display:flex;align-items:center;height:52px;padding:0;font-size:17px}
+#settings label+label{border-top:1px solid #38383a}
+#settings input,#settings select{appearance:none;min-width:0;flex:1;text-align:right;text-align-last:right;background:none;border:none;color:#99999f;font:inherit}
+#settings span{color:#606064;font-size:26px;margin-left:8px}
+#timer h2{margin:33px 10px 10px}
+#recents{margin:0 10px}
+#recents .clockRow{height:91px}
+#recents .play{width:56px;height:56px}
+.clockSheet,#ring{background:#1c1c1e;border:none;color:white;border-radius:26px;text-align:center;width:min(90vw,360px);padding:22px;color-scheme:dark}
+.clockSheet button{color:#ff9f30;padding:12px}
+.clockSheet select,.clockSheet input{width:100%;padding:10px;border:none;font:inherit;border-radius:12px;margin:5px 0}
+.clockSheet p{color:#999;font-size:14px}
+#removeAlarm{color:#ff453a}
+dialog::backdrop{background:#0009;backdrop-filter:blur(10px)}
+#elapsed.long{font-size:min(15vw,69px)}
+#recents .play:disabled{opacity:.45}
+#clock .clockPage{overscroll-behavior:contain}

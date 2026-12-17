@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Default Apps</title>
-<link rel="stylesheet" href="style.css?v=clock1">
+<link rel="stylesheet" href="style.css?v=clock2">
 <link rel="stylesheet" href="camera.css?v=toolbar1">
 <body>
 <main hidden id="camera" class="camera" aria-label="Camera">
@@ -112,29 +112,31 @@
 <script src="camera.js"></script>
 <section hidden id="clock" aria-label="Clock">
   <div class="clockPage" id="world">
-    <h1>World Clock</h1>
-    <div id="cities"></div>
-    <label>Add city <select id="zone" aria-label="Add city"></select></label>
+    <header><button id="editCities">Edit</button><button class="plus" aria-label="Add city" id="addCity"></button></header>
+    <h1>World Clock</h1><div id="cities"></div>
   </div>
   <div class="clockPage" id="alarm" hidden>
+    <header><button id="editAlarms">Edit</button><button class="plus" aria-label="Add alarm" id="addAlarm"></button></header>
     <h1>Alarms</h1>
-    <input type="time" id="wake" aria-label="Alarm time">
-    <button id="arm">Set Alarm</button>
-    <p id="alarmState"></p>
-    <small>Keep this page open and awake for alarms and timers.</small>
+    <h2><svg width="23" height="21" viewBox="0 0 24 20" fill="currentColor"><path d="M2 9V5q0-2 2-2h16q2 0 2 2v4h-3V6h-6v3h-2V6H5v3zM1 18v-6q0-2 2-2h18q2 0 2 2v6h-2v-2H3v2z"/></svg> Sleep | Wake Up</h2>
+    <div id="sleep" class="clockRow"><div><div id="wakeTime">No Alarm</div><small id="wakeDay">Tomorrow Morning</small></div><button id="changeWake">CHANGE</button></div>
+    <h2>Other</h2><div id="alarms"></div>
   </div>
   <div class="clockPage" id="stopwatch" hidden>
-    <h1>Stopwatch</h1>
-    <div class="digits" id="elapsed">00:00.00</div>
-    <div class="clockButtons"><button id="lap">Reset</button><button id="runWatch">Start</button></div>
+    <div id="watchFace"><div id="elapsed">00:00.00</div><canvas id="analog" width="800" height="800" hidden></canvas></div>
+    <div class="clockButtons"><button id="lap" disabled>Lap</button><button id="dots" aria-label="Change stopwatch face"></button><button id="runWatch">Start</button></div>
     <div id="laps"></div>
   </div>
   <div class="clockPage" id="timer" hidden>
+    <header><button id="editTimers">Edit</button></header>
     <h1>Timers</h1>
-    <div id="duration"><input aria-label="Hours" value="0"> hr <input aria-label="Minutes" value="5"> min <input aria-label="Seconds" value="0"> sec</div>
-    <div class="digits" id="remaining" hidden></div>
-    <div class="clockButtons"><button id="cancelTimer">Cancel</button><button id="runTimer">Start</button></div>
-    <small>Keep this page open and awake for timers.</small>
+    <div id="timerFace"><div id="duration"></div><div id="remaining" hidden></div></div>
+    <div class="clockButtons"><button id="cancelTimer" aria-label="Cancel" disabled>×</button><button id="runTimer" class="play" aria-label="Start"></button></div>
+    <div id="settings">
+      <label>Label<input id="timerName" placeholder="Timer" maxlength="60"></label>
+      <label>Sound<select id="sound"><option>Radial</option><option>Bell</option><option>Pulse</option></select><span>›</span></label>
+    </div>
+    <h2>Recents</h2><div id="recents"></div>
   </div>
   <nav aria-label="Clock views">
     <button data-page="world" aria-pressed="true">World Clock</button>
@@ -143,8 +145,10 @@
     <button data-page="timer">Timers</button>
   </nav>
 </section>
+<dialog class="clockSheet" id="citySheet"><form method="dialog"><button>Cancel</button><h2>Choose a City</h2><select id="zone" aria-label="City" size="9"></select><button id="saveCity">Add</button></form></dialog>
+<dialog class="clockSheet" id="alarmSheet"><form method="dialog"><button>Cancel</button><h2>Alarm</h2><input type="time" id="wake" aria-label="Alarm time"><input id="alarmLabel" maxlength="40" placeholder="Alarm" aria-label="Alarm label"><p>Keep the page open and awake for alerts.</p><button id="removeAlarm">Delete</button><button id="arm">Save</button></form></dialog>
 <dialog id="ring"><h2></h2><button>Stop</button></dialog>
-<script src="clock.js"></script>
+<script src="clock.js?v=2"></script>
 <script src="home-swipe.js"></script>
 <script src="apps.js?v=clock1"></script>
 </body></html>
