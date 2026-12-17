@@ -34,3 +34,66 @@
     document.querySelector('#dial').append(button);
   });
 }
+
+// Keep this dialer's entries in memory. The browser has no native call log.
+{
+  const tabs = [...document.querySelectorAll('#phone nav button')];
+  const list = document.querySelector('#phoneList');
+  const rows = document.querySelector('#phoneRows');
+  const field = document.querySelector('#number');
+  const contacts = new Map(), recent = new Set();
+  const button = (text, action) => {
+    const el = document.createElement('button');
+    el.textContent = text;
+    el.onclick = action;
+    return el;
+  };
+  document.querySelector('#call').addEventListener('click', event => {
+    if (event.currentTarget.hasAttribute('href')) recent.add(field.value);
+  });
+  function showTab(index) {
+    tabs.forEach((tab,i)=>tab.setAttribute('aria-pressed',String(index===i)));
+    document.querySelector('#keypadPage').hidden = index!==3;
+    list.hidden = index===3;
+    if (list.hidden) return;
+    if (index===1) tabs[1].querySelector('span').hidden = true;
+    list.querySelector('h1').textContent = tabs[index].querySelector("svg").nextSibling.textContent;
+    rows.replaceChildren();
+    if (index===2) rows.append(button('+ Add Contact',()=>{
+      const name = prompt('Name')?.trim();
+      if (!name) return;
+      const digits = prompt('Phone number', field.value)?.replace(/[^0-9+*#]/g,'');
+      if (!digits || !/\d/.test(digits)) return;
+      contacts.set(digits,{name, favorite:false});
+      showTab(index);
+    }));
+    const entries = index===1 ? [...recent].reverse() : [...contacts.keys()].filter(n=>index===2 || (index===0 && contacts.get(n).favorite));
+    if (!entries.length) {
+      const message = document.createElement('p');
+      message.textContent = ['No favorites yet','No recent numbers','No contacts yet','','Voicemail is available in your device’s Phone app.'][index];
+      rows.append(message);
+    }
+    for (const digits of entries) {
+      const row = document.createElement('div');
+      const person = contacts.get(digits);
+      row.append(button(person?.name || digits,()=>{
+        field.value = digits;
+        field.oninput();
+        showTab(3);
+      }));
+      if (person) row.append(button(person.favorite?'★':'☆',()=>{
+        person.favorite = !person.favorite;
+        showTab(index);
+      }));
+      row.append(button('Remove',()=>{
+        if (index===1) recent.delete(digits);
+        else if (index===0) person.favorite=false;
+        else contacts.delete(digits);
+        showTab(index);
+      }));
+      rows.append(row);
+    }
+  }
+  tabs.forEach((tab,i)=>tab.onclick=()=>showTab(i));
+  document.querySelector('#openPhone').addEventListener('click',()=>showTab(3));
+}

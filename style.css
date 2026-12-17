@@ -28,13 +28,29 @@ body.app-transition :is(#camera,#calc,#notes,#phone,#clock){position:fixed;inset
 #openPhone{left:7.5%;top:88.9%;height:8%}
 #notes{display:block;border:0;width:100%;height:calc(100dvh - var(--aura-keyboard-height,0px));background:black}
 body:has(#notes:not([hidden])) #homeButton{height:40px;bottom:var(--aura-keyboard-height,0px)}
-#phone{--key:min(21vw,10.25dvh);--gap:min(6vw,3.1dvh);justify-content:flex-end;padding-bottom:13dvh}
+#phone{--gold:#009aff;--key:min(20.47vw,9.44dvh,96px);--gap:calc(var(--key)*.273);position:relative;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+#keypadPage{position:absolute;bottom:max(15.13dvh,calc(92px + env(safe-area-inset-bottom)));width:100%;display:flex;flex-direction:column;align-items:center}
+#phone nav button{position:relative;font-weight:500}
+#phone nav svg{fill:currentColor}
+#phone nav button:last-child svg{width:36px}
+#phone nav span{position:absolute;left:calc(50% + 9px);top:2px;border-radius:20px;padding:0 5px;background:#ff4245;color:white;font-size:12px;line-height:20px}
+#phoneList{width:min(100% - 40px,480px);height:100%;padding:max(9dvh,48px) 0 110px;overflow:auto;touch-action:pan-y}
+#phoneList h1{font-size:34px}
+#phoneRows p{color:#999}
+#phoneRows div{border-top:1px solid #333;display:flex;align-items:center;gap:14px}
+#phoneRows button{color:var(--gold);min-height:52px}
+#phoneRows div button:first-child{color:white;flex:1;text-align:left;overflow-wrap:anywhere}
 #number{width:94%;max-width:500px;text-align:center;font:400 min(10vw,5dvh) -apple-system,BlinkMacSystemFont,sans-serif;background:none;color:white;border:none;outline:none;user-select:text;-webkit-user-select:text;margin-bottom:5dvh}
-#dial,#callRow{display:grid;grid-template-columns:repeat(3,var(--key));gap:1.6dvh var(--gap)}
-#dial button,#call{display:flex;flex-direction:column;align-items:center;justify-content:center;height:var(--key);border-radius:50%;background:#303032;font-size:calc(var(--key)*.46);line-height:1}
-#dial small{font-size:calc(var(--key)*.13);letter-spacing:.12em;font-weight:600;color:white;min-height:1em}
-#callRow{margin-top:2.4dvh}
-#call{grid-column:2;background:#30d158;color:white}
+#dial,#callRow{display:grid;grid-template-columns:repeat(3,var(--key));gap:calc(var(--key)*.227) var(--gap)}
+#dial button,#call{display:flex;flex-direction:column;align-items:center;justify-content:center;height:var(--key);border-radius:50%;background:#202020;box-shadow:inset 0 1px 1px #ffffff30,inset 0 -1px 2px #ffffff30;font-size:calc(var(--key)*.455);line-height:1}
+#dial small{font-size:calc(var(--key)*.13);letter-spacing:.28em;padding-left:.28em;font-weight:600;color:white;min-height:1em}
+#dial button:nth-child(11) small{font-size:calc(var(--key)*.2);line-height:.7;min-height:.7em}
+#dial button:nth-child(10) small,#dial button:last-child small{display:none}
+#dial button:nth-child(10){font-size:0}
+#dial button:nth-child(10):before{content:"∗";font-size:calc(var(--key)*.41)}
+#dial button:last-child{font-size:calc(var(--key)*.37);font-weight:500}
+#callRow{margin-top:calc(var(--key)*.295)}
+#call{grid-column:2;background:#157d31;box-shadow:inset 0 1px 2px #5fff84,inset 0 -1px 2px #5fff84;color:white}
 #call:active{filter:brightness(.75)}
 #erase{font-size:calc(var(--key)*.34)}
 #calc{--width:min(calc(100vw - 32px),43dvh);--gap:min(1.86vw,.86dvh);position:relative;justify-content:flex-end;padding-bottom:6.65dvh;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
@@ -64,11 +80,11 @@ body:has(#notes:not([hidden])) #homeButton{height:40px;bottom:var(--aura-keyboar
 #homeScreen #openClock{left:7.75%;top:66.2%;width:15.82%;height:9.45%}
 #openClock svg{display:block;position:absolute;inset:0;width:100%;height:77%;border-radius:28%;background:linear-gradient(145deg,#252525,#0d0d0d);box-shadow:inset 0 1px 1px #ffffff55}
 #clock{--gold:#ff9f30;--grey:#8e8e93;--line:1px solid #29292b;position:relative;color-scheme:dark;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
-body:has(#clock:not([hidden])) #homeButton{height:21px}
-body:has(#clock:not([hidden])) #homeButton:after{opacity:0}
+body:has(:is(#clock,#phone):not([hidden])) #homeButton{height:21px}
+body:has(:is(#clock,#phone):not([hidden])) #homeButton:after{opacity:0}
 .clockPage{position:absolute;inset:0;margin:auto;width:min(100%,550px);overflow:auto;scrollbar-width:none;touch-action:pan-y;padding:max(6.33dvh,env(safe-area-inset-top)) 20px 125px}
 .clockPage header{display:flex;justify-content:flex-end;gap:12px;height:44px}
-.clockPage header button,#clock nav{border-radius:50px;background:#212121ed;box-shadow:inset 0 1px 1px #ffffff45,inset 0 -1px 1px #ffffff35}
+.clockPage header button,:is(#phone,#clock) nav{border-radius:50px;background:#212121ed;box-shadow:inset 0 1px 1px #ffffff45,inset 0 -1px 1px #ffffff35}
 .clockPage header button{padding:0 16px;font-weight:500;font-size:17px}
 .plus{position:relative;width:44px}
 .plus:before,.plus:after{content:'';position:absolute;inset:0;margin:auto;width:18px;height:2px;background:white;border-radius:2px}
@@ -76,10 +92,10 @@ body:has(#clock:not([hidden])) #homeButton:after{opacity:0}
 .clockPage h1{font-size:34px;letter-spacing:-.8px;line-height:41px;margin:13px 0 8px}
 .clockPage h2{display:flex;align-items:center;gap:4px;font-size:20px;letter-spacing:-.4px;line-height:25px;margin:59px 0 11px}
 #alarm h1+h2{margin-top:40px}
-#clock nav{position:absolute;bottom:max(21px,env(safe-area-inset-bottom));display:flex;padding:4px;width:min(calc(100% - 42px),508px);height:62px;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);background:#292929cd}
-#clock nav button{flex:1;display:grid;justify-items:center;align-content:center;gap:3px;font-size:clamp(9px,2.4vw,11px);font-weight:500}
-#clock nav svg{width:25px;height:25px}
-#clock nav [aria-pressed=true]{color:var(--gold);background:#050505c9;border-radius:32px}
+:is(#phone,#clock) nav{position:absolute;bottom:max(21px,env(safe-area-inset-bottom));display:flex;padding:4px;width:min(calc(100% - 42px),508px);height:62px;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);background:#292929cd}
+:is(#phone,#clock) nav button{flex:1;display:grid;justify-items:center;align-content:center;gap:3px;font-size:clamp(9px,2.4vw,11px);font-weight:500}
+:is(#phone,#clock) nav svg{width:25px;height:25px}
+:is(#phone,#clock) nav [aria-pressed=true]{color:var(--gold);background:#050505c9;border-radius:32px}
 .clockRow,.clockButtons,#laps div{display:flex;align-items:center;justify-content:space-between}
 .clockRow{border-bottom:var(--line);height:96px;gap:6px;font-size:clamp(19px,6.35vw,28px);letter-spacing:-.6px}
 #cities,#sleep,#alarms,#laps,#recents{border-top:var(--line)}

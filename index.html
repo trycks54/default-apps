@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Default Apps</title>
-<link rel="stylesheet" href="style.css?v=clock2">
+<link rel="stylesheet" href="style.css?v=phone1">
 <link rel="stylesheet" href="camera.css?v=toolbar1">
 <body>
 <main hidden id="camera" class="camera" aria-label="Camera">
@@ -99,16 +99,26 @@
   <div id="keys"></div>
 </section>
 <section id="phone" hidden aria-label="Phone">
+  <div id="keypadPage">
   <input id="number" type="tel" aria-label="Phone number" autocomplete="off" maxlength="30">
   <div id="dial"></div>
   <div id="callRow">
-    <a id="call" aria-label="Call"><svg viewBox="0 0 24 24" fill="currentColor" width="48%"><path d="M6.6 10.8a16 16 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1.1-.2 1.2.4 2.5.6 3.8.6.6 0 1 .4 1 1v3.7c0 .6-.4 1-1 1A17.6 17.6 0 0 1 2.7 3.7c0-.6.4-1 1-1h3.7c.6 0 1 .4 1 1 0 1.3.2 2.6.6 3.8.2.4.1.8-.2 1.1z"/></svg></a>
+    <a id="call" aria-label="Call"><svg viewBox="0 0 24 24" fill="currentColor" width="44%"><path d="M6.6 10.8a16 16 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1.1-.2 1.2.4 2.5.6 3.8.6.6 0 1 .4 1 1v3.7c0 .6-.4 1-1 1A17.6 17.6 0 0 1 2.7 3.7c0-.6.4-1 1-1h3.7c.6 0 1 .4 1 1 0 1.3.2 2.6.6 3.8.2.4.1.8-.2 1.1z"/></svg></a>
     <button id="erase" aria-label="Delete digit" hidden>⌫</button>
   </div>
+  </div>
+  <div id="phoneList" hidden><h1></h1><div id="phoneRows"></div></div>
+  <nav aria-label="Phone views">
+    <button><svg viewBox="0 0 24 24"><path d="M12 1 15 9H23L16.5 14 19 22 12 17 5 22 7.5 14 1 9H9Z" stroke="currentColor" stroke-linejoin="round" stroke-width="2"/></svg>Favorites</button>
+    <button><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11"/><path d="M12 5v8H6" fill="none" stroke="#222" stroke-width="1.7" stroke-linecap="round"/></svg>Recents<span aria-hidden="true">12</span></button>
+    <button><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11"/><circle cx="12" cy="9" r="4" fill="#222"/><path d="M5 18Q12 12 19 18Q12 24 5 18" fill="#222"/></svg>Contacts</button>
+    <button aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 4h17M4 12h17M4 20h17" stroke="currentColor" stroke-width="6.6" stroke-linecap="round" stroke-dasharray=".01 7.99"/></svg>Keypad</button>
+    <button><svg viewBox="0 0 36 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="12" r="6.5"/><circle cx="28" cy="12" r="6.5"/><path d="M8 18.5h20"/></g></svg>Voicemail</button>
+  </nav>
 </section>
 <script src="aurakit.js"></script>
 <iframe id="notes" title="Notes" src="notes.html?v=5" hidden></iframe>
-<script src="phone.js"></script>
+<script src="phone.js?v=1"></script>
 <script src="camera.js"></script>
 <section hidden id="clock" aria-label="Clock">
   <div class="clockPage" id="world">

@@ -13,3 +13,5 @@ Notes uses the AuraKit standalone editor, with local browser storage and an opti
 Phone opens a keypad. Hold zero for +. The green call button sends the entered number to a registered telephone app using a tel link. Calls depend on device support.
 
 New Notes libraries include nine editable examples. Existing libraries keep their own notes. Tap compose for a blank page, tap the page to type, then use the yellow checkmark to dismiss editing. Touch devices use the system keyboard. Desktop previews also provide a clickable keyboard. The toolbar supports body text sizing, checklist and table text, and one compressed image or sketch per note. Sharing sends text only.
+
+The Phone tabs use session-only contacts, favorites, and recent dialer handoffs. The initial Recents badge matches the reference image and clears on opening Recents. Native voicemail and call history stay in the device’s Phone app.
