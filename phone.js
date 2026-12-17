@@ -7,18 +7,23 @@
   function update() {
     const digits = raw(number.value);
     const display = digits.replace(/^(09\d{2})(.*)$/, (_, prefix, rest) =>
-      '(' + prefix + ')' + (rest ? ' ' + rest : ''));
+      '(' + prefix + ')' + (rest ? ' ' + rest.replace(/^(\d{3})(?=\d)/, '$1 ') : ''));
     if (display !== number.value) {
       const offset = raw(number.value.slice(0, number.selectionStart)).length;
       number.value = display;
-      const caret = display === digits ? offset : offset + (offset < 4 ? 1 : digits.length > 4 ? 3 : 2);
+      let caret = 0, remaining = offset;
+      while (remaining && caret < display.length) {
+        if (!/[() ]/.test(display[caret])) remaining--;
+        caret++;
+      }
+      while (caret < display.length && /[) ]/.test(display[caret])) caret++;
       number.setSelectionRange(caret, caret);
     }
     erase.hidden = !digits;
     if (/\d/.test(digits)) call.href = 'tel:' + digits.replaceAll('#', '%23');
     else call.removeAttribute('href');
     const length = Math.max(1, display.length);
-    number.style.fontSize = `min(${Math.min(10, 150 / length)}vw, 5dvh, ${780 / length}px)`;
+    number.style.fontSize = `min(${Math.min(8.37, 150 / length)}vw, 5dvh, ${780 / length}px)`;
   }
   number.oninput = update;
   number.onbeforeinput = event => {
@@ -26,7 +31,9 @@
     if (event.inputType !== 'deleteContentBackward' || pos !== number.selectionEnd) return;
     if (!/[) ]/.test(number.value[pos-1])) return;
     event.preventDefault();
-    number.setRangeText('', 4, pos, 'start');
+    let start = pos - 1;
+    while (start > 0 && /[) ]/.test(number.value[start])) start--;
+    number.setRangeText('', start, pos, 'start');
     update();
   };
   erase.onclick = () => {
