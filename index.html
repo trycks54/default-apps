@@ -3,9 +3,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Default Apps</title>
-<link rel="stylesheet" href="style.css?v=phone2">
+<link rel="stylesheet" href="style.css?v=status1">
 <link rel="stylesheet" href="camera.css?v=toolbar1">
 <body>
+<div id="appStatus" aria-hidden="true">
+  <time id="appTime"></time>
+  <svg viewBox="0 0 88 16" fill="white">
+    <rect y="8" width="3.6" height="7" rx="1.6"/>
+    <rect x="6" y="6" width="3.6" height="9" rx="1.6"/>
+    <rect x="12" y="3" width="3.6" height="12" rx="1.6"/>
+    <rect x="18" y=".5" width="3.6" height="14.5" rx="1.6" opacity=".28"/>
+    <path d="M30 5Q38.5 -2 47 5M33.5 8.5Q38.5 4.5 43.5 8.5" stroke="white" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+    <path d="M36 12Q38.5 9.6 41 12L39 14.5Q38.5 15 38 14.5Z"/>
+    <rect x="56" y=".5" width="28.5" height="15" rx="5" opacity=".5"/>
+    <path d="M61 .5H71.4V15.5H61Q56 15.5 56 10.5V5.5Q56 .5 61 .5"/>
+    <path d="M86 5.5Q89 8 86 10.5" opacity=".5"/>
+    <text x="70" y="12.7" fill="black" text-anchor="middle" font-size="13.5" font-weight="700">54</text>
+  </svg>
+</div>
 <main hidden id="camera" class="camera" aria-label="Camera">
   <div id="zoomFrame"><video id="viewfinder" autoplay playsinline webkit-playsinline muted disablepictureinpicture controlslist="nodownload noremoteplayback"></video></div>
     <canvas id="still" width="900" height="1200" aria-label="Captured photo preview"></canvas>
@@ -117,7 +132,7 @@
   </nav>
 </section>
 <script src="aurakit.js"></script>
-<iframe id="notes" title="Notes" src="notes.html?v=5" hidden></iframe>
+<iframe id="notes" title="Notes" src="notes.html?v=6" hidden></iframe>
 <script src="phone.js?v=4"></script>
 <script src="camera.js"></script>
 <section hidden id="clock" aria-label="Clock">
@@ -158,7 +173,7 @@
 <dialog class="clockSheet" id="citySheet"><form method="dialog"><button>Cancel</button><h2>Choose a City</h2><select id="zone" aria-label="City" size="9"></select><button id="saveCity">Add</button></form></dialog>
 <dialog class="clockSheet" id="alarmSheet"><form method="dialog"><button>Cancel</button><h2>Alarm</h2><input type="time" id="wake" aria-label="Alarm time"><input id="alarmLabel" maxlength="40" placeholder="Alarm" aria-label="Alarm label"><p>Keep the page open and awake for alerts.</p><button id="removeAlarm">Delete</button><button id="arm">Save</button></form></dialog>
 <dialog id="ring"><h2></h2><button>Stop</button></dialog>
-<script src="clock.js?v=2"></script>
+<script src="clock.js?v=status1"></script>
 <script src="home-swipe.js"></script>
 <script src="apps.js?v=clock1"></script>
 </body></html>

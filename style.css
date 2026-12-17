@@ -156,3 +156,13 @@ dialog::backdrop{background:#0009;backdrop-filter:blur(10px)}
 #elapsed.long{font-size:min(15vw,69px)}
 #recents .play:disabled{opacity:.45}
 #clock .clockPage{overscroll-behavior:contain}
+
+/* Home already includes its own indicators. The viewfinder stays unobstructed. */
+#appStatus{display:none;position:fixed;inset:0 0 auto;margin:auto;width:min(100%,500px);height:min(6.15dvh,58px);z-index:11;pointer-events:none;background:linear-gradient(#000 70%,transparent);align-items:center;font:600 min(4.2vw,2.3dvh,18px)/1 -apple-system,BlinkMacSystemFont,Arial,sans-serif}
+body.app-open:not(:has(#camera:not([hidden]))) #appStatus,
+body.photo-preview #appStatus{display:flex}
+#appTime{width:37.5%;text-align:center}
+#appStatus svg{position:absolute;right:8.7%;width:20.46%;max-height:65%}
+@media(max-height:680px){
+  body.photo-preview .photo-header{top:max(6.2dvh,calc(env(safe-area-inset-top) + 6px))}
+}
