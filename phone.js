@@ -3,18 +3,34 @@
   const number = document.querySelector('#number');
   const call = document.querySelector('#call');
   const erase = document.querySelector('#erase');
+  const raw = text => text.replace(/[^0-9+*#]/g, '').replace(/(?!^)\+/g, '').slice(0,30);
   function update() {
-    const digits = number.value.replace(/[^0-9+*#]/g, '').replace(/(?!^)\+/g, '');
-    if (digits !== number.value) number.value = digits;
+    const digits = raw(number.value);
+    const display = digits.replace(/^(09\d{2})(.*)$/, (_, prefix, rest) =>
+      '(' + prefix + ')' + (rest ? ' ' + rest : ''));
+    if (display !== number.value) {
+      const offset = raw(number.value.slice(0, number.selectionStart)).length;
+      number.value = display;
+      const caret = display === digits ? offset : offset + (offset < 4 ? 1 : digits.length > 4 ? 3 : 2);
+      number.setSelectionRange(caret, caret);
+    }
     erase.hidden = !digits;
     if (/\d/.test(digits)) call.href = 'tel:' + digits.replaceAll('#', '%23');
     else call.removeAttribute('href');
-    const length = Math.max(1, digits.length);
+    const length = Math.max(1, display.length);
     number.style.fontSize = `min(${Math.min(10, 150 / length)}vw, 5dvh, ${780 / length}px)`;
   }
   number.oninput = update;
+  number.onbeforeinput = event => {
+    const pos = number.selectionStart;
+    if (event.inputType !== 'deleteContentBackward' || pos !== number.selectionEnd) return;
+    if (!/[) ]/.test(number.value[pos-1])) return;
+    event.preventDefault();
+    number.setRangeText('', 4, pos, 'start');
+    update();
+  };
   erase.onclick = () => {
-    number.value = number.value.slice(0, -1);
+    number.value = raw(number.value).slice(0, -1);
     update();
   };
   // Each keypad position combines one row and one column frequency.
@@ -53,7 +69,7 @@
     let down;
     button.onpointerdown = () => { down = performance.now(); };
     button.onclick = event => {
-      if (number.value.length >= number.maxLength) return;
+      if (raw(number.value).length >= 30) return;
       dialTone(i);
       const plus = key === '0' && !number.value && event.detail && performance.now() - down >= 500;
       number.value += plus ? '+' : key;
@@ -78,7 +94,7 @@
     return el;
   };
   document.querySelector('#call').addEventListener('click', event => {
-    if (event.currentTarget.hasAttribute('href')) recent.add(field.value);
+    if (event.currentTarget.hasAttribute('href')) recent.add(field.value.replace(/[() ]/g, ''));
   });
   function showTab(index) {
     tabs.forEach((tab,i)=>tab.setAttribute('aria-pressed',String(index===i)));
