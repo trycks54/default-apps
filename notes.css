@@ -19,9 +19,8 @@ h1{margin:23px 0 3px;font-size:34px;line-height:40px;letter-spacing:-.65px}
 #count,#stamp{color:var(--muted);font-size:15px;line-height:20px}
 h2{font-size:20px;line-height:25px;letter-spacing:-.35px;margin:28px 0 11px;font-weight:600}
 #results h2:first-child{margin-top:20px}
-.group{background:#1c1c1e;border-radius:28px;padding:0 20px 0 clamp(16px,6.5vw,28px)}
-.note{display:flex;align-items:center;width:100%;height:64px;text-align:left;gap:10px}
-.note+.note{border-top:.5px solid #39393c}
+.group{border-radius:28px;overflow:hidden}
+.note{display:flex;align-items:center;width:100%;height:84px;text-align:left;gap:10px}
 .note div{min-width:0;flex:1}
 .note b,.note small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .note b{font-size:17px;font-weight:600;line-height:23px}
@@ -70,3 +69,24 @@ dialog button{display:inline-block;width:50%;color:var(--gold)}
  #keyboard div:last-child button{background:transparent;flex:0 0 40px}
  #keyboard button:active{background:#888}
 }
+.noteItem{position:relative;--action:min(50px,12vw);--tray:calc(3 * var(--action) + 40px)}
+.noteItem+.noteItem:before{content:"";position:absolute;z-index:2;inset:0 20px auto 28px;height:1px;background:#39393c;pointer-events:none}
+.noteItem.revealed:before,.revealed+.noteItem:before{display:none}
+.note{position:relative;z-index:1;touch-action:pan-y;user-select:none;-webkit-user-select:none;padding:0 20px 0 clamp(16px,6.5vw,28px);background:#1c1c1e;transition:transform .2s ease,border-radius .2s}
+.note .folder{display:inline-block;vertical-align:-2px;width:16px;height:16px;margin-right:4px}
+.revealed .note{transform:translateX(calc(-1 * var(--tray)));border-radius:0 28px 28px 0;background:#2c2c2e}
+.rowActions{position:absolute;inset:0 0 0 auto;width:var(--tray);display:flex;justify-content:space-evenly}
+.rowActions button{min-width:0;align-content:center;gap:5px;color:#929298;font-size:13px}
+.rowActions span{display:grid;place-items:center;width:var(--action);height:var(--action);border-radius:50%;color:white;background:#3294ff}
+.rowActions button:nth-child(2) span{background:#7876ff}
+.rowActions button:last-child span{background:#ff4245}
+.rowActions svg{width:22px;height:22px;stroke-width:2.2}
+#moveSheet{width:min(90vw,360px);padding:20px}
+#moveSheet h2{margin-top:0}
+#moveSheet button{width:100%;overflow-wrap:anywhere}
+#newFolder{display:flex;align-items:center}
+#newFolder input{min-width:0;background:#111;padding:10px;border-radius:12px}
+#newFolder button{width:70px}
+#moveSheet::backdrop{background:#0009}
+@media(prefers-reduced-motion:reduce){.note{transition:none}}
+.revealed .note>*{opacity:0}

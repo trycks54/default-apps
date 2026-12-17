@@ -32,7 +32,7 @@ svg{width:22px;height:22px;vertical-align:middle;fill:none;stroke:currentColor;s
 #actions button{min-width:65px;font-weight:500}
 #erase{margin-left:auto}
 </style>
-<link rel="stylesheet" href="notes.css?v=compact">
+<link rel="stylesheet" href="notes.css?v=actions">
 <section id="gate" class="ak">
 <div id="symbol"></div>
 <h1 id="prompt" aria-live="polite">Create Notes Passcode</h1>
@@ -51,6 +51,12 @@ svg{width:22px;height:22px;vertical-align:middle;fill:none;stroke:currentColor;s
 <h1>Notes</h1>
 <div id="count"></div>
 <div id="results"></div>
+<dialog id="moveSheet" aria-label="Move note">
+ <h2>Move Note</h2>
+ <div id="folders"></div>
+ <form id="newFolder"><input id="folderName" placeholder="New folder" aria-label="New folder" maxlength="60" required><button>Move</button></form>
+ <button id="cancelMove">Cancel</button>
+</dialog>
 <footer>
 <label class="glass"><span id="lens"></span><input id="query" type="search" placeholder="Search" aria-label="Search notes"><span id="mic"></span></label>
 <button class="glass" id="new" aria-label="New note"></button>
@@ -227,7 +233,7 @@ function start(){
 
 </script>
 <script src="home-swipe.js"></script>
-<script src="notes.js"></script>
+<script src="notes.js?v=actions"></script>
 <script>
 installHomeSwipe(() => parent !== window, () => parent.postMessage('notes:home', '*'));
 </script>

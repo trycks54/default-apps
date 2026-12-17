@@ -29,9 +29,105 @@ function groupFor(n){
  const label=date.toLocaleString('en-US',days<=0?{hour:'numeric',minute:'2-digit'}:days<7?{weekday:'long'}:{dateStyle:'short'})
  return [n.pin?'Pinned':alpha?'A–Z':group,label]
 }
+paths.folder='M2 6q0-2 2-2h5l3 2h8q2 0 2 2v10q0 2-2 2H4q-2 0-2-2zM2 9h20'
+let openRow=null
+function reveal(item){
+ if(openRow){
+  openRow.classList.remove('revealed')
+  openRow.lastChild.inert=true
+  openRow.firstChild.setAttribute('aria-expanded','false')
+ }
+ openRow=item
+ if(item){
+  item.classList.add('revealed')
+  item.lastChild.inert=false
+  item.firstChild.setAttribute('aria-expanded','true')
+ }
+}
+document.addEventListener('pointerdown',e=>{
+ if(openRow&&!openRow.contains(e.target))reveal(null)
+})
+document.addEventListener('keydown',e=>{if(e.key==='Escape')reveal(null)})
+function actionRow(row,n){
+ const item=document.createElement('div')
+ item.className='noteItem'
+ const actions=document.createElement('div')
+ actions.className='rowActions'
+ actions.inert=true
+ for(const [label,symbol,callback] of [
+  ['Share','share',shareNote],['Move','folder',moveNote],['Delete','delete',deleteNote]
+ ]){
+  const button=document.createElement('button')
+  button.innerHTML='<span>'+icon(symbol)+'</span>'+label
+  button.onclick=()=>{reveal(null);callback(n)}
+  actions.append(button)
+ }
+ item.append(row,actions)
+ row.setAttribute('aria-expanded','false')
+ row.onkeydown=e=>{
+  if(e.key==='ArrowLeft'){reveal(item);actions.firstChild.focus()}
+ }
+ let drag,swiped=false
+ row.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0)return
+  swiped=false
+  drag={x:e.clientX,y:e.clientY,id:e.pointerId,offset:item===openRow?actions.offsetWidth:0}
+  row.setPointerCapture(e.pointerId)
+ }
+ row.onpointermove=e=>{
+  if(e.pointerId!==drag?.id)return
+  const dx=drag.x-e.clientX
+  if(!swiped){
+   if(Math.abs(dx)<8||Math.abs(dx)<=Math.abs(e.clientY-drag.y))return
+   swiped=true
+  }
+  const offset=Math.min(actions.offsetWidth,Math.max(0,drag.offset+dx))
+  row.style.transition='none'
+  row.style.transform='translateX(-'+offset+'px)'
+ }
+ row.onpointerup=row.onpointercancel=e=>{
+  if(e.pointerId!==drag?.id)return
+  row.style.transition=row.style.transform=''
+  if(swiped&&e.type==='pointerup'){
+   const dx=drag.x-e.clientX
+   reveal((drag.offset?dx>-30:dx>36)?item:null)
+  }
+  drag=null
+ }
+ row.onclick=e=>{
+  if(swiped&&e.detail)return
+  if(openRow===item)reveal(null)
+  else edit(n)
+ }
+ return item
+}
+function moveNote(note){
+ const dialog=$('moveSheet')
+ const choices=$('folders')
+ choices.replaceChildren()
+ $('folderName').value=''
+ function move(name){
+  if(!name)return
+  note.folder=name
+  dialog.close()
+  save()
+  render()
+ }
+ for(const name of new Set(['Notes',...notes.map(n=>n.folder||'Notes')])){
+  const button=document.createElement('button')
+  button.textContent=name
+  button.disabled=name===(note.folder||'Notes')
+  button.onclick=()=>move(name)
+  choices.append(button)
+ }
+ $('newFolder').onsubmit=e=>{e.preventDefault();move($('folderName').value.trim())}
+ dialog.showModal()
+}
+$('cancelMove').onclick=()=>$('moveSheet').close()
 function render(){
+ reveal(null)
  const q=$('query').value.trim().toLowerCase()
- const found=notes.filter(n=>(n.title+' '+n.body).toLowerCase().includes(q))
+ const found=notes.filter(n=>(n.title+' '+n.body+' '+(n.folder||'Notes')).toLowerCase().includes(q))
  found.sort((a,b)=>Number(!!b.pin)-Number(!!a.pin)||(alpha?a.title.localeCompare(b.title):b.date-a.date))
  $('sort').textContent=alpha?'Sort by newest':'Sort alphabetically'
  $('lock').textContent=secret?'Lock notes':'Set passcode'
@@ -55,8 +151,11 @@ function render(){
   row.querySelector('b').textContent=n.title.trim()||n.body.trim().split('\n')[0]||'New Note'
   row.querySelector('small').textContent=label+'  '+(n.body.trim()||(n.image?'1 attachment':'No additional text'))
   if(n.image) row.append(picture(n))
-  row.onclick=()=>edit(n)
-  box.append(row)
+  const folder=document.createElement('small')
+  folder.innerHTML=icon('folder')
+  folder.append(n.folder||'Notes')
+  row.firstChild.append(folder)
+  box.append(actionRow(row,n))
  }
 }
 function picture(n){
@@ -122,14 +221,24 @@ $('body').oninput=$('title').oninput=update
 $('done').onclick=finish
 $('back').onclick=closeNote
 $('pin').onclick=()=>{current.pin=!current.pin;update()}
-$('delete').onclick=()=>{
- if(confirm('Delete this note?')){notes=notes.filter(n=>n!==current);save();closeNote()}
+function deleteNote(note){
+ if(!confirm('Delete this note?'))return
+ notes=notes.filter(n=>n!==note)
+ save()
+ if($('editor').hidden)render()
+ else closeNote()
 }
-$('share').onclick=async()=>{
- const text=[current.title,current.body].filter(Boolean).join('\n\n')
- if(!text)return
- try{await AuraKit.share({text})}catch(e){if(e.name!=='AbortError')prompt('Copy your note',text)}
+async function shareNote(note){
+ const text=[note.title,note.body].filter(Boolean).join('\n\n')
+ try{await AuraKit.share({text,image:note.image})}
+ catch(e){
+  if(e.name==='AbortError')return
+  if(text)prompt('Copy your note',text)
+  else AuraUI.toast('Image sharing is unavailable here')
+ }
 }
+$('delete').onclick=()=>deleteNote(current)
+$('share').onclick=()=>shareNote(current)
 $('query').oninput=render
 $('sort').onclick=()=>{alpha=!alpha;render()}
 document.querySelectorAll('[popover]').forEach(menu=>menu.onclick=()=>menu.hidePopover())
@@ -190,6 +299,7 @@ $('insert').onclick=()=>{attach(canvas);$('sketch').close()}
 window.addEventListener('message',e=>{
  if(e.source!==parent||e.data!=='notes:reset')return
  $('sketch').close()
+ $('moveSheet').close()
  document.querySelectorAll('[popover]').forEach(menu=>menu.hidePopover())
  $('query').value=''
  if(!main.hidden)closeNote()
