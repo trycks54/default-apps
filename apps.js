@@ -3,7 +3,12 @@ const $ = selector => document.querySelector(selector);
 const camera = setupCamera();
 const home = $('#homeButton');
 
+let transition;
 function show(app) {
+  transition?.cancel();
+  transition = null;
+  $('#homeScreen').inert = false;
+  document.body.classList.remove('app-transition');
   $('#homeScreen').hidden = !!app;
   $('#calc').hidden = app !== 'calc';
   $('#camera').hidden = app !== 'camera';
@@ -15,7 +20,7 @@ function show(app) {
 
 $('#openCalculator').onclick = () => show('calc');
 $('#openCamera').onclick = () => show('camera');
-home.onclick = () => show();
+home.onclick = event => { if (event.detail === 0) show(); };
 window.onpagehide = () => show();
 
 function swipe(element, direction, action, tap) {
@@ -30,7 +35,57 @@ function swipe(element, direction, action, tap) {
     else if (Math.abs(distance) < 8) tap?.();
   };
 }
-swipe(home, -1, () => show());
+function shrinkHome() {
+  if (transition || home.hidden) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return show();
+
+  const panel = $('#camera').hidden ? $('#calc') : $('#camera');
+  const screen = $('#homeScreen');
+  screen.inert = true;
+  screen.hidden = false;
+  home.hidden = true;
+  document.body.classList.add('app-transition');
+
+  const icon = $(panel.id === 'camera' ? '#openCamera' : '#openCalculator').getBoundingClientRect();
+  const {left, top, width, height} = panel.getBoundingClientRect();
+  const dx = icon.left + icon.width / 2 - left - width / 2;
+  const dy = icon.top + icon.height / 2 - top - height / 2;
+  const inset = Math.max(0, (height - width) / 2);
+  const animation = transition = panel.animate([
+    {transform:'translate(0,0) scale(1)', clipPath:'inset(0px 0px round 0px)', opacity:1},
+    {transform:'translate(0,-24px) scale(.91)', clipPath:'inset(0px 0px round 46px)', opacity:1, offset:.17},
+    {opacity:1, offset:.77},
+    {transform:`translate(${dx}px,${dy}px) scale(${icon.width / width})`,
+     clipPath:`inset(${inset}px 0px round ${width * .23}px)`, opacity:0}
+  ], {duration:430, easing:'cubic-bezier(.28,.68,.28,1)', fill:'both'});
+  animation.onfinish = () => {
+    if (transition === animation) show();
+  };
+}
+
+// Keep the lower toolbar swipeable without intercepting its taps.
+function beginSwipe(e){
+  if(!e.isPrimary) return;
+  const track=move=>{
+    if(move.pointerId!==e.pointerId) return;
+    const rise=e.clientY-move.clientY;
+    if(rise>24 && rise>Math.abs(move.clientX-e.clientX)){
+      stop();
+      shrinkHome();
+    }
+  };
+  function stop(){
+    window.removeEventListener('pointermove',track);
+    window.removeEventListener('pointerup',stop);
+    window.removeEventListener('pointercancel',stop);
+  }
+  window.addEventListener('pointermove',track);
+  window.addEventListener('pointerup',stop);
+  window.addEventListener('pointercancel',stop);
+}
+home.onpointerdown=beginSwipe;
+$('.bottombar').addEventListener('pointerdown',beginSwipe);
+
 swipe($('#still'), 1, () => $('#photoBack').click(),
   () => document.body.classList.toggle('photo-clean'));
 

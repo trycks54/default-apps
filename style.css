@@ -32,3 +32,4 @@ body.app-open .photo-footer{bottom:var(--swipe-height)}
 @media(max-aspect-ratio:3/5){#homeScreen{max-width:none}}
 @media(min-aspect-ratio:3/5){.camera{max-width:49dvh}}
 #live,#night{opacity:.55}
+body.app-transition :is(#camera,#calc){position:fixed;inset:0;background:#000;z-index:10;pointer-events:none}
