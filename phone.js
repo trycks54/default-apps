@@ -19,6 +19,7 @@
       while (caret < display.length && /[) ]/.test(display[caret])) caret++;
       number.setSelectionRange(caret, caret);
     }
+    number.dispatchEvent(new Event('dialchange'));
     erase.hidden = !digits;
     if (/\d/.test(digits)) call.href = 'tel:' + digits.replaceAll('#', '%23');
     else call.removeAttribute('href');

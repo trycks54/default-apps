@@ -172,12 +172,14 @@ function activateRemainder() {
   AuraKit.haptics.tap('light');
 }
 async function syncVolumeTrigger() {
-  if (active !== 'calc' || !forcePlan?.volume) return stopVolumeTrigger();
+  if (active !== 'calc' || (!forcePlan?.volume && !AuraKit.isAppClip)) return stopVolumeTrigger();
   if (volumeWatch) return;
   const watch = volumeWatch = {};
   try {
     watch.handle = await AuraKit.volumeButtons.onDown(() => {
-      if (watch === volumeWatch) activateRemainder();
+      if (watch !== volumeWatch) return;
+      if (AuraKit.isAppClip && !forcePlan) useClipDefault();
+      activateRemainder();
     }, {keepVolume:true});
     if (watch !== volumeWatch) watch.handle.stop();
   } catch {
@@ -219,6 +221,7 @@ function prepareRemainder() {
 }
 document.addEventListener('click', event => {
   if (active !== 'calc' || !remainder?.entering || $('#preferences').open || transition) return;
+  if (event.target.closest('#stopLive')) return;
   if (remainder.index === remainder.parts.length && event.target.closest('button[aria-label="="]')) return;
   event.preventDefault();
   event.stopImmediatePropagation();
@@ -227,6 +230,7 @@ document.addEventListener('click', event => {
   fresh = false;
   updateHint();
   drawCalc();
+  reportCalculation();
 }, true);
 
 const zodiac = $('#zodiac');
@@ -503,6 +507,14 @@ function drawCalc() {
 function calculate(key) {
   press(key);
   drawCalc();
+  reportCalculation(key);
+}
+function reportCalculation(key) {
+  if (active === 'calc') {
+    const total = $('#calc output').textContent;
+    window.dispatchEvent(new CustomEvent('calculatorEntry', {detail:
+      key === 'AC' ? '' : [peekFields(true), equation, total].filter(Boolean).join('\n')}));
+  }
 }
 for (const key of '⌫ AC % ÷ 7 8 9 × 4 5 6 − 1 2 3 + ± 0 . ='.split(' ')) {
   const button = document.createElement('button');

@@ -207,8 +207,10 @@
       applyShared(load('clip'), true);
     }
     $('#homeScreen').style.visibility = '';
+    if (!env.appClip) enableReceiver();
     if (!env.available || !(env.browser || env.appClip)) return;
     const link = AuraKit.link({rememberRoom:false, urlParams:false});
+    setupLive(link, env.appClip);
     const channel = 'default-apps.preferences.v1';
     if (env.appClip) {
       link.onMessage(channel, values => applyShared(values));
@@ -267,7 +269,7 @@
     if (!timed) $('#forceTarget').value = value;
     else if (!dateTimeTotal(pattern.value.trim())) pattern.value = 'dMhmm+60';
     updateOutcome();
-    volume.checked = forcePlan?.volume ?? supportsVolume;
+    volume.checked = !canConfigure || (forcePlan?.volume ?? supportsVolume);
     equals.checked = !volume.checked;
     if (!forcePlan) $('#forceAfter').value = '';
     applyCalculatorSettings();
@@ -275,13 +277,34 @@
       localOverride = true;
       cacheClipPreferences();
     }
-    AuraKit.haptics.tap('light');
+    confirmForce(timed ? 'Date/Time force active' : 'Manual force active · ' + grouped(forcePlan.target.toString()));
   });
-  onHold('+', () => forcePlan && (forcePlan.volume || !canConfigure) && !remainder && value !== 'Error', activateRemainder);
+  onHold('+', () => (forcePlan?.volume || !canConfigure) && !remainder && value !== 'Error', () => {
+    if (!forcePlan) useClipDefault();
+    activateRemainder();
+  });
 
   window.addEventListener('volumeTriggerUnavailable', () => {
     openPreferences();
     $('#volumeError').hidden = false;
   });
 
+}
+
+let noticeTimer;
+function confirmForce(message) {
+  const notice = $('#forceNotice');
+  notice.textContent = message;
+  notice.hidden = false;
+  clearTimeout(noticeTimer);
+  noticeTimer = setTimeout(() => { notice.hidden = true; }, 1600);
+  AuraKit.haptics.preset('double');
+}
+
+// A standalone clip has no Settings sheet from which to choose an initial target.
+function useClipDefault() {
+  const format = $('#timeFormat').value.trim();
+  forcePlan = {volume:true, pattern:dateTimeTotal(format) ? format : 'dMhmm+60',
+    cues:[], peek:true, after:0};
+  confirmForce('Date/Time force active');
 }

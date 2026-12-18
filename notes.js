@@ -206,7 +206,9 @@ function refresh(){
  $('body').style.height='auto'
  $('body').style.height=$('body').scrollHeight+'px'
 }
+let newDraft = false
 function edit(n){
+ newDraft = !notes.includes(n) && !n.title && !n.body
  current=n
  $('home').hidden=true
  $('editor').hidden=false
@@ -219,6 +221,7 @@ function edit(n){
 function update(){
  current.title=$('title').value
  current.body=$('body').value
+ if(newDraft && !secret && parent!==window) parent.postMessage({draft:[current.title,current.body].filter(Boolean).join('\n')},location.origin)
  current.date=Date.now()
  refresh()
  if($('compose').disabled) notes=notes.filter(n=>n!==current)

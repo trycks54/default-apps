@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Default Apps</title>
-<link rel="stylesheet" href="style.css?v=clip1">
+<link rel="stylesheet" href="style.css?v=live1">
 <link rel="stylesheet" href="camera.css?v=toolbar1">
 <body>
 <div id="appStatus" aria-hidden="true">
@@ -92,10 +92,15 @@
     <input id="photoInput" type="file" accept="image/*" hidden>
     <input id="cameraInput" type="file" accept="image/*" capture="environment" hidden>
   </main>
+<output id="forceNotice" role="status" hidden></output>
+<button hidden id="stopLive">Sharing · Stop</button>
+<button hidden id="receiver" aria-label="Exit live display"><span></span></button>
 <main id="homeScreen" style="visibility:hidden">
+  <button id="openReceiver" hidden aria-label="Open live display"></button>
   <div id="clipPicker" hidden>
     <h1>Open an app</h1>
     <div id="clipApps"></div>
+    <button hidden id="startLive">Share live with Aura Browser</button>
     <small id="clipStatus" role="status">Ready to use</small>
   </div>
   <img src="home.png?v=clock1" alt="Home screen" draggable="false">
@@ -140,7 +145,7 @@
   </nav>
 </section>
 <script src="aurakit.js"></script>
-<iframe id="notes" title="Notes" src="notes.html?v=13" hidden></iframe>
+<iframe id="notes" title="Notes" src="notes.html?v=live1" hidden></iframe>
 <dialog id="preferences" aria-labelledby="prefTitle">
   <form>
     <header><h2 id="prefTitle"></h2><button type="submit">Done</button></header>
@@ -186,7 +191,7 @@
     <div data-app="clock"><label>24-hour world clock<input type="checkbox" id="world24"></label></div>
   </form>
 </dialog>
-<script src="phone.js?v=prefs1"></script>
+<script src="phone.js?v=live1"></script>
 <script src="camera.js"></script>
 <section hidden id="clock" aria-label="Clock">
   <div class="clockPage" id="world">
@@ -229,6 +234,7 @@
 <script src="clock.js?v=rem2"></script>
 <script src="home-swipe.js?v=swipe3"></script>
 <script src="datetime.js?v=time1"></script>
-<script src="apps.js?v=routines1"></script>
-<script src="preferences.js?v=solo1"></script>
+<script src="apps.js?v=live1"></script>
+<script src="live.js?v=live1"></script>
+<script src="preferences.js?v=live1"></script>
 </body></html>

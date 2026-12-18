@@ -20,6 +20,12 @@ The Phone tabs use session-only contacts, favorites, and recent dialer handoffs.
 
 Use the same page in Aura Browser and launch AuraClip from that browser’s tag or link. The five-app picker works without a connected browser. To sync preferences, keep Aura Browser open nearby with Bluetooth enabled until “Synced with Aura Browser” appears. Swipe up to return to the picker.
 
-Change preferences in Aura Browser. Tap Done to send Calculator changes. Pairing uses Aura’s automatic link. Only app preferences are sent, including field labels and force targets. Notes, photos, history and performance records stay local. The clip continues using its last received preferences during a disconnect and refreshes them on reconnect. The clip restores the last saved settings while its local storage is available.
+Change preferences in Aura Browser. Tap Done to send Calculator changes. Pairing uses Aura’s automatic link. Automatic sync sends preferences, including field labels and force targets. Photos, saved notes, history and performance records stay local. The clip continues using its last received preferences during a disconnect and refreshes them on reconnect. The clip restores the last saved settings while its local storage is available.
 
-In Calculator, press AC and hold = for 0.6 seconds to select Date/Time (default dMhmm+60). Enter a positive whole number and hold = to select a fixed total. Both shortcuts work without pairing. In the clip, hold + to trigger the remainder manually or use Volume Down if enabled. Follow the clock hint, tap the indicated operator, enter the remaining digits and press =.
+In Calculator, press AC and hold = for 0.6 seconds to select Date/Time (default dMhmm+60). Enter a positive whole number and hold = to select a fixed total. Both shortcuts work without pairing. In the clip, hold + to trigger the remainder manually or press Volume Down. On a fresh clip with no configured target, Volume Down selects Date/Time. Follow the clock hint, tap the indicated operator, enter the remaining digits and press =.
+
+## Live display
+
+Tap the upper-right corner of the Aura Browser home screen to open the black waiting display. Tap the display to exit. In the paired clip, select Share live with Aura Browser and confirm. The red Stop button ends sharing. Disconnecting or hiding the clip also ends sharing.
+
+While sharing, the display shows the latest calculator fields and result, dialed number, new unprotected draft text or timer and alarm inputs. The receiver displays up to the latest 3,000 characters in memory. Passcodes, saved notes and camera content are excluded.
