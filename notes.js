@@ -234,7 +234,22 @@ function shareEdits(){
   parent.postMessage({draft:draft.slice(-3000)},location.origin)
  }
 }
-function edit(n){
+let previewOpen=false
+function preview(open){
+ previewOpen=open
+ $('mirror').hidden=true
+ $('mirrorText').textContent=''
+ if(parent!==window)parent.postMessage({notesPreview:open},location.origin)
+}
+window.addEventListener('message',e=>{
+ if(!previewOpen||e.source!==parent||e.origin!==location.origin||typeof e.data?.liveDraft!=='string')return
+ const text=$('mirrorText')
+ text.textContent=e.data.liveDraft
+ $('mirror').hidden=!text.textContent
+ text.scrollTop=text.scrollHeight
+})
+function edit(n,isNew=false){
+ preview(isNew===true)
  sharedText={title:'',body:''}
  current=n
  $('home').hidden=true
@@ -260,6 +275,8 @@ function finish(){
  $('editor').classList.remove('editing')
 }
 function closeNote(){
+ preview(false)
+ if(sharingNotes)parent.postMessage({draft:''},location.origin)
  finish()
  $('editor').hidden=true
  $('home').hidden=false
@@ -268,7 +285,7 @@ function closeNote(){
 $('new').onclick=$('compose').onclick=()=>{
  finish()
  $('query').value=''
- edit({title:'',body:'',date:Date.now(),pin:false})
+ edit({title:'',body:'',date:Date.now(),pin:false},true)
 }
 $('paper').addEventListener('focusin',()=>$('editor').classList.add('editing'))
 $('body').onpointerdown=e=>{

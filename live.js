@@ -29,6 +29,21 @@ function setupLive(link, clip) {
     const notesPrefix = 'Notes\n\n';
     const liveNote = document.createElement('em');
     const pauses = document.createElement('em');
+    const notesFrame = $('#notes');
+    let previewOpen = false, previewPeer = null;
+    window.addEventListener('message', event => {
+      if (event.source !== notesFrame.contentWindow || event.origin !== location.origin ||
+          typeof event.data?.notesPreview !== 'boolean') return;
+      previewOpen = event.data.notesPreview;
+      previewPeer = null;
+      if (previewOpen && link.connected) link.send(channel + '.refresh', true);
+    });
+    function mirror(data, from) {
+      if (!previewOpen || (previewPeer != null && previewPeer !== from)) return;
+      const liveDraft = data?.startsWith(notesPrefix) ? data.slice(notesPrefix.length) : '';
+      previewPeer = liveDraft ? from : null;
+      notesFrame.contentWindow.postMessage({liveDraft}, location.origin);
+    }
     function display(data) {
       if (data && data === current) return;
       clearTimeout(pauseTimer);
@@ -124,14 +139,16 @@ function setupLive(link, clip) {
     });
     link.onMessage(channel, (data, from) => {
       if (from == null && link.peers.size === 1) from = link.peers.keys().next().value;
-      if (receiver.hidden || from == null || (peer != null && peer !== from)) return;
-      if (data !== null && typeof data !== 'string') return;
+      if (from == null || (data !== null && typeof data !== 'string')) return;
+      mirror(data, from);
+      if (receiver.hidden || (peer != null && peer !== from)) return;
       if (data === null) hint('Sharing stopped');
       else if (peer == null) hint('Live sharing connected');
       peer = data === null ? null : from;
       display(data);
     });
     link.on('disconnect', ({id}) => {
+      if (previewPeer === id || !link.connected) mirror(null, previewPeer);
       if (peer === id || !link.connected) {
         clearTimeout(ackTimer);
         if (!receiver.hidden) hint('App Clip disconnected');
