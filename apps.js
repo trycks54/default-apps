@@ -26,6 +26,7 @@ function show(app) {
   if (active === 'calc' && !app) resetRemainder();
   if (active === 'calc') document.querySelectorAll('#calc :popover-open').forEach(el => el.hidePopover());
   active = app;
+  syncVolumeTrigger();
   for (const id of Object.keys(icons)) $('#' + id).hidden = id !== app;
   home.hidden = !app;
   document.body.classList.toggle('app-open', !!app);
@@ -59,6 +60,7 @@ function swipe(element, direction, action, tap) {
 function shrinkHome() {
   if (transition || home.hidden) return;
   if (reduced.matches) return show();
+  if (active === 'calc') stopVolumeTrigger();
   if (active === 'notes') AuraKit.keyboard.hide().catch(() => {});
   animateApp(false);
 }
@@ -132,6 +134,33 @@ function format(n) {
 }
 // First equals establishes the subtotal. The final equals uses the normal calculator.
 let forcePlan = null, entered = 0, remainder = null;
+// A native watch can finish starting after Calculator has already closed.
+let volumeWatch;
+function stopVolumeTrigger() {
+  const previous = volumeWatch;
+  volumeWatch = null;
+  previous?.handle?.stop();
+}
+async function syncVolumeTrigger() {
+  stopVolumeTrigger();
+  if (active !== 'calc' || !forcePlan?.volume) return;
+  const watch = volumeWatch = {};
+  try {
+    watch.handle = await AuraKit.volumeButtons.onDown(() => {
+      if (watch !== volumeWatch || transition || remainder || value === 'Error' ||
+          document.querySelector('dialog[open], #calc :popover-open')) return;
+      // Only evaluate pending arithmetic. Repeating equals would change a finished subtotal.
+      if (operator && fresh) return;
+      if (operator) calculate('=');
+      if (value !== 'Error') prepareRemainder();
+    }, {keepVolume:true});
+    if (watch !== volumeWatch) watch.handle.stop();
+  } catch {
+    if (watch !== volumeWatch) return;
+    volumeWatch = null;
+    window.dispatchEvent(new Event('volumeTriggerUnavailable'));
+  }
+}
 function resetRemainder() {
   entered = 0;
   remainder = null;
@@ -173,7 +202,10 @@ function press(key) {
     remainder.entering = true;
     $('#calc').style.cursor = 'pointer'; // Allow taps on blank space in mobile Safari.
   } else if (remainder || key === 'AC' || value === 'Error') {
-    if (remainder?.entering && key === '=') forcePlan = null;
+    if (remainder?.entering && key === '=') {
+      forcePlan = null;
+      stopVolumeTrigger();
+    }
     resetRemainder();
   }
   if (key === 'AC' || value === 'Error') {
@@ -233,7 +265,7 @@ function press(key) {
     }
     operator = null;
     fresh = true;
-    if (forcePlan && count && (!forcePlan.after || count === forcePlan.after)) prepareRemainder();
+    if (forcePlan && !forcePlan.volume && count && (!forcePlan.after || count === forcePlan.after)) prepareRemainder();
   } else {
     if (operator && !fresh) value = format(operations[operator](accumulator, Number(value)));
     if (value === 'Error') return;

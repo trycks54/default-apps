@@ -140,10 +140,13 @@
       <label>Remainder force · once<input type="checkbox" id="forceEnabled"></label>
       <fieldset id="forceFields" disabled>
         <label>Target total<input id="forceTarget" type="number" inputmode="numeric" min="1" max="999999999999" required placeholder="12345"></label>
-        <label>Numbers before =<input id="forceAfter" type="number" inputmode="numeric" min="1" max="99" placeholder="Any"></label>
+        <label>Trigger with Volume Down<input id="forceVolume" type="checkbox"></label>
+        <label id="countOption">Numbers before =<input id="forceAfter" type="number" inputmode="numeric" min="1" max="99" placeholder="Any"></label>
         <label>Clock hint<input type="checkbox" id="forcePeek" checked></label>
       </fieldset>
-      <p>Enter a calculation and press =. Leave the count blank for any number of entries. The clock shows taps remaining. A semicolon means press + and a period means press −.</p>
+      <p id="volumeError" role="alert" hidden>Volume buttons are unavailable. Open this app in Aura or switch off Volume Down to use =.</p>
+      <p id="triggerGuide">Enter a calculation and press =. Leave the count blank for any number of entries.</p>
+      <p>The clock shows taps remaining. A semicolon means press + and a period means press −.</p>
       <p>After choosing the sign, tap anywhere once per digit. At 00, press = to finish. To cancel, swipe down with two fingers and switch off the force.</p>
     </div>
     <div data-app="notes"><label>Show folder names<input type="checkbox" id="showFolders" checked></label></div>
@@ -194,6 +197,6 @@
 <dialog id="ring"><h2></h2><button>Stop</button></dialog>
 <script src="clock.js?v=rem2"></script>
 <script src="home-swipe.js?v=prefs1"></script>
-<script src="apps.js?v=rem3"></script>
-<script src="preferences.js?v=rem2"></script>
+<script src="apps.js?v=vol1"></script>
+<script src="preferences.js?v=vol1"></script>
 </body></html>
