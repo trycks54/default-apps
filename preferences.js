@@ -476,18 +476,6 @@
 
   function showPicker() {
     document.body.classList.add('clip');
-    window.addEventListener('message', event => {
-      if (event.source !== frame.contentWindow || event.origin !== location.origin ||
-          event.data !== 'notes:exitClip' || active !== 'notes') return;
-      if (!$('#stopLive').hidden) $('#stopLive').click();
-      window.dispatchEvent(new Event('endClipSession'));
-      show();
-      AuraKit.keyboard.hide().catch(() => {});
-      AuraKit.keepScreenAwake(false);
-      $('#clipEnded').showModal();
-    });
-    $('#clipEnded').oncancel = event => event.preventDefault();
-    $('#restartClip').onclick = () => location.reload();
     // iOS needs focus inside the original tap, after show() reveals the iframe.
     const notesButton = $(icons.notes);
     notesButton.disabled = true;
@@ -545,7 +533,6 @@
     setupLive(link, env.appClip);
     const channel = 'default-apps.preferences.v1';
     if (env.appClip) {
-      window.addEventListener('endClipSession', () => link.stop(), {once:true});
       link.onMessage(channel, values => applyShared(values));
       link.on('disconnect', () => { $('#clipStatus').textContent = 'Disconnected · Using last settings'; });
       const requestPreferences = () => link.send(channel + '.request', true);

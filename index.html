@@ -134,12 +134,7 @@
   <button id="openCalculator" aria-label="Calculator"></button>
   <button id="openCamera" aria-label="Camera"></button>
 </main>
-<dialog id="clipEnded" style="background:black;color:white;border:none;text-align:center">
-  <p>Session ended</p>
-  <p>Swipe up from the bottom edge to close the App Clip.</p>
-  <button id="restartClip" style="color:#64b5ff;padding:12px">Start again</button>
-</dialog>
-<style>#clipEnded::backdrop{background:black}</style>
+
 <button id="homeButton" hidden aria-label="Return to Home Screen"></button>
 <section id="calc" hidden aria-label="Calculator">
   <header>
@@ -174,7 +169,7 @@
   </nav>
 </section>
 <script src="aurakit.js"></script>
-<iframe id="notes" title="Notes" data-src="notes.html?v=keys2" hidden></iframe>
+<iframe id="notes" title="Notes" data-src="notes.html?v=back1" hidden></iframe>
 <dialog id="generalSettings" class="passwordSheet" aria-labelledby="generalTitle">
   <form>
     <h2 id="generalTitle">General Settings</h2>
@@ -323,5 +318,5 @@
 <script src="datetime.js?v=time1"></script>
 <script src="apps.js?v=awake1"></script>
 <script src="live.js?v=mirror1"></script>
-<script src="preferences.js?v=general3"></script>
+<script src="preferences.js?v=back1"></script>
 </body></html>

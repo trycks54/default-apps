@@ -236,7 +236,6 @@ function shareEdits(){
  }
 }
 const composeOnly=new URLSearchParams(location.search).get('mode')==='compose' && parent!==window
-if(composeOnly)$('back').ariaLabel='End App Clip session'
 let previewOpen=false
 function preview(open){
  previewOpen=open
@@ -307,13 +306,40 @@ $('body').onkeydown=e=>{
 }
 $('body').oninput=$('title').oninput=update
 $('done').onclick=finish
-$('back').onclick=async()=>{
- if(!composeOnly)return closeNote()
- finish()
- const draft=current
- await pending
- if(!failed && current===draft)parent.postMessage('notes:exitClip',location.origin)
-}
+if(composeOnly){
+ const back=$('back')
+ back.ariaLabel='Hold to return to Apps'
+ back.style.touchAction='none'
+ let hold
+ function cancelHold(){clearTimeout(hold)}
+ function startHold(){
+  cancelHold()
+  hold=setTimeout(async()=>{
+   const draft=current
+   await pending
+   if(!failed && current===draft && !$('editor').hidden){
+    finish()
+    parent.postMessage('notes:home',location.origin)
+   }
+  },500)
+ }
+ back.onpointerdown=e=>{
+  if(!e.isPrimary || e.button!==0)return
+  e.preventDefault()
+  back.setPointerCapture(e.pointerId)
+  startHold()
+ }
+ back.onpointermove=e=>{
+  if(back.hasPointerCapture(e.pointerId) && !back.contains(document.elementFromPoint(e.clientX,e.clientY)))cancelHold()
+ }
+ back.onpointerup=back.onpointercancel=back.onlostpointercapture=cancelHold
+ back.oncontextmenu=e=>e.preventDefault()
+ back.onclick=e=>e.stopPropagation()
+ back.onkeydown=e=>{if(!e.repeat && (e.key==='Enter'||e.key===' '))startHold()}
+ back.onkeyup=back.onblur=cancelHold
+ window.addEventListener('blur',cancelHold)
+ document.addEventListener('visibilitychange',cancelHold)
+}else $('back').onclick=()=>closeNote()
 $('pin').onclick=()=>{current.pin=!current.pin;update()}
 let undoTimer
 function clearUndo(){
