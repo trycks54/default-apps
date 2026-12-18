@@ -135,6 +135,7 @@ let forcePlan = null, entered = 0, remainder = null;
 function resetRemainder() {
   entered = 0;
   remainder = null;
+  $('#calc').style.cursor = '';
   delete $('#appTime').dataset.hint;
   $('#appTime').textContent = $('#statusTime').textContent;
 }
@@ -170,6 +171,7 @@ document.addEventListener('click', event => {
 function press(key) {
   if (remainder && !remainder.entering && key === remainder.sign) {
     remainder.entering = true;
+    $('#calc').style.cursor = 'pointer'; // Allow taps on blank space in mobile Safari.
   } else if (remainder || key === 'AC' || value === 'Error') {
     if (remainder?.entering && key === '=') forcePlan = null;
     resetRemainder();
