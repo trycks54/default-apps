@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Default Apps</title>
-<link rel="stylesheet" href="style.css?v=pause1">
+<link rel="stylesheet" href="style.css?v=watch1">
 <link rel="stylesheet" href="camera.css?v=toolbar1">
 <body>
 <div id="appStatus" aria-hidden="true">
@@ -218,7 +218,21 @@
     <div data-app="notes"><label>Show folder names<input type="checkbox" id="showFolders" checked></label></div>
     <div data-app="phone"><label>Keypad tones<input type="checkbox" id="keyTones" checked></label></div>
     <div data-app="camera"><label>Grid<input type="checkbox" id="cameraGrid" checked></label></div>
-    <div data-app="clock"><label>24-hour world clock<input type="checkbox" id="world24"></label></div>
+    <div data-app="clock">
+      <label>24-hour world clock<input type="checkbox" id="world24"></label>
+      <h3>Stopwatch</h3>
+      <label>Force lap times<input type="checkbox" id="watchForce"></label>
+      <label>Start after (seconds)<input id="watchDelay" type="number" min="0" step="0.01" value="3" inputmode="decimal"></label>
+      <h3>Force numbers</h3>
+      <div id="watchModes">
+        <button type="button" data-mode="total">Total Time</button>
+        <button type="button" data-mode="hundredths">Centiseconds</button>
+      </div>
+      <input type="hidden" id="watchMode" value="hundredths">
+      <div id="watchNumbers"></div>
+      <p id="watchHelp"></p>
+      <p>Lap advances the sequence. Stop previews the next value for the current lap. Reset starts over. Blank slots are skipped.</p>
+    </div>
   </form>
 </dialog>
 <script src="phone.js?v=live1"></script>
@@ -261,10 +275,10 @@
 <dialog class="clockSheet" id="citySheet"><form method="dialog"><button>Cancel</button><h2>Choose a City</h2><select id="zone" aria-label="City" size="9"></select><button id="saveCity">Add</button></form></dialog>
 <dialog class="clockSheet" id="alarmSheet"><form method="dialog"><button>Cancel</button><h2>Alarm</h2><input type="time" id="wake" aria-label="Alarm time"><input id="alarmLabel" maxlength="40" placeholder="Alarm" aria-label="Alarm label"><p>Keep the page open and awake for alerts.</p><button id="removeAlarm">Delete</button><button id="arm">Save</button></form></dialog>
 <dialog id="ring"><h2></h2><button>Stop</button></dialog>
-<script src="clock.js?v=rem2"></script>
+<script src="clock.js?v=watch1"></script>
 <script src="home-swipe.js?v=swipe3"></script>
 <script src="datetime.js?v=time1"></script>
 <script src="apps.js?v=awake1"></script>
 <script src="live.js?v=mirror1"></script>
-<script src="preferences.js?v=keys2"></script>
+<script src="preferences.js?v=watch1"></script>
 </body></html>

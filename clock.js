@@ -126,18 +126,34 @@
     return (hours ? pad(hours)+':' : '')+pad(Math.floor(s/60)%60)+':'+pad(s%60)+(precise ? '.'+pad(Math.floor(ms/10)%100) : '');
   }
   let watchFrame, started=null, saved=0, lastLap=0;
+  // Keep the delay on the real stopwatch even when displayed splits are adjusted.
+  let splitTotal=0, forceIndex=0, stoppedTime=0;
+  function lapTime(now, consume=false) {
+    const real = now-lastLap;
+    if (!get('watchForce').checked || now < Number(get('watchDelay').value)*1000) return real;
+    const slot = [...get('watchNumbers').children].filter(input => input.value && input.validity.valid)[forceIndex];
+    if (!slot) return real;
+    if (consume) forceIndex++;
+    return get('watchMode').value === 'total'
+      ? Math.round(Number(slot.value)*100)*10
+      : Math.floor(real/1000)*1000 + Number(slot.value)*10;
+  }
   function elapsed() { return saved + (started===null ? 0 : performance.now()-started); }
   function showWatch() {
     cancelAnimationFrame(watchFrame);
-    if (!get("analog").hidden) drawDial(elapsed());
-    get('elapsed').textContent = duration(elapsed(),true);
-    get('elapsed').classList.toggle('long', elapsed()>=3600000);
+    const now = elapsed();
+    const display = started===null ? stoppedTime :
+      lastLap >= saved ? splitTotal + (now-lastLap) : stoppedTime + (now-saved);
+    if (!get("analog").hidden) drawDial(display);
+    get('elapsed').textContent = duration(display,true);
+    get('elapsed').classList.toggle('long', display>=3600000);
     if (started!==null && !get('clock').hidden && !get('stopwatch').hidden) watchFrame = requestAnimationFrame(showWatch);
   }
   get('runWatch').onclick = () => {
     const run = started===null;
     get("lap").disabled=false;
     saved = elapsed();
+    if (!run) stoppedTime = splitTotal + lapTime(saved);
     started = run ? performance.now() : null;
     get('runWatch').textContent = run ? 'Stop' : 'Start';
     get('runWatch').classList.toggle('running',run);
@@ -147,15 +163,17 @@
   new MutationObserver(showWatch).observe(get('clock'),{attributes:true,subtree:true,attributeFilter:['hidden']});
   get('lap').onclick = () => {
     if (started===null) {
-      lastLap = saved = 0;
+      forceIndex = splitTotal = stoppedTime = lastLap = saved = 0;
       get("lap").textContent="Lap"; get("lap").disabled=true;
       get('laps').replaceChildren();
       showWatch();
       return;
     }
     const now = elapsed();
+    const split = lapTime(now,true);
+    splitTotal += split;
     const row = document.createElement('div');
-    row.innerHTML = 'Lap '+(get('laps').childElementCount+1)+'<span>'+duration(now-lastLap,true)+'</span>';
+    row.innerHTML = 'Lap '+(get('laps').childElementCount+1)+'<span>'+duration(split,true)+'</span>';
     lastLap = now;
     get('laps').prepend(row);
   };

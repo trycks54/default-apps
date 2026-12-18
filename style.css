@@ -288,3 +288,11 @@ body.photo-preview #appStatus{display:flex}
 #receiver span em{display:block;font-style:normal;overflow:auto;max-height:38dvh}
 #receiver span em+em{margin-top:2dvh;border-top:1px solid #ffffff40;padding-top:1dvh}
 #receiver span em+em::first-line{font-size:.75em;color:#bbb}
+
+#watchModes{display:flex;background:#35353a;border-radius:20px;padding:3px;margin-bottom:10px}
+#preferences #watchModes button{flex:1;color:white;font-size:14px;min-height:36px;border-radius:18px}
+#watchModes [aria-pressed=true]{background:#69696e;box-shadow:0 1px 4px #0004}
+#watchNumbers{max-height:36dvh;overflow:auto;background:#242426;border-radius:16px;padding:0 14px}
+#preferences #watchNumbers input{display:block;width:100%;border:0;background:none;color:white;font:inherit;font-size:17px;height:48px;user-select:text;-webkit-user-select:text}
+#preferences #watchNumbers input+input{border-top:1px solid #ffffff24}
+#preferences:has([data-app=clock]:not([hidden])) header{position:sticky;top:0;background:#1c1c1e;z-index:1}

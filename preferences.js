@@ -79,6 +79,32 @@
     if (e.source === frame.contentWindow && e.data === 'notes:settings' && active === 'notes' && available()) openPreferences();
   });
 
+  const mode = $('#watchMode');
+  const slots = Array.from({length:10}, (_,i) => {
+    const input = document.createElement('input');
+    input.id = 'watchSlot' + (i+1);
+    input.placeholder = input.ariaLabel = 'Force ' + (i+1);
+    $('#watchNumbers').append(input);
+    return input;
+  });
+  const modeButtons = sheet.querySelectorAll('#watchModes button');
+  function renderWatchMode() {
+    const total = mode.value === 'total';
+    for (const button of modeButtons) button.setAttribute('aria-pressed', button.dataset.mode === mode.value);
+    $('#watchHelp').textContent = total
+      ? 'Enter the full lap duration in seconds, such as 12.34.'
+      : 'Enter 00–99 to set the last two digits of each lap.';
+    for (const input of slots) {
+      input.inputMode = total ? 'decimal' : 'numeric';
+      input.maxLength = total ? 8 : 2;
+      input.pattern = total ? '[0-9]{1,5}([.][0-9]{1,2})?' : '[0-9]{1,2}';
+      input.title = $('#watchHelp').textContent;
+    }
+  }
+  for (const button of modeButtons) button.onclick = () => {
+    mode.value = button.dataset.mode;
+    renderWatchMode();
+  };
   const settings = [...sheet.querySelectorAll('input,select')];
   for (const input of settings) {
     const saved = load(input.id);
@@ -88,10 +114,11 @@
       input.value = saved;
       if (!input.validity.valid) input.value = '';
     }
-    if (!input.closest('[data-app="calc"]')) {
+    if (!input.closest('[data-app="calc"]') && !input.id.startsWith('watch')) {
       input.addEventListener('change', () => save(input.id, input.checked));
     }
   }
+  renderWatchMode();
   updateFields();
   if (load('forceEquals') === null && !volume.checked) equals.checked = load('forceEnabled') === true;
   if (outcome.value === 'time' ? !dateTimeTotal(pattern.value.trim()) : !$('#forceTarget').value) volume.checked = equals.checked = false;
@@ -141,6 +168,11 @@
     e.preventDefault();
     const before = JSON.stringify(forcePlan);
     if (active === 'calc') applyCalculatorSettings();
+    if (active === 'clock') {
+      for (const input of sheet.querySelectorAll('[data-app="clock"] input[id^=watch]')) {
+        save(input.id, input.type === 'checkbox' ? input.checked : input.value);
+      }
+    }
     sheet.close();
     if (active === 'calc' && forcePlan && before !== JSON.stringify(forcePlan)) confirmForce();
   };
@@ -175,6 +207,7 @@
         if (typeof next === 'boolean') input.checked = next;
       } else if (typeof next === 'string') input.value = next;
     }
+    renderWatchMode();
     updateFields();
     updateTrigger();
     const nextPlan = readPlan();
