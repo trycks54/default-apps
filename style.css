@@ -284,3 +284,7 @@ body.photo-preview #appStatus{display:flex}
 #preferences :is(#deleteHistory,#confirmDeleteHistory){color:#ff6961}
 #deleteHistory:disabled{opacity:.45}
 #confirmDeleteHistory{margin-left:24px}
+
+#receiver span em{display:block;font-style:normal;overflow:auto;max-height:38dvh}
+#receiver span em+em{margin-top:2dvh;border-top:1px solid #ffffff40;padding-top:1dvh}
+#receiver span em+em::first-line{font-size:.75em;color:#bbb}

@@ -25,6 +25,34 @@ function setupLive(link, clip) {
     const output = receiver.firstElementChild;
     const status = receiver.querySelector('small');
     let peer, watch, timeout, ackTimer;
+    let pauseTimer, current = '', paused = '';
+    const notesPrefix = 'Notes\n\n';
+    function renderNotes() {
+      output.replaceChildren();
+      for (const text of [current, paused && 'Last pause\n' + paused]) {
+        if (!text) continue;
+        const section = document.createElement('em');
+        section.textContent = text;
+        output.append(section);
+        section.scrollTop = section.scrollHeight;
+      }
+    }
+    function display(data) {
+      if (data && data === current) return;
+      clearTimeout(pauseTimer);
+      current = data || '';
+      if (!current.startsWith(notesPrefix)) {
+        paused = '';
+        output.textContent = current;
+        output.scrollTop = output.scrollHeight;
+        return;
+      }
+      renderNotes();
+      pauseTimer = setTimeout(() => {
+        paused = current.slice(notesPrefix.length);
+        renderNotes();
+      }, 3000);
+    }
     function hint(text) {
       clearTimeout(timeout);
       status.textContent = text;
@@ -83,6 +111,7 @@ function setupLive(link, clip) {
     });
     receiver.addEventListener('endReceive', () => {
       release();
+      display(null);
       clearTimeout(ackTimer);
       hint('');
       peer = null;
@@ -94,14 +123,13 @@ function setupLive(link, clip) {
       if (data === null) hint('Sharing stopped');
       else if (peer == null) hint('Live sharing connected');
       peer = data === null ? null : from;
-      output.textContent = data || '';
-      output.scrollTop = output.scrollHeight;
+      display(data);
     });
     link.on('disconnect', ({id}) => {
       if (peer === id || !link.connected) {
         clearTimeout(ackTimer);
         if (!receiver.hidden) hint('App Clip disconnected');
-        output.textContent = '';
+        display(null);
         peer = null;
       }
     });
