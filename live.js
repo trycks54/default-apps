@@ -127,16 +127,24 @@ function setupLive(link, clip) {
   function update() {
     start.hidden = !link.connected || !stop.hidden;
   }
+  const notes = $('#notes');
+  function syncNotesSharing() {
+    notes.contentWindow.postMessage({shareNotes:!stop.hidden && link.connected}, location.origin);
+  }
+  notes.addEventListener('load', syncNotesSharing);
   function finish() {
     clearTimeout(pending);
+    pending = null;
     latest = summary = '';
     if (!stop.hidden && link.connected) link.send(channel, null);
     stop.hidden = true;
+    syncNotesSharing();
     update();
   }
   start.onclick = () => {
     if (!link.connected || document.hidden) return;
     stop.hidden = false;
+    syncNotesSharing();
     link.send(channel, '');
     update();
     if (active === 'calc' && operands.some(Boolean)) reportCalculation();
@@ -150,9 +158,11 @@ function setupLive(link, clip) {
 
   function share(app, title, text) {
     if (stop.hidden || active !== app || !link.connected) return;
-    clearTimeout(pending);
     latest = text ? title + '\n\n' + text.slice(-3000) : '';
+    // Flush the latest value regularly even when input never pauses.
+    if (pending != null) return;
     pending = setTimeout(() => {
+      pending = null;
       if (!stop.hidden && link.connected) link.send(channel, latest);
     }, 75);
   }

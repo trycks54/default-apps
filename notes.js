@@ -206,9 +206,36 @@ function refresh(){
  $('body').style.height='auto'
  $('body').style.height=$('body').scrollHeight+'px'
 }
-let newDraft = false
+let sharingNotes = false
+let sharedText = {title:'', body:''}
+window.addEventListener('message', e => {
+ if(parent===window || e.source!==parent || e.origin!==location.origin || typeof e.data?.shareNotes!=='boolean')return
+ sharingNotes=e.data.shareNotes
+ sharedText={title:'',body:''}
+})
+
+// Mirror edits at their document offsets, leaving pre-existing text masked.
+function shareEdits(){
+ if(!sharingNotes || secret || record || parent===window)return
+ let changed=false
+ for(const key of ['title','body']){
+  const before=current[key]||'', after=$(key).value
+  if(before===after)continue
+  changed=true
+  let start=0, end=0
+  const limit=Math.min(before.length,after.length)
+  while(start<limit && before[start]===after[start])start++
+  while(end<limit-start && before[before.length-1-end]===after[after.length-1-end])end++
+  const previous=sharedText[key].padEnd(before.length,'\0')
+  sharedText[key]=previous.slice(0,start)+after.slice(start,after.length-end)+previous.slice(before.length-end)
+ }
+ if(changed){
+  const draft=Object.values(sharedText).map(text=>text.replace(/\0/g,'')).filter(Boolean).join('\n')
+  parent.postMessage({draft:draft.slice(-3000)},location.origin)
+ }
+}
 function edit(n){
- newDraft = !notes.includes(n) && !n.title && !n.body
+ sharedText={title:'',body:''}
  current=n
  $('home').hidden=true
  $('editor').hidden=false
@@ -219,9 +246,9 @@ function edit(n){
  window.scrollTo(0,0)
 }
 function update(){
+ shareEdits()
  current.title=$('title').value
  current.body=$('body').value
- if(newDraft && !secret && parent!==window) parent.postMessage({draft:[current.title,current.body].filter(Boolean).join('\n')},location.origin)
  current.date=Date.now()
  refresh()
  if($('compose').disabled) notes=notes.filter(n=>n!==current)

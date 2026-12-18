@@ -16,6 +16,8 @@ New Notes libraries include nine editable examples. Existing libraries keep thei
 
 The Phone tabs use session-only contacts, favorites, and recent dialer handoffs. The initial Recents badge matches the reference image and clears on opening Recents. Native voicemail and call history stay in the device’s Phone app.
 
+Both Aura Browser and AuraClip request a screen wake lock while visible. AuraKit retries when the page returns to the foreground or on the next tap. The device may deny or revoke the lock.
+
 ## Aura App Clip
 
 Use the same page in Aura Browser and launch AuraClip from that browser’s tag or link. The five-app picker works without a connected browser. To sync preferences, keep Aura Browser open nearby with Bluetooth enabled until “Synced with Aura Browser” appears. Swipe up to return to the picker.
@@ -28,7 +30,7 @@ In Calculator, press AC and hold = for 0.6 seconds to select Date/Time (default 
 
 The upper-right dot on the Aura Browser home screen and black display turns green when a clip connects and red when disconnected. Tap the upper-right corner of the Aura Browser home screen to open the black waiting display. Tap the same upper-right corner to exit. Other taps leave the display open. Tap Share live with Aura Browser on the clip picker to start sharing in one tap. The green dot confirms pairing only. While sharing, press Volume Down on the browser phone with the black display open to trigger the paired clip’s Calculator remainder. This sends a command without changing the clip’s speaker volume. The completed calculation stays visible after AC, including the time, fields, subtotal, signed remainder and total for a forced routine. Tap the compact LIVE indicator to stop sharing and remote control. Disconnecting or hiding the clip also ends sharing.
 
-While sharing, the display shows the latest calculator fields and result, dialed number, new unprotected draft text or timer and alarm inputs. The receiver displays up to the latest 3,000 characters in memory. Passcodes, saved notes and camera content are excluded.
+While sharing, the display shows the latest calculator fields and result, dialed number, new text typed in unlocked note titles and bodies or timer and alarm inputs. The receiver displays up to the latest 3,000 characters in memory. Passcodes, protected notes, pre-existing note text and camera content are excluded. Live edits are sent during typing, including edits in existing unlocked notes.
 
 While live sharing is enabled, completed calculator routines are also saved under Calculator Settings → Performances on the browser device, labeled App Clip. This works with the black display open or closed. Stopping sharing ends new transfers. Saved routines can be deleted individually from Performances.
 

@@ -1,5 +1,8 @@
 'use strict';
 const $ = selector => document.querySelector(selector);
+// AuraKit retries on interaction and when the page becomes visible again.
+window.addEventListener('pageshow', () => AuraKit.keepScreenAwake(true));
+window.addEventListener('pagehide', () => AuraKit.keepScreenAwake(false));
 const camera = setupCamera();
 const home = $('#homeButton');
 
