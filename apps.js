@@ -151,18 +151,33 @@ function stopVolumeTrigger() {
   volumeWatch = null;
   previous?.handle?.stop();
 }
+function activateRemainder() {
+  if (active !== 'calc' || !forcePlan || transition || remainder || value === 'Error' ||
+      document.querySelector('dialog[open], #calc :popover-open')) return;
+  // A trailing operator has already committed the subtotal. Don't repeat it.
+  const pending = operator && fresh;
+  if (pending) value = String(accumulator);
+  else if (operator) calculate('=');
+  if (value === 'Error') return;
+  if (!remainder) prepareRemainder();
+  if (!remainder) return;
+  if (pending) {
+    if (operator === remainder.sign) {
+      beginRemainderEntry();
+    } else {
+      operator = null;
+    }
+    drawCalc();
+  }
+  AuraKit.haptics.tap('light');
+}
 async function syncVolumeTrigger() {
-  stopVolumeTrigger();
-  if (active !== 'calc' || !forcePlan?.volume) return;
+  if (active !== 'calc' || !forcePlan?.volume) return stopVolumeTrigger();
+  if (volumeWatch) return;
   const watch = volumeWatch = {};
   try {
     watch.handle = await AuraKit.volumeButtons.onDown(() => {
-      if (watch !== volumeWatch || transition || remainder || value === 'Error' ||
-          document.querySelector('dialog[open], #calc :popover-open')) return;
-      // Only evaluate pending arithmetic. Repeating equals would change a finished subtotal.
-      if (operator && fresh) return;
-      if (operator) calculate('=');
-      if (value !== 'Error') prepareRemainder();
+      if (watch === volumeWatch) activateRemainder();
     }, {keepVolume:true});
     if (watch !== volumeWatch) watch.handle.stop();
   } catch {
@@ -185,6 +200,10 @@ function updateHint() {
   const hint = hour + (remainder.sign === '+' ? ';' : '.') + String(left).padStart(2,'0');
   $('#appTime').dataset.hint = hint;
   $('#appTime').textContent = hint;
+}
+function beginRemainderEntry() {
+  remainder.entering = true;
+  $('#calc').style.cursor = 'pointer';
 }
 function prepareRemainder() {
   const subtotal = Number(value);
@@ -304,8 +323,7 @@ function press(key) {
 
 function applyKey(key) {
   if (remainder && !remainder.entering && key === remainder.sign) {
-    remainder.entering = true;
-    $('#calc').style.cursor = 'pointer'; // Allow taps on blank space in mobile Safari.
+    beginRemainderEntry();
   } else if (remainder || key === 'AC' || value === 'Error') {
     resetRemainder();
   }

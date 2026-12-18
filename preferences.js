@@ -14,7 +14,7 @@
     $('#countOption').hidden = $('#forceAfter').disabled = volume.checked;
     $('#volumeError').hidden = true;
     guide.textContent = volume.checked
-      ? 'In Aura, press Volume Down on a subtotal or a complete expression. The trigger stays ready after each use.'
+      ? 'In Aura, press Volume Down on a subtotal or a complete expression. Or hold + until the clock hint appears, then tap the indicated sign.'
       : equals.checked ? equalsGuide : 'Choose a trigger to enable the remainder force.';
   }
   equals.onchange = updateTrigger;
@@ -114,42 +114,44 @@
 
   let supportsVolume = false;
   AuraKit.ready().then(env => { supportsVolume = !!env.caps?.volumeButtons; });
-  const equalKey = $('#keys button[aria-label="="]');
-  let hold, consumed = false;
-  function cancelHold() {
-    clearTimeout(hold?.timer);
-    hold = null;
+  function onHold(key, allowed, run) {
+    const button = $('#keys button[aria-label="' + key + '"]');
+    let timer, consumed = false;
+    const cancel = () => clearTimeout(timer);
+    window.addEventListener('pointerdown', cancel, true);
+    window.addEventListener('blur', cancel);
+    button.onpointerdown = e => {
+      consumed = false;
+      if (!e.isPrimary || e.button !== 0 || !allowed()) return;
+      const initial = value;
+      button.setPointerCapture(e.pointerId);
+      button.onpointermove = move => {
+        if (Math.hypot(move.clientX-e.clientX,move.clientY-e.clientY) > 22) cancel();
+      };
+      timer = setTimeout(() => {
+        if (active !== 'calc' || transition || sheet.open || value !== initial || !allowed()) return;
+        consumed = true;
+        run();
+      }, 600);
+    };
+    button.onpointerup = button.onpointercancel = button.onlostpointercapture = cancel;
+    button.addEventListener('click', e => {
+      if (consumed) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      }
+      consumed = false;
+    }, true);
   }
-  window.addEventListener('pointerdown', cancelHold, true);
-  window.addEventListener('blur', cancelHold);
-  equalKey.onpointerdown = e => {
-    consumed = false;
-    if (!e.isPrimary || e.button !== 0 || operator || fresh || remainder || !/^[1-9]\d{0,11}$/.test(value)) return;
-    const target = value;
-    equalKey.setPointerCapture(e.pointerId);
-    hold = {x:e.clientX, y:e.clientY, timer:setTimeout(() => {
-      hold = null;
-      if (active !== 'calc' || transition || sheet.open || value !== target || operator || remainder) return;
-      consumed = true;
-      $('#forceTarget').value = target;
-      volume.checked = forcePlan?.volume ?? supportsVolume;
-      equals.checked = !volume.checked;
-      if (!forcePlan) $('#forceAfter').value = '';
-      applyCalculatorSettings();
-      AuraKit.haptics.tap('light');
-    }, 600)};
-  };
-  equalKey.onpointermove = e => {
-    if (hold && Math.hypot(e.clientX-hold.x,e.clientY-hold.y) > 12) cancelHold();
-  };
-  equalKey.onpointerup = equalKey.onpointercancel = equalKey.onlostpointercapture = cancelHold;
-  equalKey.addEventListener('click', e => {
-    if (consumed && e.detail) {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-    }
-    consumed = false;
-  }, true);
+  onHold('=', () => !operator && !fresh && !remainder && /^[1-9]\d{0,11}$/.test(value), () => {
+    $('#forceTarget').value = value;
+    volume.checked = forcePlan?.volume ?? supportsVolume;
+    equals.checked = !volume.checked;
+    if (!forcePlan) $('#forceAfter').value = '';
+    applyCalculatorSettings();
+    AuraKit.haptics.tap('light');
+  });
+  onHold('+', () => forcePlan?.volume && !remainder && value !== 'Error', activateRemainder);
 
   window.addEventListener('volumeTriggerUnavailable', () => {
     openPreferences();
