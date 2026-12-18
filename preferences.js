@@ -4,19 +4,24 @@
   const frame = $('#notes');
   const names = {calc:'Calculator', notes:'Notes', phone:'Phone', clock:'Clock', camera:'Camera'};
   const fields = $('#forceFields');
-  const enabled = $('#forceEnabled');
+  const equals = $('#forceEquals');
   const volume = $('#forceVolume');
   const guide = $('#triggerGuide');
   const equalsGuide = guide.textContent;
   function updateTrigger() {
-    fields.disabled = active !== 'calc' || !enabled.checked;
+    $('#equalsOption').hidden = volume.checked;
+    fields.disabled = active !== 'calc' || !(volume.checked || equals.checked);
     $('#countOption').hidden = $('#forceAfter').disabled = volume.checked;
     $('#volumeError').hidden = true;
-    guide.textContent = volume.checked && enabled.checked
-      ? 'In Aura, press Volume Down on a subtotal or a complete expression. Until then, = works normally.'
-      : equalsGuide;
+    guide.textContent = volume.checked
+      ? 'In Aura, press Volume Down on a subtotal or a complete expression. The trigger stays ready after each use.'
+      : equals.checked ? equalsGuide : 'Choose a trigger to enable the remainder force.';
   }
-  enabled.onchange = volume.onchange = updateTrigger;
+  equals.onchange = updateTrigger;
+  volume.onchange = () => {
+    if (volume.checked) equals.checked = false;
+    updateTrigger();
+  };
   $('#cameraGrid').onchange = e => $('#grid').classList.toggle('off', !e.target.checked);
   function folders() {
     frame.contentWindow.postMessage({showFolders:$('#showFolders').checked}, '*');
@@ -37,7 +42,7 @@
     catch { return null; }
   }
   function readPlan() {
-    return enabled.checked ? {
+    return volume.checked || equals.checked ? {
       volume:volume.checked, target:$('#forceTarget').valueAsNumber,
       after:Number($('#forceAfter').value), peek:$('#forcePeek').checked
     } : null;
@@ -55,12 +60,9 @@
       input.addEventListener('change', () => save(input.id, input.checked));
     }
   }
-  if (!$('#forceTarget').value) enabled.checked = false;
+  if (load('forceEquals') === null && !volume.checked) equals.checked = load('forceEnabled') === true;
+  if (!$('#forceTarget').value) volume.checked = equals.checked = false;
   forcePlan = readPlan();
-  window.addEventListener('forceCompleted', () => {
-    enabled.checked = false;
-    save('forceEnabled', false);
-  });
 
   // Apply restored controls after each app has installed its handlers.
   frame.addEventListener('load', folders);
@@ -78,9 +80,9 @@
     $('#prefTitle').textContent = names[active] + ' Settings';
     for (const panel of sheet.querySelectorAll('[data-app]')) panel.hidden = panel.dataset.app !== active;
     $('#cameraGrid').checked = !$('#grid').classList.contains('off');
-    enabled.checked = !!forcePlan;
+    volume.checked = !!forcePlan?.volume;
+    equals.checked = !!forcePlan && !forcePlan.volume;
     if (forcePlan) {
-      volume.checked = forcePlan.volume;
       $('#forceTarget').value = forcePlan.target;
       $('#forceAfter').value = forcePlan.after || '';
       $('#forcePeek').checked = forcePlan.peek;

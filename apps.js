@@ -202,11 +202,6 @@ function press(key) {
     remainder.entering = true;
     $('#calc').style.cursor = 'pointer'; // Allow taps on blank space in mobile Safari.
   } else if (remainder || key === 'AC' || value === 'Error') {
-    if (remainder?.entering && key === '=') {
-      forcePlan = null;
-      window.dispatchEvent(new Event('forceCompleted'));
-      stopVolumeTrigger();
-    }
     resetRemainder();
   }
   if (key === 'AC' || value === 'Error') {
