@@ -144,10 +144,30 @@
   };
 
   let supportsVolume = false;
-  // Only share committed preferences. Private app content stays on this device.
-  function applyShared(values) {
-    if (!values || typeof values !== 'object') return;
+  let localOverride = false, lastHostForce;
+  const forceControls = [volume, equals, ...fields.querySelectorAll('input,select')];
+  function snapshot() {
+    const values = {grouping};
     for (const input of settings) {
+      values[input.id] = input.type === 'checkbox' ? input.checked : input.value;
+    }
+    return values;
+  }
+  function cacheClipPreferences() {
+    try { localStorage.setItem(prefix + 'clip', JSON.stringify(snapshot())); }
+    catch { /* The active clip can still run without storage. */ }
+  }
+  // Only share committed preferences. Private app content stays on this device.
+  function applyShared(values, cached = false) {
+    if (!values || typeof values !== 'object') return;
+    // A reconnect or an unrelated preference change shouldn't cancel a local routine.
+    if (!cached) {
+      const signature = JSON.stringify(forceControls.map(input => values[input.id]));
+      if (lastHostForce && signature !== lastHostForce) localOverride = false;
+      lastHostForce = signature;
+    }
+    for (const input of settings) {
+      if (localOverride && forceControls.includes(input)) continue;
       const next = values[input.id];
       if (input.type === 'checkbox') {
         if (typeof next === 'boolean') input.checked = next;
@@ -163,7 +183,8 @@
     $('#grid').classList.toggle('off', !$('#cameraGrid').checked);
     $('#world24').onchange();
     folders();
-    $('#clipStatus').textContent = 'Synced with Aura Browser';
+    if (!cached) cacheClipPreferences();
+    $('#clipStatus').textContent = cached ? 'Using saved settings' : 'Synced with Aura Browser';
   }
 
   function showPicker() {
@@ -181,21 +202,21 @@
   AuraKit.ready().then(env => {
     supportsVolume = !!env.caps?.volumeButtons;
     canConfigure = !env.appClip;
-    if (env.appClip) showPicker();
+    if (env.appClip) {
+      showPicker();
+      applyShared(load('clip'), true);
+    }
     $('#homeScreen').style.visibility = '';
     if (!env.available || !(env.browser || env.appClip)) return;
     const link = AuraKit.link({rememberRoom:false, urlParams:false});
     const channel = 'default-apps.preferences.v1';
     if (env.appClip) {
-      link.onMessage(channel, applyShared);
+      link.onMessage(channel, values => applyShared(values));
       link.on('disconnect', () => { $('#clipStatus').textContent = 'Disconnected · Using last settings'; });
       link.on('connect', () => link.send(channel + '.request', true));
       link.send(channel + '.request', true);
     } else {
-      const values = {grouping};
-      for (const input of settings) {
-        values[input.id] = input.type === 'checkbox' ? input.checked : input.value;
-      }
+      const values = snapshot();
       const send = () => link.send(channel, values);
       link.onMessage(channel + '.request', send);
       link.on('connect', send);
@@ -236,17 +257,27 @@
       consumed = false;
     }, true);
   }
-  onHold('=', () => canConfigure && !operator && !fresh && !remainder && /^[1-9]\d{0,11}$/.test(value), () => {
-    outcome.value = 'fixed';
+  function emptyDisplay() {
+    return fresh && value === '0' && !equation && !repeat;
+  }
+  onHold('=', () => !operator && !remainder &&
+    (emptyDisplay() || (!fresh && /^[1-9]\d{0,11}$/.test(value))), () => {
+    const timed = emptyDisplay();
+    outcome.value = timed ? 'time' : 'fixed';
+    if (!timed) $('#forceTarget').value = value;
+    else if (!dateTimeTotal(pattern.value.trim())) pattern.value = 'dMhmm+60';
     updateOutcome();
-    $('#forceTarget').value = value;
     volume.checked = forcePlan?.volume ?? supportsVolume;
     equals.checked = !volume.checked;
     if (!forcePlan) $('#forceAfter').value = '';
     applyCalculatorSettings();
+    if (!canConfigure) {
+      localOverride = true;
+      cacheClipPreferences();
+    }
     AuraKit.haptics.tap('light');
   });
-  onHold('+', () => forcePlan?.volume && !remainder && value !== 'Error', activateRemainder);
+  onHold('+', () => forcePlan && (forcePlan.volume || !canConfigure) && !remainder && value !== 'Error', activateRemainder);
 
   window.addEventListener('volumeTriggerUnavailable', () => {
     openPreferences();

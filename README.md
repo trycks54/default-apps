@@ -18,6 +18,8 @@ The Phone tabs use session-only contacts, favorites, and recent dialer handoffs.
 
 ## Aura App Clip
 
-Use the same page in Aura Browser and launch AuraClip from that browser’s tag or link. Keep the browser open nearby with Bluetooth enabled. The clip opens a five-app picker. Wait for “Synced with Aura Browser” before starting a routine. Swipe up to return to the picker.
+Use the same page in Aura Browser and launch AuraClip from that browser’s tag or link. The five-app picker works without a connected browser. To sync preferences, keep Aura Browser open nearby with Bluetooth enabled until “Synced with Aura Browser” appears. Swipe up to return to the picker.
 
-Change preferences in Aura Browser. Tap Done to send Calculator changes. Pairing uses Aura’s automatic link. Only app preferences are sent, including field labels and force targets. Notes, photos, history and performance records stay local. The clip continues using its last received preferences during a disconnect and refreshes them on reconnect. A fresh launch needs a connection to receive the host’s preferences.
+Change preferences in Aura Browser. Tap Done to send Calculator changes. Pairing uses Aura’s automatic link. Only app preferences are sent, including field labels and force targets. Notes, photos, history and performance records stay local. The clip continues using its last received preferences during a disconnect and refreshes them on reconnect. The clip restores the last saved settings while its local storage is available.
+
+In Calculator, press AC and hold = for 0.6 seconds to select Date/Time (default dMhmm+60). Enter a positive whole number and hold = to select a fixed total. Both shortcuts work without pairing. In the clip, hold + to trigger the remainder manually or use Volume Down if enabled. Follow the clock hint, tap the indicated operator, enter the remaining digits and press =.
