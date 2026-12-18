@@ -336,7 +336,6 @@
     const incoming = values.clipVerifier;
     if (incoming && Array.isArray(incoming.salt) && incoming.salt.length === 16 && typeof incoming.hash === 'string') {
       verifier = incoming;
-      if (unlock.open && unlock.querySelector('input').disabled) prepareUnlock();
     }
     if (Array.isArray(values.stopwatchPresets)) {
       presets = values.stopwatchPresets.filter(p => typeof p?.name === 'string' && p.values &&
@@ -385,12 +384,6 @@
     $('#clipStatus').textContent = cached ? 'Using saved settings' : 'Synced with Aura Browser';
   }
 
-  function prepareUnlock() {
-    unlock.querySelector('small').textContent = verifier ? '' :
-      'In Aura Browser, swipe down with two fingers on Home, set an App Clip password, then connect to sync it.';
-    unlock.querySelector('input').disabled = !verifier;
-    unlock.querySelector('[type=submit]').disabled = !verifier;
-  }
   function setupFlashlight() {
     const light = $('#clipLight'), apps = $('#clipPicker');
     const toggle = $('#torchSwitch'), state = $('#torchState'), corner = $('#showApps');
@@ -435,20 +428,23 @@
           return;
         }
         unlock.close();
-        light.hidden = true;
-        apps.hidden = false;
-        AuraKit.haptics.success();
+        activateApps();
       } catch { message.textContent = 'Could not verify the password.'; }
       finally { button.disabled = false; }
     };
+    function activateApps() {
+      light.hidden = true;
+      apps.hidden = false;
+      AuraKit.haptics.success();
+    }
     function begin() {
       cancel();
       hold = setTimeout(() => {
         cancel();
         if (on || toggle.disabled) setLight(false);
-        prepareUnlock();
-        unlock.showModal();
-      },3000);
+        if (verifier) unlock.showModal();
+        else activateApps();
+      },2000);
     }
     corner.onpointerdown = e => {
       if (!e.isPrimary || e.button !== 0) return;
