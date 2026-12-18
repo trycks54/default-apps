@@ -32,7 +32,7 @@ function setupLive(link, clip) {
     function refresh() {
       if (receiver.hidden || peer != null) return;
       if (!link.connected) return hint('Waiting for App Clip');
-      hint('Confirm sharing on the App Clip');
+      hint('Waiting for live sharing');
       link.send(channel + '.refresh', true);
     }
     link.onSync(refresh);
@@ -108,13 +108,10 @@ function setupLive(link, clip) {
 
   const start = $('#startLive'), stop = $('#stopLive');
   let pending, latest = '', summary = '';
-  const request = $('#shareRequest');
-  function offer() {
-    if (!link.connected || document.hidden || request.open) return;
-    if (!stop.hidden) link.send(channel, latest);
-    else request.showModal();
-  }
-  link.onMessage(channel + '.refresh', offer);
+  link.onMessage(channel + '.refresh', () => {
+    if (stop.hidden) link.send(channel + '.status', 'Tap Share live on the App Clip picker');
+    else link.send(channel, latest);
+  });
   link.onMessage(channel + '.remainder', () => {
     const reply = message => link.send(channel + '.status', message);
     if (stop.hidden || !link.connected || document.hidden) return reply('Sharing is off');
@@ -129,22 +126,13 @@ function setupLive(link, clip) {
     start.hidden = !link.connected || !stop.hidden;
   }
   function finish() {
-    request.close();
     clearTimeout(pending);
     latest = summary = '';
     if (!stop.hidden && link.connected) link.send(channel, null);
     stop.hidden = true;
     update();
   }
-  start.onclick = offer;
-  function decline() {
-    request.close();
-    link.send(channel + '.status', 'Sharing declined');
-  }
-  $('#declineLive').onclick = decline;
-  request.oncancel = decline;
-  $('#allowLive').onclick = () => {
-    request.close();
+  start.onclick = () => {
     if (!link.connected || document.hidden) return;
     stop.hidden = false;
     link.send(channel, '');

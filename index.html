@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Default Apps</title>
-<link rel="stylesheet" href="style.css?v=relay3">
+<link rel="stylesheet" href="style.css?v=tap1">
 <link rel="stylesheet" href="camera.css?v=toolbar1">
 <body>
 <div id="appStatus" aria-hidden="true">
@@ -95,20 +95,14 @@
 <output id="forceNotice" role="status" hidden></output>
 <button hidden id="stopLive">Sharing · Stop</button>
 <span hidden id="clipDot" role="status" aria-label="App Clip disconnected"></span>
-<dialog id="shareRequest" aria-labelledby="shareHeading">
-  <h2 id="shareHeading">Share with Aura Browser?</h2>
-  <p>The paired browser can trigger the Calculator remainder and save completed routines, including the current calculation.</p>
-  <p>It can also see live calculator fields, dialed numbers, new unprotected note text and clock entries until you stop sharing or disconnect.</p>
-  <button id="allowLive">Start sharing</button>
-  <button id="declineLive">Cancel</button>
-</dialog>
 <div hidden id="receiver"><span></span><small role="status"></small><button id="closeReceiver" aria-label="Exit live display"></button></div>
 <main id="homeScreen" style="visibility:hidden">
   <button id="openReceiver" hidden aria-label="Open live display"></button>
   <div id="clipPicker" hidden>
     <h1>Open an app</h1>
     <div id="clipApps"></div>
-    <button hidden id="startLive">Share live with Aura Browser</button>
+    <button hidden id="startLive" aria-describedby="sharingInfo">Share live with Aura Browser</button>
+    <small id="sharingInfo">Shares calculator entries, dialed numbers, new unprotected drafts and clock inputs. Aura Browser can trigger the remainder and save routines.</small>
     <small id="clipStatus" role="status">Ready to use</small>
   </div>
   <img src="home.png?v=clock1" alt="Home screen" draggable="false">
@@ -242,7 +236,7 @@
 <script src="clock.js?v=rem2"></script>
 <script src="home-swipe.js?v=swipe3"></script>
 <script src="datetime.js?v=time1"></script>
-<script src="apps.js?v=relay3"></script>
-<script src="live.js?v=relay3"></script>
+<script src="apps.js?v=tap1"></script>
+<script src="live.js?v=tap1"></script>
 <script src="preferences.js?v=live1"></script>
 </body></html>

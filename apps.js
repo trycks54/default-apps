@@ -222,7 +222,7 @@ function prepareRemainder() {
 }
 document.addEventListener('click', event => {
   if (active !== 'calc' || !remainder?.entering || $('#preferences').open || transition) return;
-  if (event.target.closest('#stopLive, #shareRequest') || $('#shareRequest').open) return;
+  if (event.target.closest('#stopLive')) return;
   if (remainder.index === remainder.parts.length && event.target.closest('button[aria-label="="]')) return;
   event.preventDefault();
   event.stopImmediatePropagation();
