@@ -205,9 +205,6 @@
     });
     $('#clipEnded').oncancel = event => event.preventDefault();
     $('#restartClip').onclick = () => location.reload();
-    const prepareNotes = () => frame.contentWindow.postMessage('notes:composeOnly', location.origin);
-    frame.addEventListener('load', prepareNotes);
-    prepareNotes();
     const list = $('#clipApps');
     for (const id of ['notes','calc','phone','camera','clock']) {
       const button = $(icons[id]);
@@ -219,6 +216,8 @@
   }
 
   AuraKit.ready().then(env => {
+    // Select the initial Notes screen before the iframe can render the library.
+    frame.src = frame.dataset.src + (env.appClip ? '&mode=compose' : '');
     supportsVolume = !!env.caps?.volumeButtons;
     canConfigure = !env.appClip;
     if (env.appClip) {

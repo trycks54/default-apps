@@ -235,7 +235,9 @@ function shareEdits(){
   parent.postMessage({draft:draft.slice(-3000)},location.origin)
  }
 }
-let composeOnly=false, previewOpen=false
+const composeOnly=new URLSearchParams(location.search).get('mode')==='compose' && parent!==window
+if(composeOnly)$('back').ariaLabel='End App Clip session'
+let previewOpen=false
 function preview(open){
  previewOpen=open
  $('mirror').hidden=true
@@ -406,13 +408,6 @@ $('cancel').onclick=()=>$('sketch').close()
 $('insert').onclick=()=>{attach(canvas);$('sketch').close()}
 window.addEventListener('message',e=>{
  if(e.source!==parent||e.origin!==location.origin)return
- if(e.data==='notes:composeOnly'){
-  if(composeOnly)return
-  composeOnly=true
-  $('back').ariaLabel='End App Clip session'
-  if(!main.hidden)newNote()
-  return
- }
  if(e.data!=='notes:reset')return
  $('sketch').close()
  $('moveSheet').close()
