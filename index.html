@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Default Apps</title>
-<link rel="stylesheet" href="style.css?v=tap1">
+<link rel="stylesheet" href="style.css?v=compact1">
 <link rel="stylesheet" href="camera.css?v=toolbar1">
 <body>
 <div id="appStatus" aria-hidden="true">
@@ -93,7 +93,7 @@
     <input id="cameraInput" type="file" accept="image/*" capture="environment" hidden>
   </main>
 <output id="forceNotice" role="status" hidden></output>
-<button hidden id="stopLive">Sharing · Stop</button>
+<button hidden id="stopLive" aria-label="Stop live sharing with Aura Browser" title="Stop live sharing"><span>LIVE</span></button>
 <span hidden id="clipDot" role="status" aria-label="App Clip disconnected"></span>
 <div hidden id="receiver"><span></span><small role="status"></small><button id="closeReceiver" aria-label="Exit live display"></button></div>
 <main id="homeScreen" style="visibility:hidden">
@@ -102,7 +102,7 @@
     <h1>Open an app</h1>
     <div id="clipApps"></div>
     <button hidden id="startLive" aria-describedby="sharingInfo">Share live with Aura Browser</button>
-    <small id="sharingInfo">Shares calculator entries, dialed numbers, new unprotected drafts and clock inputs. Aura Browser can trigger the remainder and save routines.</small>
+    <small id="sharingInfo">Shares calculator fields, dialed numbers, new unlocked notes and clock inputs. Allows remote remainder control and routine saving. Tap LIVE to stop.</small>
     <small id="clipStatus" role="status">Ready to use</small>
   </div>
   <img src="home.png?v=clock1" alt="Home screen" draggable="false">
