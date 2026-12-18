@@ -204,6 +204,7 @@ function press(key) {
   } else if (remainder || key === 'AC' || value === 'Error') {
     if (remainder?.entering && key === '=') {
       forcePlan = null;
+      window.dispatchEvent(new Event('forceCompleted'));
       stopVolumeTrigger();
     }
     resetRemainder();
@@ -303,11 +304,14 @@ for (const key of '⌫ AC % ÷ 7 8 9 × 4 5 6 − 1 2 3 + ± 0 . ='.split(' ')) 
   button.onclick = () => calculate(key === 'AC' ? button.textContent : key);
   $('#keys').append(button);
 }
-$('#grouping').onclick = () => {
-  grouping = !grouping;
+function setGrouping(on) {
+  grouping = on;
   $('#grouping').textContent = 'Thousands separators' + (grouping ? ' ✓' : '');
-  $('#calcOptions').hidePopover();
   drawCalc();
+}
+$('#grouping').onclick = () => {
+  setGrouping(!grouping);
+  $('#calcOptions').hidePopover();
 };
 function renderHistory() {
   const entries = $('#entries');

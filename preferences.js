@@ -23,6 +23,57 @@
   }
   $('#showFolders').onchange = folders;
 
+  const prefix = 'default-apps.preferences.';
+  function save(key, value) {
+    try {
+      localStorage.setItem(prefix + key, JSON.stringify(value));
+      $('#storageWarning').hidden = true;
+    } catch {
+      $('#storageWarning').hidden = false;
+    }
+  }
+  function load(key) {
+    try { return JSON.parse(localStorage.getItem(prefix + key)); }
+    catch { return null; }
+  }
+  function readPlan() {
+    return enabled.checked ? {
+      volume:volume.checked, target:$('#forceTarget').valueAsNumber,
+      after:Number($('#forceAfter').value), peek:$('#forcePeek').checked
+    } : null;
+  }
+  const settings = [...sheet.querySelectorAll('input')];
+  for (const input of settings) {
+    const saved = load(input.id);
+    if (input.type === 'checkbox') {
+      if (typeof saved === 'boolean') input.checked = saved;
+    } else if (typeof saved === 'string') {
+      input.value = saved;
+      if (!input.validity.valid) input.value = '';
+    }
+    if (!input.closest('[data-app="calc"]')) {
+      input.addEventListener('change', () => save(input.id, input.checked));
+    }
+  }
+  if (!$('#forceTarget').value) enabled.checked = false;
+  forcePlan = readPlan();
+  window.addEventListener('forceCompleted', () => {
+    enabled.checked = false;
+    save('forceEnabled', false);
+  });
+
+  // Apply restored controls after each app has installed its handlers.
+  frame.addEventListener('load', folders);
+  folders();
+  $('#world24').onchange();
+  $('#grid').classList.toggle('off', !$('#cameraGrid').checked);
+  $('#portrait').addEventListener('click', () => {
+    $('#cameraGrid').checked = !$('#grid').classList.contains('off');
+    save('cameraGrid', $('#cameraGrid').checked);
+  });
+  if (load('grouping') === false) setGrouping(false);
+  $('#grouping').addEventListener('click', () => save('grouping', grouping));
+
   function openPreferences() {
     $('#prefTitle').textContent = names[active] + ' Settings';
     for (const panel of sheet.querySelectorAll('[data-app]')) panel.hidden = panel.dataset.app !== active;
@@ -40,7 +91,10 @@
   sheet.querySelector('form').onsubmit = e => {
     e.preventDefault();
     if (active === 'calc') {
-      forcePlan = enabled.checked ? {volume:volume.checked, target:$('#forceTarget').valueAsNumber, after:Number($('#forceAfter').value), peek:$('#forcePeek').checked} : null;
+      forcePlan = readPlan();
+      for (const input of sheet.querySelectorAll('[data-app="calc"] input')) {
+        save(input.id, input.type === 'checkbox' ? input.checked : input.value);
+      }
       if (forcePlan || remainder) calculate('AC');
       else resetRemainder();
       syncVolumeTrigger();
