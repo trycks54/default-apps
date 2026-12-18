@@ -374,6 +374,7 @@
         if (on || toggle.disabled) setLight(false);
         light.hidden = true;
         apps.hidden = false;
+        AuraKit.haptics.success();
       },3000);
     }
     corner.onpointerdown = e => {
