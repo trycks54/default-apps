@@ -225,3 +225,8 @@ body.photo-preview #appStatus{display:flex}
 #preferences #outcome,#preferences #timeOptions input[type=text]{width:52%;background:#323235;color:white;border:0;border-radius:10px;padding:9px;font:inherit;user-select:text;-webkit-user-select:text}
 #preferences #timePreview{color:#ffab43;font-variant-numeric:tabular-nums}
 #preferences:has(#timeOptions:not([hidden])) header{position:sticky;top:0;background:#1c1c1e;z-index:1}
+
+#performances details{border-top:1px solid #ffffff20;padding:12px 0}
+#performances summary{cursor:pointer;overflow-wrap:anywhere}
+#performances p{white-space:pre-wrap;overflow-wrap:anywhere}
+#performances button{color:#ff6961;padding:12px 0 0}

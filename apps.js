@@ -273,8 +273,50 @@ function fieldType(index) {
   if (!$('#anyDate').hidden && zodiac.checked) return 'zodiac';
   return fieldTypes[index]?.value;
 }
+const performanceKey = 'default-apps.calculator.performances';
+let routines = [], currentRoutine = null;
+try {
+  const saved = JSON.parse(localStorage.getItem(performanceKey));
+  if (Array.isArray(saved)) routines = saved.filter(r => r && typeof r.fields === 'string' && Number.isFinite(r.date));
+} catch { /* Continue in memory. */ }
+
+function renderPerformances() {
+  const list = $('#performances');
+  list.replaceChildren();
+  if (!routines.length) list.textContent = 'No performances yet';
+  for (const routine of routines) {
+    const entry = document.createElement('details');
+    const title = document.createElement('summary');
+    const info = document.createElement('p');
+    const remove = document.createElement('button');
+    title.textContent = new Date(routine.date).toLocaleString() + ' · ' + grouped(routine.total);
+    info.textContent = routine.fields;
+    remove.type = 'button';
+    remove.textContent = 'Delete performance';
+    remove.onclick = () => {
+      if (!confirm('Delete this performance?')) return;
+      routines.splice(routines.indexOf(routine), 1);
+      if (currentRoutine === routine) currentRoutine = null;
+      savePerformances();
+    };
+    entry.append(title, info, remove);
+    list.append(entry);
+  }
+}
+function savePerformances() {
+  try {
+    localStorage.setItem(performanceKey, JSON.stringify(routines));
+    $('#performanceWarning').hidden = true;
+  } catch {
+    $('#performanceWarning').hidden = false;
+  }
+  renderPerformances();
+}
+renderPerformances();
+
 function trackEntry(key) {
   if (key === 'AC' || value === 'Error' || (fresh && !operator && /[0-9.]/.test(key))) {
+    currentRoutine = null;
     operands.length = 0;
     slot = 0;
     typing = false;
@@ -333,7 +375,7 @@ for (const area of [display, $('#fieldPeekArea')]) {
     if (!e.isPrimary || e.button !== 0) return;
     const all = area !== display;
     if (!all && remainder?.entering) return;
-    const info = peekFields(all);
+    const info = all ? peekFields(true) || routines[0]?.fields : peekFields();
     if (!info) return;
     area.setPointerCapture(e.pointerId);
     signPeek.textContent = info;
@@ -348,8 +390,23 @@ function press(key) {
   if (key === 'AC') clearTimeCues();
   hideSign();
   if (key === '0' && fresh && !operator && value === '0' && !equation) return;
+  const finishingForce = remainder?.entering;
+  const completing = key === '=' && (typing || finishingForce || !currentRoutine);
   trackEntry(key);
   applyKey(key);
+  if (completing && value !== 'Error') {
+    const fields = peekFields(true);
+    if (fields) {
+      // A subtotal and its forced finish belong to the same routine.
+      if (!currentRoutine) {
+        currentRoutine = {fields, date:Date.now()};
+        routines.unshift(currentRoutine);
+      }
+      if (!finishingForce) currentRoutine.fields = fields;
+      currentRoutine.total = value;
+      savePerformances();
+    }
+  }
   if (typing && slot < fieldTypes.length) operands[slot] = fresh ? '' : value;
 }
 
