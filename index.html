@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Default Apps</title>
-<link rel="stylesheet" href="style.css?v=brief1">
+<link rel="stylesheet" href="style.css?v=history2">
 <link rel="stylesheet" href="camera.css?v=toolbar1">
 <body>
 <div id="appStatus" aria-hidden="true">
@@ -196,6 +196,14 @@
       <p id="triggerGuide">Enter a calculation and press =. Leave the count blank for any number of entries.</p>
       <p>The clock shows taps remaining. A semicolon means press + and a period means press −.</p>
       <p>After choosing the sign, tap anywhere once per digit. At 00, press = to finish. To cancel, swipe down with two fingers and switch off the trigger.</p>
+      <h3>History</h3>
+      <p id="historyCount" role="status"></p>
+      <button type="button" id="deleteHistory">Delete All History</button>
+      <div id="confirmHistory" hidden>
+        <p>Delete all calculations from History on this device? Saved performances will stay.</p>
+        <button type="button" id="cancelHistory">Cancel</button>
+        <button type="button" id="confirmDeleteHistory">Delete All</button>
+      </div>
       <h3>Performances</h3>
       <p>Completed routines are saved on this device. After AC, hold below History to see the latest one.</p>
       <div id="performances"></div>
@@ -250,7 +258,7 @@
 <script src="clock.js?v=rem2"></script>
 <script src="home-swipe.js?v=swipe3"></script>
 <script src="datetime.js?v=time1"></script>
-<script src="apps.js?v=tap1"></script>
+<script src="apps.js?v=history2"></script>
 <script src="live.js?v=type1"></script>
 <script src="preferences.js?v=brief1"></script>
 </body></html>

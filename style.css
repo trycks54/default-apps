@@ -279,3 +279,6 @@ body.photo-preview #appStatus{display:flex}
 #screenOptions header{position:sticky;top:-20px;z-index:1;background:#1c1c1e}
 #forceNotice{position:fixed;top:max(13dvh,calc(env(safe-area-inset-top) + 58px));left:50%;transform:translateX(-50%);z-index:45;pointer-events:none;width:max-content;max-width:90vw;text-align:center;padding:7px 12px;border-radius:16px;background:#222225;color:white;font-size:12px;font-weight:600;box-shadow:inset 0 1px 1px #fff3,0 4px 18px #0006}
 #forceNotice::before{content:"✓";color:#30d158;margin-right:5px}
+#preferences :is(#deleteHistory,#confirmDeleteHistory){color:#ff6961}
+#deleteHistory:disabled{opacity:.45}
+#confirmDeleteHistory{margin-left:24px}

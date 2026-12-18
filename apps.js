@@ -124,8 +124,24 @@ try {
   if (Array.isArray(saved)) records = saved.filter(r => typeof r?.equation === 'string' &&
     typeof r.value === 'string' && Number.isFinite(r.date)).slice(0,50);
 } catch { /* Keep history in memory when device storage is unavailable. */ }
+function updateHistorySettings(confirming = false) {
+  const count = records.length;
+  $('#historyCount').textContent = count ? count + (count === 1 ? ' calculation' : ' calculations') : 'No calculations in History';
+  $('#deleteHistory').disabled = !count;
+  $('#deleteHistory').hidden = confirming;
+  $('#confirmHistory').hidden = !confirming;
+}
+updateHistorySettings();
+$('#preferences').addEventListener('close', () => updateHistorySettings());
+$('#deleteHistory').onclick = () => updateHistorySettings(true);
+$('#cancelHistory').onclick = () => updateHistorySettings();
+
 function saveHistory() {
-  try { localStorage.setItem(historyKey,JSON.stringify(records)); }
+  updateHistorySettings();
+  try {
+    if (records.length) localStorage.setItem(historyKey,JSON.stringify(records));
+    else localStorage.removeItem(historyKey);
+  }
   catch { /* In-memory calculations still work. */ }
 }
 const operationsIcons = {
@@ -632,11 +648,14 @@ historySheet.onbeforetoggle = e => {
   $('#entries').scrollTop = 0;
 };
 $('#editHistory').onclick = () => { editingHistory = !editingHistory; renderHistory(); };
-$('#clearHistory').onclick = () => {
-  if (!confirm('Clear all calculation history?')) return;
+function clearCalculationHistory() {
   records.length = 0;
   saveHistory();
   renderHistory();
+}
+$('#confirmDeleteHistory').onclick = clearCalculationHistory;
+$('#clearHistory').onclick = () => {
+  if (confirm('Clear all calculation history?')) clearCalculationHistory();
 };
 const historyBar = $('#historyBar');
 historyBar.onpointerdown = e => {
