@@ -166,3 +166,17 @@ body.photo-preview #appStatus{display:flex}
 @media(max-height:680px){
   body.photo-preview .photo-header{top:max(6.2dvh,calc(env(safe-area-inset-top) + 6px))}
 }
+
+#preferences{color-scheme:dark;color:white;background:#1c1c1e;border:1px solid #ffffff24;border-radius:28px;width:min(92vw,420px);padding:20px;max-height:80dvh;touch-action:pan-y}
+#preferences header,#preferences label{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#preferences h2{font-size:21px;margin:0}
+#preferences button{color:#ff9f0a;font-weight:600;min-height:44px}
+#preferences label{font-size:16px;border-top:1px solid #ffffff20;min-height:56px;padding:6px 0}
+#preferences fieldset{border:none;padding:0;margin:0;min-width:0}
+#preferences fieldset:disabled{opacity:.45}
+#preferences p{color:#bababe;font-size:14px;line-height:1.45;margin:10px 0 0}
+#preferences input[type=number]{width:40%;background:#323235;color:white;border:0;border-radius:10px;font:inherit;text-align:right;padding:9px;user-select:text;-webkit-user-select:text}
+#preferences input[type=checkbox]{appearance:none;width:50px;height:30px;background:#48484a;border-radius:20px;padding:3px;margin:0}
+#preferences input:checked{background:#30b85a}
+#preferences input[type=checkbox]:before{content:"";display:block;background:white;width:24px;height:24px;border-radius:50%;transition:transform .18s}
+#preferences input:checked:before{transform:translateX(20px)}

@@ -4,7 +4,7 @@ function installHomeSwipe(enabled, minimize) {
   const inBand = y => innerHeight - y <= Math.min(160, innerHeight * .18);
   const rising = (x,y) => start.y - y > Math.abs(x - start.x);
   window.addEventListener('pointerdown', e => {
-    if (!e.isPrimary) return;
+    if (!e.isPrimary) { start = null; return; }
     start = enabled() && inBand(e.clientY) && !e.target.closest('dialog,[popover],canvas')
       ? {id:e.pointerId, x:e.clientX, y:e.clientY} : null;
   }, true);
@@ -30,4 +30,27 @@ function installHomeSwipe(enabled, minimize) {
   }
   window.addEventListener('pointerup', stop, true);
   window.addEventListener('pointercancel', stop, true);
+}
+
+// Track both fingers independently so a pinch or a single scrolling finger cannot open settings.
+function installSettingsSwipe(enabled, openPreferences) {
+  let starts;
+  document.addEventListener('touchstart', e => {
+    starts = null;
+    if (!enabled() || e.touches.length !== 2 || document.querySelector('dialog[open]')) return;
+    starts = new Map(Array.from(e.touches, t => [t.identifier, [t.clientX,t.clientY]]));
+    if (e.cancelable) e.preventDefault();
+  }, {capture:true, passive:false});
+  document.addEventListener('touchmove', e => {
+    if (!starts || e.touches.length !== 2) return;
+    if (e.cancelable) e.preventDefault();
+    if (Array.from(e.touches).every(t => {
+      const [x,y] = starts.get(t.identifier);
+      return t.clientY-y > Math.max(60,Math.abs(t.clientX-x));
+    })) {
+      starts = null;
+      if (enabled()) openPreferences();
+    }
+  }, {capture:true, passive:false});
+  for (const type of ['touchend','touchcancel']) document.addEventListener(type, () => { starts = null; }, true);
 }

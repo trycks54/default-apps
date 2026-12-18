@@ -110,3 +110,4 @@ dialog button{display:inline-block;width:50%;color:var(--gold)}
 #undoBar{position:fixed;bottom:105px;left:50%;transform:translateX(-50%);z-index:4;padding:2px 20px;gap:22px;white-space:nowrap}
 #undoDelete{color:var(--gold);font-weight:600}
 .noteItem .note>*{opacity:clamp(0,calc(5 - 5 * var(--slide,0)),1)}
+.hideFolders .note small:has(svg){display:none}

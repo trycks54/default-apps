@@ -74,12 +74,14 @@
         const day=(Date.UTC(parts.year,parts.month-1,parts.day)-Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()))/86400000;
         const diff=day*1440+(parts.hour-now.getHours())*60+parts.minute-now.getMinutes();
         row.querySelector('small').textContent=(day<0?'Yesterday':day>0?'Tomorrow':'Today')+', '+(diff>0?'+':'')+diff/60+'HRS';
-        row.querySelector('time').innerHTML=twelve(parts.hour,parts.minute);
+        row.querySelector('time').innerHTML=get('world24').checked
+          ? pad(parts.hour)+':'+pad(parts.minute) : twelve(parts.hour,parts.minute);
       }
       refresh();
       return refresh;
     });
   }
+  get('world24').onchange=()=>cities();
   editMode('editCities',cities);
   get('addCity').onclick=()=>get('citySheet').showModal();
   get('saveCity').onclick=()=>{if(picker.value)zones.add(picker.value);cities();};

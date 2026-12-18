@@ -7,6 +7,7 @@ const icons = {calc:'#openCalculator', camera:'#openCamera', notes:'#openNotes',
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 let transition, active;
 function show(app) {
+  $('#preferences').close();
   transition?.cancel();
   transition = null;
   $('#homeScreen').inert = false;
@@ -43,10 +44,12 @@ window.onpagehide = () => show();
 function swipe(element, direction, action, tap) {
   let start;
   element.onpointerdown = event => {
+    if (!event.isPrimary) { start = null; return; }
     start = event.clientY;
     element.setPointerCapture(event.pointerId);
   };
   element.onpointerup = event => {
+    if (!event.isPrimary || start == null) return;
     const distance = event.clientY - start;
     if (distance * direction > 40) action();
     else if (Math.abs(distance) < 8) tap?.();
@@ -97,7 +100,7 @@ function animateApp(opening) {
   };
 }
 
-installHomeSwipe(() => !!active && !transition, shrinkHome);
+installHomeSwipe(() => !!active && !transition && !$('#preferences').open, shrinkHome);
 home.onpointerdown = e => {
   if (e.isPrimary) home.setPointerCapture(e.pointerId);
 };
@@ -126,7 +129,32 @@ function grouped(raw) {
 function format(n) {
   return Number.isFinite(n) ? String(Number(n.toPrecision(12))) : 'Error';
 }
+// A one-shot routine supplies the final addend. Equals still uses ordinary arithmetic.
+let forcePlan = null, additions = 0, remainder = null;
+function prepareRemainder() {
+  const amount = format(forcePlan.target - accumulator);
+  if (amount.includes('e') || format(accumulator + Number(amount)) !== String(forcePlan.target)) return;
+  remainder = {amount, digits:0};
+}
 function press(key) {
+  if (remainder && (/^[0-9.]$/.test(key) || key === '⌫' || key === 'C')) {
+    const parts = remainder.amount.match(/[-.]?\d/g);
+    const delta = key === '⌫' ? -1 : key === 'C' ? -parts.length : 1;
+    remainder.digits = Math.max(0, Math.min(parts.length, remainder.digits + delta));
+    value = parts.slice(0,remainder.digits).join('') || '0';
+    fresh = !remainder.digits;
+    return;
+  }
+  if (remainder && key === '=') {
+    value = remainder.amount;
+    forcePlan = null;
+  }
+  if (remainder || key === 'AC' || key === '=' || value === 'Error' || (operations[key] && key !== '+')) {
+    remainder = null;
+    additions = 0;
+  }
+  if (key === '⌫' && fresh && operator === '+') additions = Math.max(0, additions - 1);
+
   if (key === 'AC' || value === 'Error') {
     value = '0';
     equation = '';
@@ -185,6 +213,9 @@ function press(key) {
     if (operator && !fresh) value = format(operations[operator](accumulator, Number(value)));
     if (value === 'Error') return;
     accumulator = Number(value);
+    if (forcePlan && key === '+' && !fresh && (!operator || operator === '+')) {
+      if (++additions === forcePlan.after) prepareRemainder();
+    }
     operator = key;
     repeat = null;
     fresh = true;
@@ -200,7 +231,8 @@ function drawCalc() {
   const pending = operator && value !== 'Error';
   const prefix = pending ? grouped(String(accumulator)) + operator : '';
   fitLine($('#expression'), equation.replace(/[-0-9.]+(?:e[+-]?\d+)?/g, grouped));
-  fitLine($('#calc output'), prefix + (pending && fresh ? '' : grouped(value)));
+  const operand = pending && value.startsWith('-') ? '(' + grouped(value) + ')' : grouped(value);
+  fitLine($('#calc output'), prefix + (pending && fresh ? '' : operand));
   $('#keys').children[1].textContent = fresh || value === 'Error' ? 'AC' : 'C';
 }
 function calculate(key) {

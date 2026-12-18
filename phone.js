@@ -77,7 +77,7 @@
     button.onpointerdown = () => { down = performance.now(); };
     button.onclick = event => {
       if (raw(number.value).length >= 30) return;
-      dialTone(i);
+      if (document.getElementById('keyTones').checked) dialTone(i);
       const plus = key === '0' && !number.value && event.detail && performance.now() - down >= 500;
       number.value += plus ? '+' : key;
       update();
