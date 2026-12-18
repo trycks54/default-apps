@@ -31,3 +31,7 @@ The upper-right dot on the Aura Browser home screen and black display turns gree
 While sharing, the display shows the latest calculator fields and result, dialed number, new unprotected draft text or timer and alarm inputs. The receiver displays up to the latest 3,000 characters in memory. Passcodes, saved notes and camera content are excluded.
 
 While live sharing is enabled, completed calculator routines are also saved under Calculator Settings → Performances on the browser device, labeled App Clip. This works with the black display open or closed. Stopping sharing ends new transfers. Saved routines can be deleted individually from Performances.
+
+### Black Screen settings
+
+Swipe down with two fingers on the browser’s black display. Enable Hold to show information to reveal the live text while pressing for at least 0.3 seconds. Release to hide it. The opacity slider affects the live text only. Choose a wallpaper or tap Remove to restore black. These display preferences and a resized copy of the wallpaper stay in browser storage on this device. They do not change live sharing or performance saving.

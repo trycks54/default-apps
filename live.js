@@ -2,6 +2,7 @@
 
 function enableReceiver() {
   const receiver = $('#receiver');
+  installScreenOptions(receiver);
   $('#clipDot').hidden = false;
   $('#openReceiver').hidden = false;
   $('#openReceiver').onclick = () => {
@@ -42,7 +43,7 @@ function setupLive(link, clip) {
       hint(message);
     });
     function trigger() {
-      if (receiver.hidden || document.hidden) return;
+      if (receiver.hidden || document.hidden || $('#screenOptions').open) return;
       if (peer == null) return refresh();
       if (!link.connected) return hint('App Clip disconnected');
       clearTimeout(ackTimer);
@@ -172,4 +173,92 @@ function setupLive(link, clip) {
     const input = $('#' + id);
     input.addEventListener('input', () => share('clock', id === 'timerName' ? 'Timer' : 'Alarm', input.value));
   }
+}
+
+function installScreenOptions(receiver) {
+  const sheet = $('#screenOptions'), hold = $('#holdInfo'), opacity = $('#infoOpacity');
+  const preview = $('#screenSample'), warning = $('#screenWarning');
+  const file = $('#screenFile'), remove = $('#removeWallpaper');
+  const key = 'default-apps.receiver';
+  let wallpaper = '', timer, pointer;
+  try {
+    const saved = JSON.parse(localStorage.getItem(key));
+    if (saved) {
+      hold.checked = saved.hold === true;
+      opacity.value = saved.opacity;
+      if (saved.wallpaper?.startsWith('data:image/jpeg;base64,')) wallpaper = saved.wallpaper;
+    }
+  } catch { /* Use defaults when storage is unavailable. */ }
+
+  function render() {
+    receiver.classList.toggle('holdInfo', hold.checked);
+    $('#opacityValue').textContent = opacity.value + '%';
+    remove.hidden = !wallpaper;
+    for (const el of [receiver, preview]) {
+      el.style.setProperty('--info-alpha', opacity.value / 100);
+      el.style.backgroundImage = wallpaper ? 'url("' + wallpaper + '")' : 'none';
+    }
+  }
+  function save() {
+    render();
+    try {
+      localStorage.setItem(key, JSON.stringify({hold:hold.checked, opacity:opacity.value, wallpaper}));
+      warning.textContent = '';
+    } catch {
+      warning.textContent = 'Storage full or unavailable. Changes apply only to this session.';
+    }
+  }
+  render();
+  hold.onchange = opacity.onchange = save;
+  opacity.oninput = render;
+  $('#screenDone').onclick = () => sheet.close();
+  $('#pickWallpaper').onclick = () => file.click();
+  remove.onclick = () => { wallpaper = ''; save(); };
+  file.onchange = async () => {
+    const image = file.files[0];
+    if (!image) return;
+    file.value = '';
+    const url = URL.createObjectURL(image);
+    $('#pickWallpaper').disabled = remove.disabled = $('#screenDone').disabled = true;
+    try {
+      const img = new Image();
+      img.src = url;
+      await img.decode();
+      const canvas = document.createElement('canvas');
+      const scale = Math.min(1, 1920 / Math.max(img.naturalWidth, img.naturalHeight));
+      canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      wallpaper = canvas.toDataURL('image/jpeg', 0.82);
+      save();
+    } catch {
+      warning.textContent = 'Could not open this image. Try a JPEG or PNG.';
+    } finally {
+      URL.revokeObjectURL(url);
+      $('#pickWallpaper').disabled = remove.disabled = $('#screenDone').disabled = false;
+    }
+  };
+
+  function conceal() {
+    clearTimeout(timer);
+    pointer = null;
+    receiver.classList.remove('revealed');
+  }
+  installSettingsSwipe(() => !receiver.hidden && !sheet.open, () => {
+    conceal();
+    sheet.showModal();
+  });
+  receiver.addEventListener('pointerdown', e => {
+    conceal();
+    if (!hold.checked || !e.isPrimary || e.button !== 0 || e.target.closest('button')) return;
+    pointer = e.pointerId;
+    receiver.setPointerCapture(pointer);
+    timer = setTimeout(() => receiver.classList.add('revealed'), 300);
+  });
+  for (const type of ['pointerup','pointercancel','lostpointercapture']) {
+    receiver.addEventListener(type, e => { if (pointer === e.pointerId) conceal(); });
+  }
+  receiver.addEventListener('endReceive', conceal);
+  window.addEventListener('blur', conceal);
+  document.addEventListener('visibilitychange', conceal);
 }
