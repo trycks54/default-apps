@@ -301,7 +301,7 @@ function confirmForce() {
   notice.textContent = forcePlan.pattern ? 'Date/Time force active' : 'Total force active · ' + grouped(String(forcePlan.target));
   notice.hidden = false;
   clearTimeout(noticeTimer);
-  noticeTimer = setTimeout(() => { notice.hidden = true; }, 1600);
+  noticeTimer = setTimeout(() => { notice.hidden = true; }, 1000);
   AuraKit.haptics.preset('double');
 }
 
