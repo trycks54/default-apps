@@ -46,7 +46,7 @@ function setupLive(link, clip) {
         output.replaceChildren(liveNote);
         if (pauses.hasChildNodes()) output.append(pauses);
       }
-      liveNote.textContent = current || 'Notes';
+      liveNote.textContent = current === notesPrefix ? 'Notes' : current || 'Notes';
       liveNote.scrollTop = liveNote.scrollHeight;
       const draft = current.slice(notesPrefix.length);
       if (!draft.trim()) return;
@@ -192,7 +192,8 @@ function setupLive(link, clip) {
 
   function share(app, title, text) {
     if (stop.hidden || active !== app || !link.connected) return;
-    latest = text ? title + '\n\n' + text.slice(-3000) : '';
+    // An empty Notes draft clears only the live line. Null ends the session.
+    latest = (text || app === 'notes') ? title + '\n\n' + text.slice(-3000) : '';
     // Flush the latest value regularly even when input never pauses.
     if (pending != null) return;
     pending = setTimeout(() => {
