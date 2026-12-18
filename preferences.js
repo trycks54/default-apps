@@ -205,6 +205,18 @@
     });
     $('#clipEnded').oncancel = event => event.preventDefault();
     $('#restartClip').onclick = () => location.reload();
+    // iOS needs focus inside the original tap, after show() reveals the iframe.
+    const notesButton = $(icons.notes);
+    notesButton.disabled = true;
+    frame.addEventListener('load', () => {
+      if (frame.contentDocument?.getElementById('title')) notesButton.disabled = false;
+    });
+    notesButton.addEventListener('click', () => {
+      const title = frame.contentDocument?.getElementById('title');
+      if (active === 'notes' && title?.getClientRects().length) {
+        title.focus({preventScroll:true});
+      }
+    });
     const list = $('#clipApps');
     for (const id of ['notes','calc','phone','camera','clock']) {
       const button = $(icons[id]);
