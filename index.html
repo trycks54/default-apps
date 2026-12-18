@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Default Apps</title>
-<link rel="stylesheet" href="style.css?v=lastwatch1">
+<link rel="stylesheet" href="style.css?v=torch1">
 <link rel="stylesheet" href="camera.css?v=toolbar1">
 <body>
 <div id="appStatus" aria-hidden="true">
@@ -112,6 +112,13 @@
 </dialog>
 <main id="homeScreen" style="visibility:hidden">
   <button id="openReceiver" hidden aria-label="Open live display"></button>
+  <section id="clipLight" hidden>
+    <svg width="44" height="64" viewBox="0 0 44 64" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M4 3h36v9H4zm0 13h36L31 30v26q0 5-5 5h-8q-5 0-5-5V30zm18 17a4 4 0 1 0 0 8 4 4 0 1 0 0-8"/></svg>
+    <h1>Flashlight</h1>
+    <button id="torchSwitch" role="switch" aria-checked="false" aria-label="Flashlight"></button>
+    <p id="torchState" role="status">Off</p>
+    <button id="showApps">Apps<small>Hold 3s</small></button>
+  </section>
   <div id="clipPicker" hidden>
     <h1>Open an app</h1>
     <div id="clipApps"></div>
@@ -293,10 +300,10 @@
 <dialog class="clockSheet" id="citySheet"><form method="dialog"><button>Cancel</button><h2>Choose a City</h2><select id="zone" aria-label="City" size="9"></select><button id="saveCity">Add</button></form></dialog>
 <dialog class="clockSheet" id="alarmSheet"><form method="dialog"><button>Cancel</button><h2>Alarm</h2><input type="time" id="wake" aria-label="Alarm time"><input id="alarmLabel" maxlength="40" placeholder="Alarm" aria-label="Alarm label"><p>Keep the page open and awake for alerts.</p><button id="removeAlarm">Delete</button><button id="arm">Save</button></form></dialog>
 <dialog id="ring"><h2></h2><button>Stop</button></dialog>
-<script src="clock.js?v=lastwatch1"></script>
+<script src="clock.js?v=torch1"></script>
 <script src="home-swipe.js?v=swipe3"></script>
 <script src="datetime.js?v=time1"></script>
 <script src="apps.js?v=awake1"></script>
 <script src="live.js?v=mirror1"></script>
-<script src="preferences.js?v=lastwatch1"></script>
+<script src="preferences.js?v=torch1"></script>
 </body></html>

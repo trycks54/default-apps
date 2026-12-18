@@ -339,6 +339,72 @@
     $('#clipStatus').textContent = cached ? 'Using saved settings' : 'Synced with Aura Browser';
   }
 
+  function setupFlashlight() {
+    const light = $('#clipLight'), apps = $('#clipPicker');
+    const toggle = $('#torchSwitch'), state = $('#torchState'), corner = $('#showApps');
+    const returning = load('launched') === true;
+    try { localStorage.setItem(prefix + 'launched', 'true'); } catch {}
+    light.hidden = !returning;
+    apps.hidden = returning;
+
+    let on = false, hold, pending = Promise.resolve();
+    function setLight(enabled) {
+      toggle.disabled = true;
+      pending = pending.then(async () => {
+        try {
+          on = await AuraKit.camera.torch(enabled);
+          state.textContent = on === enabled ? (on ? 'On' : 'Off') : 'Flashlight unavailable';
+        } catch {
+          state.textContent = 'Flashlight unavailable';
+        } finally {
+          if (!on) AuraKit.camera.close();
+          toggle.setAttribute('aria-checked', String(on));
+          toggle.disabled = false;
+        }
+      });
+    }
+    toggle.onclick = () => setLight(!on);
+    function cancel() {
+      clearTimeout(hold);
+      corner.classList.remove('holding');
+    }
+    function begin() {
+      cancel();
+      corner.classList.add('holding');
+      hold = setTimeout(() => {
+        cancel();
+        if (on || toggle.disabled) setLight(false);
+        light.hidden = true;
+        apps.hidden = false;
+      },3000);
+    }
+    corner.onpointerdown = e => {
+      if (!e.isPrimary || e.button !== 0) return;
+      corner.setPointerCapture(e.pointerId);
+      begin();
+    };
+    corner.onpointermove = e => {
+      if (!corner.hasPointerCapture(e.pointerId)) return;
+      const rect = corner.getBoundingClientRect();
+      if (e.clientX < rect.left || e.clientY < rect.top) cancel();
+    };
+    corner.onpointerup = corner.onpointercancel = corner.onlostpointercapture = cancel;
+    corner.oncontextmenu = e => e.preventDefault();
+    corner.onkeydown = e => {
+      if (!e.repeat && (e.key === 'Enter' || e.key === ' ')) begin();
+    };
+    corner.onkeyup = corner.onblur = cancel;
+    function suspend() {
+      cancel();
+      if (!light.hidden && (on || toggle.disabled)) setLight(false);
+    }
+    document.addEventListener('visibilitychange', () => { if (document.hidden) suspend(); });
+    window.addEventListener('pagehide', suspend);
+    window.addEventListener('pageshow', e => {
+      if (e.persisted) { light.hidden = false; apps.hidden = true; }
+    });
+  }
+
   function showPicker() {
     document.body.classList.add('clip');
     window.addEventListener('message', event => {
@@ -390,7 +456,7 @@
       button.append(names[id]);
       list.append(button);
     }
-    $('#clipPicker').hidden = false;
+    setupFlashlight();
     home.setAttribute('aria-label','Return to app picker');
   }
 
