@@ -324,7 +324,4 @@ body.photo-preview #appStatus{display:flex}
 #clipLight #torchSwitch[aria-checked=true]{background:#34c759}
 #torchSwitch[aria-checked=true]::before{transform:translateX(calc(100% + 8px))}
 #torchState{color:#bbb;font-size:18px;text-align:center}
-#clipLight #showApps{right:0;bottom:0;width:104px;height:calc(86px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);touch-action:none;-webkit-touch-callout:none}
-#showApps small{display:block;margin-top:4px}
-#showApps.holding{animation:holdApps 3s linear forwards}
-@keyframes holdApps{to{background:#ffffff30;color:#ffab43}}
+#clipLight #showApps{background:transparent;right:0;bottom:0;width:104px;height:calc(86px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);touch-action:none;-webkit-touch-callout:none}

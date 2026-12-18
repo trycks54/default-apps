@@ -366,11 +366,9 @@
     toggle.onclick = () => setLight(!on);
     function cancel() {
       clearTimeout(hold);
-      corner.classList.remove('holding');
     }
     function begin() {
       cancel();
-      corner.classList.add('holding');
       hold = setTimeout(() => {
         cancel();
         if (on || toggle.disabled) setLight(false);
