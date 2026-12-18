@@ -302,3 +302,9 @@ body.photo-preview #appStatus{display:flex}
 #watchPeek strong{color:var(--gold);font-size:16px}
 #watchPeek div{margin:8px 0;font-size:20px;line-height:1.4}
 #watchPeek small{color:#ccc}
+
+#forcePresets{border-top:1px solid #ffffff20;padding:12px 0}
+#forcePresets summary{cursor:pointer;line-height:32px}
+#forcePresets :is(input,select){display:block;width:100%;margin-top:8px;padding:10px;border:0;border-radius:12px;background:#323235;color:white;font:inherit;user-select:text;-webkit-user-select:text}
+#forcePresets div{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:14px}
+#forcePresets button:disabled{opacity:.4}

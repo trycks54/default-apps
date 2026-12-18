@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Default Apps</title>
-<link rel="stylesheet" href="style.css?v=peek1">
+<link rel="stylesheet" href="style.css?v=presets1">
 <link rel="stylesheet" href="camera.css?v=toolbar1">
 <body>
 <div id="appStatus" aria-hidden="true">
@@ -220,6 +220,18 @@
     <div data-app="camera"><label>Grid<input type="checkbox" id="cameraGrid" checked></label></div>
     <div data-app="clock">
       <label>24-hour world clock<input type="checkbox" id="world24"></label>
+      <details id="forcePresets">
+        <summary>Stopwatch presets</summary>
+        <select id="presetList" aria-label="Saved stopwatch presets"></select>
+        <input id="presetName" aria-label="Preset name" placeholder="Preset name" maxlength="48" autocomplete="off">
+        <div>
+          <button type="button" id="savePreset">Save new</button>
+          <button type="button" id="loadPreset">Load</button>
+          <button type="button" id="renamePreset">Rename</button>
+          <button type="button" id="updatePreset">Update</button>
+        </div>
+        <p role="status" id="presetStatus"></p>
+      </details>
       <h3>Stopwatch</h3>
       <label>Force lap times<input type="checkbox" id="watchForce"></label>
       <label>Start after (seconds)<input id="watchDelay" type="number" min="0" step="0.01" value="3" inputmode="decimal"></label>
@@ -281,5 +293,5 @@
 <script src="datetime.js?v=time1"></script>
 <script src="apps.js?v=awake1"></script>
 <script src="live.js?v=mirror1"></script>
-<script src="preferences.js?v=watch2"></script>
+<script src="preferences.js?v=presets1"></script>
 </body></html>

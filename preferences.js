@@ -105,7 +105,56 @@
     mode.value = button.dataset.mode;
     renderWatchMode();
   };
-  const settings = [...sheet.querySelectorAll('input,select')];
+  // Preset names and inactive routines stay on the browser.
+  const settings = [...sheet.querySelectorAll('input,select')].filter(input => !input.closest('#forcePresets'));
+  const presetList = $('#presetList'), presetName = $('#presetName'), status = $('#presetStatus');
+  const watchInputs = [$('#watchForce'), $('#watchDelay'), mode, ...slots];
+  const storedPresets = load('stopwatchPresets');
+  let presets = Array.isArray(storedPresets) ? storedPresets : [];
+  function selectPreset() {
+    const preset = presets[presetList.selectedIndex];
+    presetName.value = preset?.name || '';
+    for (const id of ['loadPreset','renamePreset','updatePreset']) $('#'+id).disabled = !preset;
+    status.textContent = preset ? 'Load to use this preset. Update replaces its settings.' : 'Enter a name to save your current stopwatch settings.';
+  }
+  function listPresets(index) {
+    presetList.replaceChildren(...presets.map(p => new Option(p.name)));
+    if (!presets.length) presetList.add(new Option('No saved presets'));
+    presetList.selectedIndex = index;
+    selectPreset();
+  }
+  listPresets(0);
+  presetList.onchange = selectPreset;
+  presetName.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); presetName.blur(); } };
+  $('#loadPreset').onclick = () => {
+    const preset = presets[presetList.selectedIndex];
+    for (const input of watchInputs) {
+      if (input.type === 'checkbox') input.checked = preset.values[input.id];
+      else input.value = preset.values[input.id];
+    }
+    renderWatchMode();
+    status.textContent = 'Loaded. Tap Done to save and sync to App Clip.';
+  };
+  function writePreset(action) {
+    const index = action === 'save' ? presets.length : presetList.selectedIndex;
+    const name = action === 'update' ? presets[index].name : presetName.value.trim();
+    if (!name || presets.some((p,i) => i !== index && p.name.toLowerCase() === name.toLowerCase())) {
+      status.textContent = name ? 'That name is already in use.' : 'Enter a preset name.';
+      presetName.focus();
+      return;
+    }
+    if (action !== 'rename' && !watchInputs.every(input => input.reportValidity())) return;
+    const values = action === 'rename' ? presets[index].values :
+      Object.fromEntries(watchInputs.map(input => [input.id, input.type === 'checkbox' ? input.checked : input.value]));
+    const next = presets.slice();
+    next[index] = {name, values};
+    try { localStorage.setItem(prefix + 'stopwatchPresets', JSON.stringify(next)); }
+    catch { status.textContent = 'Unable to save. Check browser storage.'; return; }
+    presets = next;
+    listPresets(index);
+    status.textContent = action === 'rename' ? 'Preset renamed.' : 'Preset saved.';
+  }
+  for (const action of ['save','rename','update']) $('#'+action+'Preset').onclick = () => writePreset(action);
   for (const input of settings) {
     const saved = load(input.id);
     if (input.type === 'checkbox') {
@@ -169,7 +218,7 @@
     const before = JSON.stringify(forcePlan);
     if (active === 'calc') applyCalculatorSettings();
     if (active === 'clock') {
-      for (const input of sheet.querySelectorAll('[data-app="clock"] input[id^=watch]')) {
+      for (const input of watchInputs) {
         save(input.id, input.type === 'checkbox' ? input.checked : input.value);
       }
     }
