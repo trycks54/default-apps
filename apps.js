@@ -295,14 +295,21 @@ function trackEntry(key) {
     typing = false;
   }
 }
-function peekFields() {
+function peekFields(all = false) {
   const lines = [];
   for (let i = 0; i < operands.length; i++) {
     const type = fieldType(i);
-    if (!type || !operands[i]) continue;
+    if (!operands[i] || (!all && !type)) continue;
+    if (all) {
+      const name = type === 'number' && $('#fieldName' + (i+1)).value.trim();
+      const sign = type === 'zodiac' && zodiacSign(operands[i]);
+      lines.push([name || 'Field ' + (i+1), operands[i], sign].filter(Boolean).join(' · '));
+      continue;
+    }
     const text = type === 'zodiac' ? zodiacSign(operands[i]) : operands[i];
     if (text) lines.push({number:i+1, name:type === 'number' ? $('#fieldName' + (i+1)).value.trim() : '', text});
   }
+  if (all) return lines.join('\n');
   if (!$('#anyDate').hidden) return zodiac.checked ? zodiacSign(operands.at(-1) || '') : '';
   return lines.map(({number, name, text}) => {
     const label = name || (lines.length > 1 ? number : '');
@@ -321,15 +328,19 @@ function zodiacSign(digits) {
   return signs[(day < starts[month-1] ? month-1 : month) % 12];
 }
 function hideSign() { signPeek.hidden = true; }
-display.onpointerdown = e => {
-  if (!e.isPrimary || remainder?.entering) return;
-  const sign = peekFields();
-  if (!sign) return;
-  display.setPointerCapture(e.pointerId);
-  signPeek.textContent = sign;
-  signPeek.hidden = false;
-};
-display.onpointerup = display.onpointercancel = display.onlostpointercapture = hideSign;
+for (const area of [display, $('#fieldPeekArea')]) {
+  area.onpointerdown = e => {
+    if (!e.isPrimary || e.button !== 0) return;
+    const all = area !== display;
+    if (!all && remainder?.entering) return;
+    const info = peekFields(all);
+    if (!info) return;
+    area.setPointerCapture(e.pointerId);
+    signPeek.textContent = info;
+    signPeek.hidden = false;
+  };
+  area.onpointerup = area.onpointercancel = area.onlostpointercapture = hideSign;
+}
 window.addEventListener('blur',hideSign);
 zodiac.onchange = hideSign;
 

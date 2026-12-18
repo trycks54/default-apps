@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Default Apps</title>
-<link rel="stylesheet" href="style.css?v=names2">
+<link rel="stylesheet" href="style.css?v=peek3">
 <link rel="stylesheet" href="camera.css?v=toolbar1">
 <body>
 <div id="appStatus" aria-hidden="true">
@@ -105,6 +105,7 @@
 <section id="calc" hidden aria-label="Calculator">
   <header>
     <button aria-label="Calculation history" popovertarget="calcHistory"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 5v8H6"/></svg></button>
+    <span id="fieldPeekArea" aria-hidden="true"></span>
     <button aria-label="Calculator options" popovertarget="calcOptions"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="4" y="1" width="16" height="22" rx="3"/><rect x="6" y="3" width="12" height="5" rx="1.5" fill="#222"/><path stroke="#222" stroke-width="3" stroke-dasharray=".01 4.4" d="M7.6 11h10M7.6 15h10M7.6 19h10"/></svg></button>
   </header>
   <div id="calcHistory" popover role="dialog" aria-label="Calculation history">
@@ -141,7 +142,7 @@
     <p id="storageWarning" role="alert" hidden>Storage unavailable. Changes may be lost when you close this page.</p>
     <div data-app="calc">
       <h3>Data Fields</h3>
-      <p>Each number you type counts as one field. Tap Number to rename it. Use the arrow to change the type. Hold the display to peek. For 5 + 910 + 12, set Field 2 to Zodiac to see Virgo.</p>
+      <p>Each number you type counts as one field. Tap Number to rename it. Use the arrow to change the type. Hold just below History to see all entries. Hold the display for tracked fields only. For 5 + 910 + 12, set Field 2 to Zodiac to see Virgo.</p>
       <details id="fieldOptions">
         <summary>Configure fields</summary>
         <div id="fieldList"></div>
@@ -219,6 +220,6 @@
 <script src="clock.js?v=rem2"></script>
 <script src="home-swipe.js?v=swipe3"></script>
 <script src="datetime.js?v=time1"></script>
-<script src="apps.js?v=names2"></script>
+<script src="apps.js?v=peek3"></script>
 <script src="preferences.js?v=time1"></script>
 </body></html>
