@@ -212,6 +212,7 @@ const signPeek = $('#signPeek');
 const display = $('#calc output');
 let dateDigits = '';
 function zodiacSign(digits) {
+  if (digits.length === 3) digits = '0' + digits;
   if (!/^\d{4}$/.test(digits)) return '';
   const month = Number(digits.slice(0,2)), day = Number(digits.slice(2));
   const days = [31,29,31,30,31,30,31,31,30,31,30,31];
@@ -236,10 +237,11 @@ zodiac.onchange = () => { dateDigits = ''; hideSign(); };
 
 function press(key) {
   hideSign();
+  if (key === '0' && fresh && !operator && value === '0' && !equation) return;
   // Track literal keypad input separately from numeric values and generated remainders.
   if (zodiac.checked && !remainder?.entering) {
     if (/^\d$/.test(key)) {
-      if (fresh || value === 'Error') dateDigits = key;
+      if (fresh || value === 'Error' || value === '0') dateDigits = key;
       else if (dateDigits && dateDigits.length < 12) dateDigits += key;
     }
     else if (key === '⌫') dateDigits = dateDigits.slice(0,-1);
