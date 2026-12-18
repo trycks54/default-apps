@@ -230,3 +230,20 @@ body.photo-preview #appStatus{display:flex}
 #performances summary{cursor:pointer;overflow-wrap:anywhere}
 #performances p{white-space:pre-wrap;overflow-wrap:anywhere}
 #performances button{color:#ff6961;padding:12px 0 0}
+
+.clip #homeScreen > img,.clip #statusTime,.clip #openClock svg{display:none}
+.clip:not(.app-open) #appStatus{display:flex}
+.clip #homeScreen{display:grid;place-items:center;background:radial-gradient(ellipse at 0 0,#22232a,transparent 65%),#080809}
+#clipPicker{width:88%;max-height:84dvh;overflow:auto;touch-action:pan-y}
+#clipPicker h1{font-size:clamp(26px,8cqw,36px);letter-spacing:-.04em;margin:0 0 22px}
+#clipApps{border-radius:26px;overflow:hidden;background:#202024}
+#homeScreen #clipApps button{position:relative;inset:auto;display:flex;align-items:center;width:100%;height:clamp(50px,9dvh,80px);border-radius:0;padding:0 18px;gap:15px;font-size:18px;text-align:left}
+#clipApps button+button{border-top:1px solid #ffffff16}
+#clipApps button::before{content:'';height:40px;width:40px;border-radius:25%;background:url(home.png?v=clock1) var(--icon) / 253px 548px}
+#clipApps button::after{content:'';width:8px;height:8px;border:solid #87878c;border-width:2px 2px 0 0;transform:rotate(45deg);margin-left:auto}
+#openNotes{--icon:-20px -112px}
+#openCalculator{--icon:-78px -112px}
+#openPhone{--icon:-20px -489px}
+#openCamera{--icon:-194px -489px}
+#openClock{--icon:-20px -363px}
+#clipStatus{display:block;margin:18px 0;color:#929298}

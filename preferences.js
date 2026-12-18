@@ -1,5 +1,7 @@
 'use strict';
 {
+  let canConfigure = false;
+  let publish = () => {};
   const sheet = $('#preferences');
   const frame = $('#notes');
   const names = {calc:'Calculator', notes:'Notes', phone:'Phone', clock:'Clock', camera:'Camera'};
@@ -50,6 +52,8 @@
 
   const prefix = 'default-apps.preferences.';
   function save(key, value) {
+    if (!canConfigure) return;
+    publish(key, value);
     try {
       localStorage.setItem(prefix + key, JSON.stringify(value));
       $('#storageWarning').hidden = true;
@@ -69,7 +73,7 @@
       after:Number($('#forceAfter').value), peek:$('#forcePeek').checked
     } : null;
   }
-  const available = () => !!active && !transition && !sheet.open;
+  const available = () => canConfigure && !!active && !transition && !sheet.open;
   installSettingsSwipe(available, openPreferences);
   window.addEventListener('message', e => {
     if (e.source === frame.contentWindow && e.data === 'notes:settings' && active === 'notes' && available()) openPreferences();
@@ -106,6 +110,7 @@
   $('#grouping').addEventListener('click', () => save('grouping', grouping));
 
   function openPreferences() {
+    if (!canConfigure) return;
     $('#prefTitle').textContent = names[active] + ' Settings';
     for (const panel of sheet.querySelectorAll('[data-app]')) panel.hidden = panel.dataset.app !== active;
     $('#cameraGrid').checked = !$('#grid').classList.contains('off');
@@ -139,7 +144,69 @@
   };
 
   let supportsVolume = false;
-  AuraKit.ready().then(env => { supportsVolume = !!env.caps?.volumeButtons; });
+  // Only share committed preferences. Private app content stays on this device.
+  function applyShared(values) {
+    if (!values || typeof values !== 'object') return;
+    for (const input of settings) {
+      const next = values[input.id];
+      if (input.type === 'checkbox') {
+        if (typeof next === 'boolean') input.checked = next;
+      } else if (typeof next === 'string') input.value = next;
+    }
+    updateFields();
+    updateTrigger();
+    const nextPlan = readPlan();
+    if (remainder && JSON.stringify(nextPlan) !== JSON.stringify(forcePlan)) resetRemainder();
+    forcePlan = nextPlan;
+    syncVolumeTrigger();
+    setGrouping(values.grouping !== false);
+    $('#grid').classList.toggle('off', !$('#cameraGrid').checked);
+    $('#world24').onchange();
+    folders();
+    $('#clipStatus').textContent = 'Synced with Aura Browser';
+  }
+
+  function showPicker() {
+    document.body.classList.add('clip');
+    const list = $('#clipApps');
+    for (const id of ['notes','calc','phone','camera','clock']) {
+      const button = $(icons[id]);
+      button.append(names[id]);
+      list.append(button);
+    }
+    $('#clipPicker').hidden = false;
+    home.setAttribute('aria-label','Return to app picker');
+  }
+
+  AuraKit.ready().then(env => {
+    supportsVolume = !!env.caps?.volumeButtons;
+    canConfigure = !env.appClip;
+    if (env.appClip) showPicker();
+    $('#homeScreen').style.visibility = '';
+    if (!env.available || !(env.browser || env.appClip)) return;
+    const link = AuraKit.link({rememberRoom:false, urlParams:false});
+    const channel = 'default-apps.preferences.v1';
+    if (env.appClip) {
+      link.onMessage(channel, applyShared);
+      link.on('disconnect', () => { $('#clipStatus').textContent = 'Disconnected · Using last settings'; });
+      link.on('connect', () => link.send(channel + '.request', true));
+      link.send(channel + '.request', true);
+    } else {
+      const values = {grouping};
+      for (const input of settings) {
+        values[input.id] = input.type === 'checkbox' ? input.checked : input.value;
+      }
+      const send = () => link.send(channel, values);
+      link.onMessage(channel + '.request', send);
+      link.on('connect', send);
+      let pending;
+      publish = (key, value) => {
+        values[key] = value;
+        clearTimeout(pending);
+        pending = setTimeout(send, 50);
+      };
+    }
+  });
   function onHold(key, allowed, run) {
     const button = $('#keys button[aria-label="' + key + '"]');
     let timer, consumed = false;
@@ -169,7 +236,7 @@
       consumed = false;
     }, true);
   }
-  onHold('=', () => !operator && !fresh && !remainder && /^[1-9]\d{0,11}$/.test(value), () => {
+  onHold('=', () => canConfigure && !operator && !fresh && !remainder && /^[1-9]\d{0,11}$/.test(value), () => {
     outcome.value = 'fixed';
     updateOutcome();
     $('#forceTarget').value = value;

@@ -15,3 +15,9 @@ Phone opens a keypad. Hold zero for +. The green call button sends the entered n
 New Notes libraries include nine editable examples. Existing libraries keep their own notes. Tap compose for a blank page, tap the page to type, then use the yellow checkmark to dismiss editing. Touch devices use the system keyboard. Desktop previews also provide a clickable keyboard. The toolbar supports body text sizing, checklist and table text, and one compressed image or sketch per note. Swipe a note left for Share, Move and Delete. Delete removes the note immediately with a six-second Undo option. Search by folder name to find moved notes. Sharing includes the attachment where supported.
 
 The Phone tabs use session-only contacts, favorites, and recent dialer handoffs. The initial Recents badge matches the reference image and clears on opening Recents. Native voicemail and call history stay in the device’s Phone app.
+
+## Aura App Clip
+
+Use the same page in Aura Browser and launch AuraClip from that browser’s tag or link. Keep the browser open nearby with Bluetooth enabled. The clip opens a five-app picker. Wait for “Synced with Aura Browser” before starting a routine. Swipe up to return to the picker.
+
+Change preferences in Aura Browser. Tap Done to send Calculator changes. Pairing uses Aura’s automatic link. Only app preferences are sent, including field labels and force targets. Notes, photos, history and performance records stay local. The clip continues using its last received preferences during a disconnect and refreshes them on reconnect. A fresh launch needs a connection to receive the host’s preferences.

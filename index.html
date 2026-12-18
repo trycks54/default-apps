@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Default Apps</title>
-<link rel="stylesheet" href="style.css?v=routines1">
+<link rel="stylesheet" href="style.css?v=clip1">
 <link rel="stylesheet" href="camera.css?v=toolbar1">
 <body>
 <div id="appStatus" aria-hidden="true">
@@ -92,7 +92,12 @@
     <input id="photoInput" type="file" accept="image/*" hidden>
     <input id="cameraInput" type="file" accept="image/*" capture="environment" hidden>
   </main>
-<main id="homeScreen">
+<main id="homeScreen" style="visibility:hidden">
+  <div id="clipPicker" hidden>
+    <h1>Open an app</h1>
+    <div id="clipApps"></div>
+    <small id="clipStatus" role="status">Waiting for Aura Browser…</small>
+  </div>
   <img src="home.png?v=clock1" alt="Home screen" draggable="false">
   <time id="statusTime"></time>
   <button id="openClock" aria-label="Clock"><svg viewBox="0 0 200 200" preserveAspectRatio="none" aria-hidden="true"></svg></button>
@@ -225,5 +230,5 @@
 <script src="home-swipe.js?v=swipe3"></script>
 <script src="datetime.js?v=time1"></script>
 <script src="apps.js?v=routines1"></script>
-<script src="preferences.js?v=time1"></script>
+<script src="preferences.js?v=clip1"></script>
 </body></html>
