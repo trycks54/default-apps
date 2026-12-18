@@ -107,14 +107,14 @@ function setupLive(link, clip) {
   }
 
   const start = $('#startLive'), stop = $('#stopLive');
-  let pending, latest = '', summary = '';
+  let pending, latest = '', summary = '', waiting = false;
   link.onMessage(channel + '.refresh', () => {
     if (stop.hidden) link.send(channel + '.status', 'Tap Share live on the App Clip picker');
     else link.send(channel, latest);
   });
   link.onMessage(channel + '.remainder', () => {
     const reply = message => link.send(channel + '.status', message);
-    if (stop.hidden || !link.connected || document.hidden) return reply('Sharing is off');
+    if (waiting || stop.hidden || !link.connected || document.hidden) return reply('Sharing is off');
     if (active !== 'calc' || transition) return reply('Open Calculator on the App Clip');
     if (remainder) return reply('Remainder already active');
     if (!operands.some(Boolean) || value === 'Error') return reply('Enter a number first');
@@ -123,31 +123,37 @@ function setupLive(link, clip) {
     reply(remainder ? 'Remainder active' : 'Unable to activate remainder');
   });
   function update() {
-    start.hidden = !link.connected || !stop.hidden;
+    start.hidden = waiting || !stop.hidden;
+    start.textContent = link.connected ? 'Share live with Aura Browser' : 'Share when Aura Browser connects';
+    stop.textContent = waiting ? 'Waiting to share · Cancel' : 'Sharing · Stop';
   }
   function finish() {
     clearTimeout(pending);
     latest = summary = '';
-    if (!stop.hidden && link.connected) link.send(channel, null);
+    if (!waiting && !stop.hidden && link.connected) link.send(channel, null);
+    waiting = false;
     stop.hidden = true;
     update();
   }
-  start.onclick = () => {
-    if (!link.connected || document.hidden) return;
+  function begin() {
+    if (document.hidden) return finish();
+    waiting = !link.connected;
     stop.hidden = false;
-    link.send(channel, '');
     update();
+    if (waiting) return;
+    link.send(channel, '');
     if (active === 'calc' && operands.some(Boolean)) reportCalculation();
-  };
+  }
+  start.onclick = begin;
   stop.onclick = finish;
   window.addEventListener('pagehide', finish);
   document.addEventListener('visibilitychange', () => { if (document.hidden) finish(); });
-  link.on('connect', update);
+  link.on('connect', () => waiting ? begin() : update());
   link.on('disconnect', finish);
   update();
 
   function share(app, title, text) {
-    if (stop.hidden || active !== app || !link.connected) return;
+    if (waiting || stop.hidden || active !== app || !link.connected) return;
     clearTimeout(pending);
     latest = text ? title + '\n\n' + text.slice(-3000) : '';
     pending = setTimeout(() => {
@@ -155,7 +161,7 @@ function setupLive(link, clip) {
     }, 75);
   }
   window.addEventListener('calculatorEntry', ({detail}) => {
-    if (stop.hidden) return;
+    if (waiting || stop.hidden) return;
     if (detail.complete) {
       summary = detail.text;
       // Save independently of the debounced preview, even if AC follows immediately.
