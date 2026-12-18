@@ -241,7 +241,17 @@ const fieldTypes = Array.from({length:10}, (_, index) => {
   select.add(new Option('Number', 'number'));
   select.add(new Option('Zodiac (MMDD)', 'zodiac'));
   label.append(select);
-  $('#fieldList').append(label);
+  const name = document.createElement('input');
+  name.type = 'text';
+  name.id = 'fieldName' + (index + 1);
+  name.placeholder = 'Custom name (optional)';
+  name.maxLength = 24;
+  name.setAttribute('aria-label', 'Field ' + (index + 1) + ' name');
+  name.oninput = () => {
+    if (name.value.trim() && !select.value) select.value = 'number';
+    updateFields();
+  };
+  $('#fieldList').append(label, name);
   return select;
 });
 function updateFields() {
@@ -287,10 +297,13 @@ function peekFields() {
     const type = fieldType(i);
     if (!type || !operands[i]) continue;
     const text = type === 'zodiac' ? zodiacSign(operands[i]) : operands[i];
-    if (text) lines.push([i+1,text]);
+    if (text) lines.push({number:i+1, name:$('#fieldName' + (i+1)).value.trim(), text});
   }
   if (!$('#anyDate').hidden) return zodiac.checked ? zodiacSign(operands.at(-1) || '') : '';
-  return lines.length === 1 ? lines[0][1] : lines.map(([n,text]) => n+' · '+text).join('   ');
+  return lines.map(({number, name, text}) => {
+    const label = name || (lines.length > 1 ? number : '');
+    return label ? label + ' · ' + text : text;
+  }).join('   ');
 }
 function zodiacSign(digits) {
   if (digits.length === 3) digits = '0' + digits;

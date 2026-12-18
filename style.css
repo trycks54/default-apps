@@ -209,6 +209,7 @@ body.photo-preview #appStatus{display:flex}
 #calc output{-webkit-touch-callout:none;touch-action:none}
 #signPeek{position:absolute;top:max(6.33dvh,env(safe-area-inset-top));line-height:44px;color:#aaaab0;font-size:15px;pointer-events:none}
 #fieldOptions summary{padding:12px 0;cursor:pointer;color:#ffac35}
+#fieldList input{box-sizing:border-box;width:100%;margin:0 0 12px;background:#323235;color:white;border:0;border-radius:10px;padding:9px;font:inherit;user-select:text;-webkit-user-select:text}
 #fieldList label{min-height:46px}
 #fieldList select{font:inherit;color:white;background:#323235;border:none;border-radius:10px;padding:8px;width:65%}
 #preferences:has(#fieldOptions[open]) header{position:sticky;top:0;background:#1c1c1e;z-index:1}
