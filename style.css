@@ -314,3 +314,5 @@ body.photo-preview #appStatus{display:flex}
 #presetChoices button{display:block;width:100%;text-align:left;border-top:1px solid #ffffff26;overflow-wrap:anywhere;color:white}
 #presetChoices button[aria-pressed=true]{color:#ff9f30}
 #presetChoices button[aria-pressed=true]::after{content:' ✓'}
+
+#activePreset{display:block;font-size:18px;margin-bottom:6px;overflow-wrap:anywhere}

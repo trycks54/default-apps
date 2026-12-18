@@ -111,6 +111,16 @@
   const watchInputs = [$('#watchForce'), $('#watchDelay'), mode, ...slots];
   const storedPresets = load('stopwatchPresets');
   let presets = Array.isArray(storedPresets) ? storedPresets : [];
+  // Presets are append-only and retain their slot when renamed.
+  let activeIndex = load('watchActiveIndex');
+  let watchSelection = load('watchSelection');
+  function updateActivePreset(preferred = activeIndex) {
+    const matches = preset => preset && watchInputs.every(input =>
+      preset.values[input.id] === (input.type === 'checkbox' ? input.checked : input.value));
+    activeIndex = Number.isInteger(preferred) && matches(presets[preferred])
+      ? preferred : presets.findIndex(matches);
+    $('#activePreset').textContent = presets[activeIndex]?.name || 'Custom';
+  }
   function selectPreset() {
     const preset = presets[presetList.selectedIndex];
     presetName.value = preset?.name || '';
@@ -132,6 +142,7 @@
       else input.value = preset.values[input.id];
     }
     renderWatchMode();
+    updateActivePreset(presets.indexOf(preset));
   }
   $('#loadPreset').onclick = () => {
     usePreset(presets[presetList.selectedIndex]);
@@ -153,6 +164,7 @@
     try { localStorage.setItem(prefix + 'stopwatchPresets', JSON.stringify(next)); }
     catch { status.textContent = 'Unable to save. Check browser storage.'; return; }
     presets = next;
+    updateActivePreset(action === 'rename' ? activeIndex : index);
     publish('stopwatchPresets', presets);
     listPresets(index);
     status.textContent = action === 'rename' ? 'Preset renamed.' : 'Preset saved.';
@@ -171,6 +183,8 @@
     }
   }
   renderWatchMode();
+  updateActivePreset();
+  if (activeIndex >= 0) listPresets(activeIndex);
   updateFields();
   if (load('forceEquals') === null && !volume.checked) equals.checked = load('forceEnabled') === true;
   if (outcome.value === 'time' ? !dateTimeTotal(pattern.value.trim()) : !$('#forceTarget').value) volume.checked = equals.checked = false;
@@ -217,9 +231,13 @@
     syncVolumeTrigger();
   }
   function saveWatch() {
+    updateActivePreset();
+    save('watchActiveIndex', activeIndex);
     for (const input of watchInputs) {
       save(input.id, input.type === 'checkbox' ? input.checked : input.value);
     }
+    watchSelection = Date.now();
+    save('watchSelection', watchSelection);
   }
   const picker = $('#presetPicker');
   let localWatch = false, lastHostWatch;
@@ -230,15 +248,12 @@
     for (const [index,preset] of presets.entries()) {
       const button = document.createElement('button');
       button.textContent = preset.name;
-      const matches = watchInputs.every(input => preset.values[input.id] ===
-        (input.type === 'checkbox' ? input.checked : input.value));
-      button.setAttribute('aria-pressed',String(matches));
+      button.setAttribute('aria-pressed',String(index === activeIndex));
       button.onclick = () => {
         usePreset(preset);
         listPresets(index);
         if (canConfigure) {
           saveWatch();
-          publish('watchSelection', Date.now());
         }
         else {
           localWatch = true;
@@ -264,14 +279,14 @@
   let localOverride = false, lastHostForce;
   const forceControls = [volume, equals, ...fields.querySelectorAll('input,select')];
   function snapshot() {
-    const values = {grouping, stopwatchPresets:presets};
+    const values = {grouping, stopwatchPresets:presets, watchActiveIndex:activeIndex, watchSelection};
     for (const input of settings) {
       values[input.id] = input.type === 'checkbox' ? input.checked : input.value;
     }
     return values;
   }
   function cacheClipPreferences() {
-    try { localStorage.setItem(prefix + 'clip', JSON.stringify(snapshot())); }
+    try { localStorage.setItem(prefix + 'clip', JSON.stringify({...snapshot(), localWatch, lastHostWatch})); }
     catch { /* The active clip can still run without storage. */ }
   }
   // Only share committed preferences. Private app content stays on this device.
@@ -295,13 +310,18 @@
     }
     for (const input of settings) {
       if (localOverride && forceControls.includes(input)) continue;
-      if (localWatch && watchInputs.includes(input)) continue;
+      if (!cached && localWatch && watchInputs.includes(input)) continue;
       const next = values[input.id];
       if (input.type === 'checkbox') {
         if (typeof next === 'boolean') input.checked = next;
       } else if (typeof next === 'string') input.value = next;
     }
     renderWatchMode();
+    if (cached) {
+      localWatch = values.localWatch === true;
+      lastHostWatch = values.lastHostWatch;
+    }
+    updateActivePreset(!cached && localWatch ? activeIndex : values.watchActiveIndex);
     if (picker.open) showChoices();
     updateFields();
     updateTrigger();
@@ -408,7 +428,8 @@
       publish = (key, value) => {
         values[key] = value;
         clearTimeout(pending);
-        pending = setTimeout(send, 50);
+        if (key === 'watchSelection') send();
+        else pending = setTimeout(send, 50);
       };
     }
   });
