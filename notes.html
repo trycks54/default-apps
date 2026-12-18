@@ -32,8 +32,6 @@ svg{width:22px;height:22px;vertical-align:middle;fill:none;stroke:currentColor;s
 #actions button{min-width:65px;font-weight:500}
 #erase{margin-left:auto}
 #mirror{margin:12px 8px;color:var(--gold);font-size:13px;font-weight:600}
-#mirrorText{max-height:36dvh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;color:white;font-size:17px;font-weight:400;line-height:1.45;margin-top:6px}
-#mirrorText::first-line{font-size:25px;font-weight:700}
 </style>
 <link rel="stylesheet" href="notes.css?v=prefs1">
 <section id="gate" class="ak">
@@ -75,7 +73,7 @@ svg{width:22px;height:22px;vertical-align:middle;fill:none;stroke:currentColor;s
 </header>
 <div popover id="actionsMenu"><button id="pin"></button><button id="delete">Delete</button></div>
 <time id="stamp"></time>
-<aside hidden id="mirror">Live · App Clip<div id="mirrorText"></div></aside>
+<aside hidden id="mirror">Live · App Clip</aside>
 <div id="paper">
 <input id="title" aria-label="Title" enterkeyhint="next">
 <textarea id="body" aria-label="Note text"></textarea>
@@ -240,7 +238,7 @@ function start(){
 
 </script>
 <script src="home-swipe.js?v=swipe3"></script>
-<script src="notes.js?v=mirror1"></script>
+<script src="notes.js?v=mirror2"></script>
 <script>
 installSettingsSwipe(() => parent !== window, () => parent.postMessage('notes:settings', '*'));
 window.addEventListener('message', e => {

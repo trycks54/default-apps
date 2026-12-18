@@ -230,7 +230,8 @@ function shareEdits(){
   sharedText[key]=previous.slice(0,start)+after.slice(start,after.length-end)+previous.slice(before.length-end)
  }
  if(changed){
-  const draft=Object.values(sharedText).map(text=>text.replace(/\0/g,'')).filter(Boolean).join('\n')
+  const [title,body]=[sharedText.title,sharedText.body].map(text=>text.replace(/\0/g,''))
+  const draft=body ? title+'\n'+body : title
   parent.postMessage({draft:draft.slice(-3000)},location.origin)
  }
 }
@@ -238,15 +239,15 @@ let previewOpen=false
 function preview(open){
  previewOpen=open
  $('mirror').hidden=true
- $('mirrorText').textContent=''
  if(parent!==window)parent.postMessage({notesPreview:open},location.origin)
 }
 window.addEventListener('message',e=>{
  if(!previewOpen||e.source!==parent||e.origin!==location.origin||typeof e.data?.liveDraft!=='string')return
- const text=$('mirrorText')
- text.textContent=e.data.liveDraft
- $('mirror').hidden=!text.textContent
- text.scrollTop=text.scrollHeight
+ const [title,...lines]=e.data.liveDraft.split('\n')
+ $('title').value=title
+ $('body').value=lines.join('\n')
+ $('mirror').hidden=!e.data.liveDraft
+ refresh()
 })
 function edit(n,isNew=false){
  preview(isNew===true)
@@ -261,6 +262,8 @@ function edit(n,isNew=false){
  window.scrollTo(0,0)
 }
 function update(){
+ // Local edits take ownership of the draft before the normal save path.
+ if(previewOpen)preview(false)
  shareEdits()
  current.title=$('title').value
  current.body=$('body').value
