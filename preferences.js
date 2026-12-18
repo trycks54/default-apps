@@ -211,10 +211,25 @@
     frame.addEventListener('load', () => {
       if (frame.contentDocument?.getElementById('title')) notesButton.disabled = false;
     });
+    let fallbackTimer;
+    function hideFallback() {
+      clearTimeout(fallbackTimer);
+      frame.contentDocument?.getElementById('editor')?.classList.remove('screenKeys');
+    }
+    AuraKit.keyboard.on('show', hideFallback);
     notesButton.addEventListener('click', () => {
+      hideFallback();
       const title = frame.contentDocument?.getElementById('title');
       if (active === 'notes' && title?.getClientRects().length) {
+        const editor = title.closest('#editor');
+        editor.classList.add('editing');
         title.focus({preventScroll:true});
+        // Focus alone doesn't guarantee that the native keyboard appeared.
+        fallbackTimer = setTimeout(() => {
+          if (active !== 'notes' || AuraKit.keyboard.visible || !title.isConnected) return;
+          if (!editor.classList.contains('editing')) return;
+          editor.classList.add('screenKeys');
+        }, 450);
       }
     });
     const list = $('#clipApps');

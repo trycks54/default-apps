@@ -420,8 +420,9 @@ AuraKit.ready().then(()=>document.addEventListener('click',e=>{
 }))
 start()
 
-// Desktop previews have no system touch keyboard. Keep physical typing available.
-if(matchMedia('(pointer:fine)').matches){
+// App Clip can use the desktop keyboard when the native one doesn't open.
+if(composeOnly || matchMedia('(pointer:fine)').matches){
+ if(!composeOnly)$('editor').classList.add('screenKeys')
  const keys=document.createElement('div')
  keys.id='keyboard'
  $('editor').append(keys)
@@ -455,7 +456,7 @@ if(matchMedia('(pointer:fine)').matches){
    mode=key==='◎'?(mode+1)%3:['ABC','123','☻'].indexOf(key)
    return layout()
   }
-  const field=document.activeElement===$('title')?$('title'):$('body')
+  const field=document.activeElement===$('body')?$('body'):$('title')
   field.focus()
   if(key==='↩'&&field===$('title'))return $('body').focus()
   let from=field.selectionStart,to=field.selectionEnd
