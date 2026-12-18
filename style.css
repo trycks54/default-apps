@@ -213,3 +213,7 @@ body.photo-preview #appStatus{display:flex}
 #fieldList select{font:inherit;color:white;background:#323235;border:none;border-radius:10px;padding:8px;width:65%}
 #preferences:has(#fieldOptions[open]) header{position:sticky;top:0;background:#1c1c1e;z-index:1}
 #signPeek{max-width:calc(100% - 148px);text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;line-height:20px;padding-top:12px}
+
+#preferences #outcome,#preferences #timeOptions input[type=text]{width:52%;background:#323235;color:white;border:0;border-radius:10px;padding:9px;font:inherit;user-select:text;-webkit-user-select:text}
+#preferences #timePreview{color:#ffab43;font-variant-numeric:tabular-nums}
+#preferences:has(#timeOptions:not([hidden])) header{position:sticky;top:0;background:#1c1c1e;z-index:1}

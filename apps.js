@@ -23,7 +23,7 @@ function show(app) {
     AuraKit.systemGestures.reset().catch(() => {});
   }
   if (app === 'calc') calculate('AC');
-  if (active === 'calc' && !app) resetRemainder();
+  if (active === 'calc' && !app) { clearTimeCues(); resetRemainder(); }
   if (active === 'calc') document.querySelectorAll('#calc :popover-open').forEach(el => el.hidePopover());
   active = app;
   syncVolumeTrigger();
@@ -206,11 +206,14 @@ function beginRemainderEntry() {
   $('#calc').style.cursor = 'pointer';
 }
 function prepareRemainder() {
+  const timed = forcePlan.pattern && dateTimeTotal(forcePlan.pattern);
+  const target = timed ? timed.target : forcePlan.target;
   const subtotal = Number(value);
-  const sign = subtotal > forcePlan.target ? '−' : '+';
-  const amount = format(Math.abs(forcePlan.target - subtotal));
+  const sign = subtotal > target ? '−' : '+';
+  const amount = format(Math.abs(target - subtotal));
   // Never substitute a result when the difference exceeds display precision.
-  if (amount.includes('e') || format(operations[sign](subtotal,Number(amount))) !== String(forcePlan.target)) return;
+  if (amount.includes('e') || format(operations[sign](subtotal,Number(amount))) !== String(target)) return;
+  if (timed) scheduleTimeCues(timed.date, forcePlan.cues);
   remainder = {sign, parts:amount.match(/\.?\d/g), index:0, entering:false};
   updateHint();
 }
@@ -314,6 +317,7 @@ window.addEventListener('blur',hideSign);
 zodiac.onchange = hideSign;
 
 function press(key) {
+  if (key === 'AC') clearTimeCues();
   hideSign();
   if (key === '0' && fresh && !operator && value === '0' && !equation) return;
   trackEntry(key);

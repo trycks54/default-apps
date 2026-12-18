@@ -8,7 +8,27 @@
   const volume = $('#forceVolume');
   const guide = $('#triggerGuide');
   const equalsGuide = guide.textContent;
+  const outcome = $('#outcome'), pattern = $('#timeFormat'), cue = $('#timeCue');
+  function preview() {
+    const result = dateTimeTotal(pattern.value.trim());
+    const error = 'Use valid format codes with at most 12 output digits.';
+    pattern.setCustomValidity(result ? '' : error);
+    $('#timePreview').textContent = result
+      ? 'Preview · ' + result.target + ' · ' + result.date.toLocaleTimeString() : error;
+  }
+  function updateOutcome() {
+    const timed = outcome.value === 'time';
+    $('#fixedRow').hidden = $('#forceTarget').disabled = timed;
+    $('#timeOptions').hidden = pattern.disabled = !timed;
+    $('#cueRow').hidden = $('#cueOffsets').disabled = !timed || !cue.checked;
+    preview();
+  }
+  outcome.onchange = cue.onchange = updateOutcome;
+  pattern.oninput = preview;
+  let previewTimer;
+  sheet.addEventListener('close', () => clearInterval(previewTimer));
   function updateTrigger() {
+    updateOutcome();
     $('#equalsOption').hidden = volume.checked;
     fields.disabled = active !== 'calc' || !(volume.checked || equals.checked);
     $('#countOption').hidden = $('#forceAfter').disabled = volume.checked;
@@ -43,6 +63,8 @@
   }
   function readPlan() {
     return volume.checked || equals.checked ? {
+      pattern:outcome.value === 'time' ? pattern.value.trim() : '',
+      cues:cue.checked ? $('#cueOffsets').value.split(';').map(Number) : [],
       volume:volume.checked, target:$('#forceTarget').valueAsNumber,
       after:Number($('#forceAfter').value), peek:$('#forcePeek').checked
     } : null;
@@ -68,7 +90,7 @@
   }
   updateFields();
   if (load('forceEquals') === null && !volume.checked) equals.checked = load('forceEnabled') === true;
-  if (!$('#forceTarget').value) volume.checked = equals.checked = false;
+  if (outcome.value === 'time' ? !dateTimeTotal(pattern.value.trim()) : !$('#forceTarget').value) volume.checked = equals.checked = false;
   forcePlan = readPlan();
 
   // Apply restored controls after each app has installed its handlers.
@@ -90,11 +112,15 @@
     volume.checked = !!forcePlan?.volume;
     equals.checked = !!forcePlan && !forcePlan.volume;
     if (forcePlan) {
-      $('#forceTarget').value = forcePlan.target;
+      outcome.value = forcePlan.pattern ? 'time' : 'fixed';
+      if (forcePlan.pattern) pattern.value = forcePlan.pattern;
+      else $('#forceTarget').value = forcePlan.target;
       $('#forceAfter').value = forcePlan.after || '';
       $('#forcePeek').checked = forcePlan.peek;
     }
     updateTrigger();
+    clearInterval(previewTimer);
+    if (active === 'calc') previewTimer = setInterval(preview,1000);
     sheet.showModal();
   }
   function applyCalculatorSettings() {
@@ -144,6 +170,8 @@
     }, true);
   }
   onHold('=', () => !operator && !fresh && !remainder && /^[1-9]\d{0,11}$/.test(value), () => {
+    outcome.value = 'fixed';
+    updateOutcome();
     $('#forceTarget').value = value;
     volume.checked = forcePlan?.volume ?? supportsVolume;
     equals.checked = !volume.checked;

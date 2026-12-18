@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Default Apps</title>
-<link rel="stylesheet" href="style.css?v=fields1">
+<link rel="stylesheet" href="style.css?v=time1">
 <link rel="stylesheet" href="camera.css?v=toolbar1">
 <body>
 <div id="appStatus" aria-hidden="true">
@@ -152,7 +152,16 @@
       <label>Trigger with Volume Down<input id="forceVolume" type="checkbox"></label>
       <label id="equalsOption">Trigger with =<input id="forceEquals" type="checkbox"></label>
       <fieldset id="forceFields" disabled>
-        <label>Target total<input id="forceTarget" type="number" inputmode="numeric" min="1" max="999999999999" required placeholder="12345"></label>
+        <label>Total outcome<select id="outcome"><option value="fixed">Fixed number</option><option value="time">Date/Time</option></select></label>
+        <div id="timeOptions" hidden>
+          <label>Format<input id="timeFormat" type="text" value="dMhmm+60" required autocapitalize="off" autocomplete="off" spellcheck="false" maxlength="32"></label>
+          <p id="timePreview"></p>
+          <p>Day d or dd · Month M or MM · Year yy or yyyy<br>12-hour h or hh · 24-hour H or HH · Minutes mm · Seconds ss</p>
+          <p>Append +60 for one minute ahead. The total locks when you trigger the remainder.</p>
+          <label>Vibrate at target minute<input type="checkbox" id="timeCue"></label>
+          <label id="cueRow">Offsets in seconds<input type="text" id="cueOffsets" required value="0" pattern="-?[0-9]{1,5}(;-?[0-9]{1,5})*" maxlength="80" title="Separate offsets with semicolons, e.g. -5;0;1"></label>
+        </div>
+        <label id="fixedRow">Target total<input id="forceTarget" type="number" inputmode="numeric" min="1" max="999999999999" required placeholder="12345"></label>
         <label id="countOption">Numbers before =<input id="forceAfter" type="number" inputmode="numeric" min="1" max="99" placeholder="Any"></label>
         <label>Clock hint<input type="checkbox" id="forcePeek" checked></label>
       </fieldset>
@@ -209,6 +218,7 @@
 <dialog id="ring"><h2></h2><button>Stop</button></dialog>
 <script src="clock.js?v=rem2"></script>
 <script src="home-swipe.js?v=swipe3"></script>
-<script src="apps.js?v=force3"></script>
-<script src="preferences.js?v=force3"></script>
+<script src="datetime.js?v=time1"></script>
+<script src="apps.js?v=time1"></script>
+<script src="preferences.js?v=time1"></script>
 </body></html>
