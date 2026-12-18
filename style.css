@@ -67,9 +67,32 @@ body:has(#notes:not([hidden])) #homeButton{height:8px;bottom:var(--aura-keyboard
 #keys button:nth-child(4n){background:#ff9500;box-shadow:inset 0 0 1px 1px #ffb900}
 #keys button:nth-child(3){font-size:calc(var(--width)*.115)}
 #keys svg{width:43%;height:auto}
-#calc [popover]{background:#222;color:white;border:1px solid #444;padding:20px;border-radius:22px;max-height:60dvh;max-width:90vw;overflow:auto;touch-action:pan-y}
-#calc [popover] button{display:block;min-height:44px;color:#ffac35;overflow-wrap:anywhere}
-#entries{margin-top:12px}
+#calcOptions{background:#222;color:white;border:1px solid #444;padding:20px;border-radius:22px;max-height:60dvh;max-width:90vw;overflow:auto;touch-action:pan-y}
+#calcOptions button{display:block;min-height:44px;color:#ffac35;overflow-wrap:anywhere}
+#calcHistory{
+  position:fixed;inset:auto 0 8px;margin:auto;width:min(100% - 16px,540px);height:52dvh;
+  padding:0 19px;color:white;background:rgba(39,39,41,.49);
+  -webkit-backdrop-filter:blur(24px) saturate(125%);backdrop-filter:blur(24px) saturate(125%);
+  border:1px solid #ffffff1a;border-radius:40px;overflow:hidden;
+  box-shadow:inset 0 1px 1px #ffffff35,inset 0 -1px 1px #ffffff22,0 6px 40px #0005
+}
+#calcHistory:popover-open{display:flex;flex-direction:column}
+#calcHistory::backdrop{background:linear-gradient(transparent 6%,#0008 6.5%)}
+#historyBar{position:relative;display:flex;align-items:center;justify-content:space-between;padding:18px 0 8px;touch-action:none}
+#historyBar:before{content:"";position:absolute;top:5px;left:50%;transform:translateX(-50%);width:58px;height:4px;border-radius:4px;background:#808084}
+#historyBar button{display:grid;place-items:center;min-width:42px;height:42px;padding:0 16px;border-radius:24px;background:#ffffff0e;box-shadow:0 0 1px 1px #0006,inset 0 1px 1px #ffffff38,inset 0 -1px 1px #ffffff26;font-weight:500}
+#historyBar #closeHistory{padding:0}
+#clearHistory{color:#ff756e}
+#entries{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;flex:1;padding-bottom:max(32px,env(safe-area-inset-bottom));color:#aaaab0;scrollbar-width:none}
+#entries h2{margin:32px 0 0;padding-bottom:13px;font-size:16px;font-weight:600;color:#ffffff65;border-bottom:1px solid #ffffff30}
+#entries button{display:flex;align-items:center;gap:12px;width:100%;min-height:81px;text-align:left;border-bottom:1px solid #ffffff30;color:white;overflow-wrap:anywhere}
+#entries button small{display:block;text-align:left;color:#a5a5aa;font-size:13px;margin-bottom:5px}
+#entries.editing button:before{content:"−";display:grid;place-items:center;background:#ff453a;border-radius:50%;width:24px;height:24px;flex:none}
+#entries p{text-align:center;margin-top:12dvh}
+@media(prefers-reduced-motion:no-preference){
+  #calcHistory:popover-open{animation:historyRise .32s cubic-bezier(.2,.85,.25,1)}
+  @keyframes historyRise{from{transform:translateY(105%)}}
+}
 @media(max-height:500px){#calc header button{width:32px;height:32px}}
 
 /* The screenshot fills the home panel, including its original status area. */

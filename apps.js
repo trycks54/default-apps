@@ -117,7 +117,17 @@ const operations = {
 };
 let value = '0', accumulator, operator, repeat, fresh = true;
 let equation = '', grouping = true;
-const records = [];
+const historyKey = 'default-apps.calculator.history';
+let records = [];
+try {
+  const saved = JSON.parse(localStorage.getItem(historyKey));
+  if (Array.isArray(saved)) records = saved.filter(r => typeof r?.equation === 'string' &&
+    typeof r.value === 'string' && Number.isFinite(r.date)).slice(0,50);
+} catch { /* Keep history in memory when device storage is unavailable. */ }
+function saveHistory() {
+  try { localStorage.setItem(historyKey,JSON.stringify(records)); }
+  catch { /* In-memory calculations still work. */ }
+}
 const operationsIcons = {
   '⌫':'M10 3H20Q22 3 22 5V19Q22 21 20 21H10Q8 21 7 20L1 13Q0 12 1 11L7 4Q8 3 10 3ZM10 8L18 16M18 8L10 16',
   '±':'M5 22L19 2M2 7H8M5 4V10M16 18H22',
@@ -255,8 +265,9 @@ function press(key) {
       equation = String(left) + repeat.operator + (right < 0 ? '(' + right + ')' : right);
       value = format(operations[repeat.operator](left, right));
       if (value !== 'Error') {
-        records.unshift({equation,value});
+        records.unshift({equation,value,date:Date.now()});
         records.length = Math.min(records.length,50);
+        saveHistory();
       }
     }
     operator = null;
@@ -281,7 +292,7 @@ function fitLine(el, text) {
 function drawCalc() {
   const pending = operator && value !== 'Error';
   const prefix = pending ? grouped(String(accumulator)) + operator : '';
-  fitLine($('#expression'), equation.replace(/[-0-9.]+(?:e[+-]?\d+)?/g, grouped));
+  fitLine($('#expression'), groupedEquation(equation));
   const operand = pending && value.startsWith('-') ? '(' + grouped(value) + ')' : grouped(value);
   fitLine($('#calc output'), prefix + (pending && fresh ? '' : operand));
   $('#keys').children[1].textContent = fresh || value === 'Error' ? 'AC' : 'C';
@@ -308,23 +319,89 @@ $('#grouping').onclick = () => {
   setGrouping(!grouping);
   $('#calcOptions').hidePopover();
 };
+function groupedEquation(text) {
+  return text.replace(/-?\d+(?:\.\d*)?(?:e[+-]?\d+)?/g, grouped);
+}
+const historySheet = $('#calcHistory');
+let editingHistory = false;
 function renderHistory() {
   const entries = $('#entries');
-  entries.textContent = records.length ? '' : 'No calculations yet';
+  const today = new Date(), yesterday = new Date();
+  yesterday.setDate(today.getDate()-1);
+  if (!records.length) editingHistory = false;
+  $('#editHistory').textContent = editingHistory ? 'Done' : 'Edit';
+  $('#editHistory').disabled = !records.length;
+  $('#clearHistory').hidden = !editingHistory;
+  entries.classList.toggle('editing', editingHistory);
+  entries.replaceChildren();
+  if (!records.length) {
+    const empty = document.createElement('p');
+    empty.textContent = 'No calculations yet';
+    entries.append(empty);
+  }
+  let previous;
   for (const record of records) {
+    const date = new Date(record.date);
+    const day = date.toDateString();
+    if (day !== previous) {
+      const heading = document.createElement('h2');
+      heading.textContent = day === today.toDateString() ? 'Today' :
+        day === yesterday.toDateString() ? 'Yesterday' : date.toLocaleDateString(undefined,{dateStyle:'medium'});
+      entries.append(heading);
+      previous = day;
+    }
     const row = document.createElement('button');
-    row.textContent = record.equation + ' = ' + grouped(record.value);
+    const lines = document.createElement('span');
+    const expression = document.createElement('small');
+    expression.textContent = groupedEquation(record.equation);
+    lines.append(expression,grouped(record.value));
+    row.append(lines);
+    if (editingHistory) row.setAttribute('aria-label','Delete ' + record.equation);
     row.onclick = () => {
+      if (editingHistory) {
+        records.splice(records.indexOf(record),1);
+        saveHistory();
+        renderHistory();
+        return;
+      }
       press('AC');
       ({value,equation} = record);
       drawCalc();
-      $('#calcHistory').hidePopover();
+      historySheet.hidePopover();
     };
     entries.append(row);
   }
 }
-$('#calcHistory').onbeforetoggle = renderHistory;
-$('#clearHistory').onclick = () => { records.length = 0; renderHistory(); };
+historySheet.onbeforetoggle = e => {
+  if (e.newState !== 'open') return;
+  editingHistory = false;
+  renderHistory();
+  $('#entries').scrollTop = 0;
+};
+$('#editHistory').onclick = () => { editingHistory = !editingHistory; renderHistory(); };
+$('#clearHistory').onclick = () => {
+  if (!confirm('Clear all calculation history?')) return;
+  records.length = 0;
+  saveHistory();
+  renderHistory();
+};
+const historyBar = $('#historyBar');
+historyBar.onpointerdown = e => {
+  if (!e.isPrimary || e.target.closest('button')) return;
+  const start = e.clientY;
+  let offset = 0;
+  historyBar.setPointerCapture(e.pointerId);
+  historyBar.onpointermove = move => {
+    if (move.pointerId !== e.pointerId) return;
+    offset = Math.max(0,move.clientY-start);
+    historySheet.style.translate = '0 '+offset+'px';
+  };
+  historyBar.onlostpointercapture = () => {
+    historyBar.onpointermove = null;
+    if (offset > 70) historySheet.hidePopover();
+    historySheet.style.translate = '';
+  };
+};
 window.addEventListener('resize', () => { if (active === 'calc') drawCalc(); });
 
 // Aura reports keyboard geometry in the top-level web view.
