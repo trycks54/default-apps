@@ -144,7 +144,7 @@
   function elapsed() { return saved + (started===null ? 0 : performance.now()-started); }
   const timerTab = document.querySelector('#clock [data-page="timer"]');
   const peek = get('watchPeek');
-  let holdTimer, peekTick, held=false;
+  let peekTick;
   function refreshPeek() {
     const total = get('watchMode').value === 'total';
     const numbers = forceSlots().map(input => total ? input.value+'s' : input.value.padStart(2,'0'));
@@ -158,31 +158,45 @@
     peek.querySelector('small').textContent = (total ? 'Total Time' : 'Centiseconds') +
       (numbers[forceIndex] ? ' · Next '+numbers[forceIndex] : '');
   }
-  function hidePeek() {
-    clearTimeout(holdTimer);
+  function holdTab(tab, open, release=()=>{}) {
+    let timer, held=false;
+    function cancel() {
+      clearTimeout(timer);
+      release();
+    }
+    tab.onpointerdown = e => {
+      if (!e.isPrimary || e.button !== 0) return;
+      cancel();
+      held = false;
+      tab.setPointerCapture(e.pointerId);
+      timer = setTimeout(() => {
+        held = true;
+        open();
+      },450);
+    };
+    tab.onlostpointercapture = tab.onpointercancel = tab.onpointerup = cancel;
+    tab.oncontextmenu = e => e.preventDefault();
+    tab.addEventListener('click', e => {
+      if (held && e.detail) e.stopImmediatePropagation();
+      held = false;
+    },true);
+    window.addEventListener('blur',cancel);
+    document.addEventListener('visibilitychange',cancel);
+  }
+  holdTab(timerTab, () => {
+    refreshPeek();
+    peek.hidden = false;
+    peekTick = setInterval(refreshPeek,100);
+  }, () => {
     clearInterval(peekTick);
     peek.hidden = true;
-  }
-  timerTab.onpointerdown = e => {
-    if (!e.isPrimary || e.button !== 0) return;
-    hidePeek();
-    held = false;
-    timerTab.setPointerCapture(e.pointerId);
-    holdTimer = setTimeout(() => {
-      held = true;
-      refreshPeek();
-      peek.hidden = false;
-      peekTick = setInterval(refreshPeek,100);
-    },450);
-  };
-  timerTab.onlostpointercapture = timerTab.onpointercancel = timerTab.onpointerup = hidePeek;
-  timerTab.oncontextmenu = e => e.preventDefault();
-  timerTab.addEventListener('click', e => {
-    if (held && e.detail) e.stopImmediatePropagation();
-    held = false;
-  },true);
-  window.addEventListener('blur',hidePeek);
-  document.addEventListener('visibilitychange',hidePeek);
+  });
+  const presetPicker = get('presetPicker');
+  holdTab(document.querySelector('#clock [data-page="world"]'), () => {
+    presetPicker.dispatchEvent(new Event('showChoices'));
+    presetPicker.showModal();
+  });
+  presetPicker.addEventListener('presetSelected', () => { forceIndex=0; });
   function showWatch() {
     cancelAnimationFrame(watchFrame);
     const now = elapsed();

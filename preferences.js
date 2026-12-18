@@ -105,7 +105,7 @@
     mode.value = button.dataset.mode;
     renderWatchMode();
   };
-  // Preset names and inactive routines stay on the browser.
+  // Sync the library separately from the editable picker controls.
   const settings = [...sheet.querySelectorAll('input,select')].filter(input => !input.closest('#forcePresets'));
   const presetList = $('#presetList'), presetName = $('#presetName'), status = $('#presetStatus');
   const watchInputs = [$('#watchForce'), $('#watchDelay'), mode, ...slots];
@@ -126,13 +126,15 @@
   listPresets(0);
   presetList.onchange = selectPreset;
   presetName.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); presetName.blur(); } };
-  $('#loadPreset').onclick = () => {
-    const preset = presets[presetList.selectedIndex];
+  function usePreset(preset) {
     for (const input of watchInputs) {
       if (input.type === 'checkbox') input.checked = preset.values[input.id];
       else input.value = preset.values[input.id];
     }
     renderWatchMode();
+  }
+  $('#loadPreset').onclick = () => {
+    usePreset(presets[presetList.selectedIndex]);
     status.textContent = 'Loaded. Tap Done to save and sync to App Clip.';
   };
   function writePreset(action) {
@@ -151,6 +153,7 @@
     try { localStorage.setItem(prefix + 'stopwatchPresets', JSON.stringify(next)); }
     catch { status.textContent = 'Unable to save. Check browser storage.'; return; }
     presets = next;
+    publish('stopwatchPresets', presets);
     listPresets(index);
     status.textContent = action === 'rename' ? 'Preset renamed.' : 'Preset saved.';
   }
@@ -213,15 +216,46 @@
     else resetRemainder();
     syncVolumeTrigger();
   }
+  function saveWatch() {
+    for (const input of watchInputs) {
+      save(input.id, input.type === 'checkbox' ? input.checked : input.value);
+    }
+  }
+  const picker = $('#presetPicker');
+  let localWatch = false, lastHostWatch;
+  function showChoices() {
+    const choices = $('#presetChoices');
+    choices.replaceChildren();
+    if (!presets.length) choices.textContent = 'Save a preset in Aura Browser’s Clock settings first.';
+    for (const [index,preset] of presets.entries()) {
+      const button = document.createElement('button');
+      button.textContent = preset.name;
+      const matches = watchInputs.every(input => preset.values[input.id] ===
+        (input.type === 'checkbox' ? input.checked : input.value));
+      button.setAttribute('aria-pressed',String(matches));
+      button.onclick = () => {
+        usePreset(preset);
+        listPresets(index);
+        if (canConfigure) {
+          saveWatch();
+          publish('watchSelection', Date.now());
+        }
+        else {
+          localWatch = true;
+          cacheClipPreferences();
+        }
+        picker.dispatchEvent(new Event('presetSelected'));
+        picker.close();
+      };
+      choices.append(button);
+    }
+  }
+  picker.addEventListener('showChoices', showChoices);
   sheet.querySelector('form').onsubmit = e => {
     e.preventDefault();
     const before = JSON.stringify(forcePlan);
     if (active === 'calc') applyCalculatorSettings();
-    if (active === 'clock') {
-      for (const input of watchInputs) {
-        save(input.id, input.type === 'checkbox' ? input.checked : input.value);
-      }
-    }
+    if (active === 'clock') saveWatch();
     sheet.close();
     if (active === 'calc' && forcePlan && before !== JSON.stringify(forcePlan)) confirmForce();
   };
@@ -230,7 +264,7 @@
   let localOverride = false, lastHostForce;
   const forceControls = [volume, equals, ...fields.querySelectorAll('input,select')];
   function snapshot() {
-    const values = {grouping};
+    const values = {grouping, stopwatchPresets:presets};
     for (const input of settings) {
       values[input.id] = input.type === 'checkbox' ? input.checked : input.value;
     }
@@ -243,20 +277,32 @@
   // Only share committed preferences. Private app content stays on this device.
   function applyShared(values, cached = false) {
     if (!values || typeof values !== 'object') return;
+    if (Array.isArray(values.stopwatchPresets)) {
+      presets = values.stopwatchPresets.filter(p => typeof p?.name === 'string' && p.values &&
+        watchInputs.every(input => typeof p.values[input.id] === (input.type === 'checkbox' ? 'boolean' : 'string')));
+    }
     // A reconnect or an unrelated preference change shouldn't cancel a local routine.
     if (!cached) {
       const signature = JSON.stringify(forceControls.map(input => values[input.id]));
       if (lastHostForce && signature !== lastHostForce) localOverride = false;
       lastHostForce = signature;
+      const watchSignature = JSON.stringify([values.watchSelection, ...watchInputs.map(input => values[input.id])]);
+      if (lastHostWatch !== watchSignature) {
+        localWatch = false;
+        picker.dispatchEvent(new Event('presetSelected'));
+      }
+      lastHostWatch = watchSignature;
     }
     for (const input of settings) {
       if (localOverride && forceControls.includes(input)) continue;
+      if (localWatch && watchInputs.includes(input)) continue;
       const next = values[input.id];
       if (input.type === 'checkbox') {
         if (typeof next === 'boolean') input.checked = next;
       } else if (typeof next === 'string') input.value = next;
     }
     renderWatchMode();
+    if (picker.open) showChoices();
     updateFields();
     updateTrigger();
     const nextPlan = readPlan();
