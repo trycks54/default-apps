@@ -2,6 +2,7 @@
 
 function enableReceiver() {
   const receiver = $('#receiver');
+  $('#clipDot').hidden = false;
   $('#openReceiver').hidden = false;
   $('#openReceiver').onclick = () => {
     receiver.hidden = false;
@@ -22,6 +23,15 @@ function setupLive(link, clip) {
     const receiver = $('#receiver');
     const output = receiver.firstElementChild;
     let peer, watch;
+    function updateDot() {
+      const dot = $('#clipDot');
+      dot.classList.toggle('connected', link.connected);
+      dot.setAttribute('aria-label', link.connected ? 'App Clip connected' : 'App Clip disconnected');
+    }
+    updateDot();
+    link.on('connect', updateDot);
+    link.on('disconnect', updateDot);
+    link.onMessage(channel + '.performance', saveClipPerformance);
     function release() {
       const previous = watch;
       watch = null;
@@ -82,7 +92,7 @@ function setupLive(link, clip) {
     update();
   }
   start.onclick = () => {
-    if (!link.connected || !confirm('Allow the paired Aura Browser to trigger the calculator remainder and see live calculator fields and routine summaries, dialed numbers, new unprotected note text and clock entries until you tap Stop or disconnect.')) return;
+    if (!link.connected || !confirm('Allow the paired Aura Browser to trigger the calculator remainder and see live calculator fields and routine summaries, dialed numbers, new unprotected note text and clock entries until you tap Stop or disconnect? The browser saves completed calculator routines in Performances.')) return;
     stop.hidden = false;
     link.send(channel, '');
     update();
@@ -104,7 +114,11 @@ function setupLive(link, clip) {
   }
   window.addEventListener('calculatorEntry', ({detail}) => {
     if (stop.hidden) return;
-    if (detail.complete) summary = detail.text;
+    if (detail.complete) {
+      summary = detail.text;
+      // Save independently of the debounced preview, even if AC follows immediately.
+      if (link.connected) link.send(channel + '.performance', detail.performance);
+    }
     share('calc', 'Calculator', detail.text || summary);
   });
   $('#number').addEventListener('dialchange', e => share('phone', 'Phone', e.target.value));

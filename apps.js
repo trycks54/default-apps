@@ -157,7 +157,7 @@ function activateRemainder() {
   // A trailing operator has already committed the subtotal. Don't repeat it.
   const pending = operator && fresh;
   if (pending) value = String(accumulator);
-  else if (operator) calculate('=');
+  else if (operator) calculate('=', true);
   if (value === 'Error') return;
   if (!remainder) prepareRemainder();
   if (!remainder) return;
@@ -285,6 +285,17 @@ try {
   if (Array.isArray(saved)) routines = saved.filter(r => r && typeof r.fields === 'string' && Number.isFinite(r.date));
 } catch { /* Continue in memory. */ }
 
+function saveClipPerformance(record) {
+  if (!record || typeof record.id !== 'string' || !/^[a-f0-9]{32}$/i.test(record.id) ||
+      !Number.isFinite(record.date) || typeof record.fields !== 'string' || record.fields.length > 3000 ||
+      typeof record.total !== 'string' || !record.total || !Number.isFinite(Number(record.total))) return;
+  const {id, date, fields, total} = record;
+  const previous = routines.findIndex(item => item.clipId === id);
+  if (previous >= 0) routines.splice(previous, 1);
+  routines.unshift({clipId:id, date, fields, total});
+  savePerformances();
+}
+
 function renderPerformances() {
   const list = $('#performances');
   list.replaceChildren();
@@ -294,7 +305,7 @@ function renderPerformances() {
     const title = document.createElement('summary');
     const info = document.createElement('p');
     const remove = document.createElement('button');
-    title.textContent = new Date(routine.date).toLocaleString() + ' · ' + grouped(routine.total);
+    title.textContent = (routine.clipId ? 'App Clip · ' : '') + new Date(routine.date).toLocaleString() + ' · ' + grouped(routine.total);
     info.textContent = routine.fields;
     remove.type = 'button';
     remove.textContent = 'Delete performance';
@@ -404,7 +415,7 @@ function press(key) {
     if (fields) {
       // A subtotal and its forced finish belong to the same routine.
       if (!currentRoutine) {
-        currentRoutine = {fields, date:Date.now()};
+        currentRoutine = {fields, date:Date.now(), id:Array.from(crypto.getRandomValues(new Uint8Array(16)), n => n.toString(16).padStart(2,'0')).join('')};
         routines.unshift(currentRoutine);
       }
       if (!finishingForce) currentRoutine.fields = fields;
@@ -505,11 +516,11 @@ function drawCalc() {
   fitLine($('#calc output'), prefix + (pending && fresh ? '' : operand));
   $('#keys').children[1].textContent = fresh || value === 'Error' ? 'AC' : 'C';
 }
-function calculate(key) {
+function calculate(key, subtotalOnly = false) {
   const finished = key === '=' && remainder?.entering ? remainder : null;
   press(key);
   drawCalc();
-  reportCalculation(key, finished);
+  if (!subtotalOnly) reportCalculation(key, finished);
 }
 function reportCalculation(key, finished) {
   if (active !== 'calc') return;
@@ -528,7 +539,11 @@ function reportCalculation(key, finished) {
   ];
   window.dispatchEvent(new CustomEvent('calculatorEntry', {detail:{
     text:key === 'AC' ? '' : lines.filter(Boolean).join('\n'),
-    complete:!!complete
+    complete:!!complete,
+    performance:complete ? {
+      id:currentRoutine.id, date:currentRoutine.date, total:value,
+      fields:lines.slice(1,-1).filter(Boolean).join('\n')
+    } : null
   }}));
 }
 for (const key of '⌫ AC % ÷ 7 8 9 × 4 5 6 − 1 2 3 + ± 0 . ='.split(' ')) {
