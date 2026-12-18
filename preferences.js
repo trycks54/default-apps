@@ -265,6 +265,10 @@
         }, 450);
       }
     });
+    // Pick the tab before the opening animation, without resetting a running watch.
+    $(icons.clock).addEventListener('click', () => {
+      $('#clock nav [data-page="stopwatch"]').click();
+    }, {capture:true});
     const list = $('#clipApps');
     for (const id of ['notes','calc','phone','camera','clock']) {
       const button = $(icons[id]);
@@ -294,8 +298,12 @@
       window.addEventListener('endClipSession', () => link.stop(), {once:true});
       link.onMessage(channel, values => applyShared(values));
       link.on('disconnect', () => { $('#clipStatus').textContent = 'Disconnected · Using last settings'; });
-      link.on('connect', () => link.send(channel + '.request', true));
-      link.send(channel + '.request', true);
+      const requestPreferences = () => link.send(channel + '.request', true);
+      link.on('connect', requestPreferences);
+      $(icons.clock).addEventListener('click', () => {
+        if (link.connected) requestPreferences();
+      });
+      requestPreferences();
     } else {
       const values = snapshot();
       const send = () => link.send(channel, values);

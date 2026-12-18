@@ -4,6 +4,8 @@
 
 Tap Clock, Calculator, Notes, Phone, or Camera. Swipe up near the bottom to go home. The status time and analog clock use device time. Other icons and status indicators are static. Clock supports world times, a stopwatch, one-time alarms and a countdown. Keep the page open and awake with sound enabled for alerts. Reloading clears running clocks and alarms. Clock preferences persist.
 
+App Clip Clock opens on Stopwatch and requests the latest saved browser preferences. Offline, it uses the last synced settings if available.
+
 In Clock, swipe down with two fingers and enable Force lap times. Set the delay from Start and fill up to ten slots. Centiseconds changes the last two digits of each lap, while Total Time sets each full lap duration in seconds. Tap Done to save and sync to the App Clip. Early laps use real time. After the delay, Lap uses the next filled slot and Stop previews the next split in the cumulative time. Timing returns to normal after the last slot. Reset restarts the sequence.
 
 Allow camera access over HTTPS or localhost. Tap the shutter, then the thumbnail to preview. Swipe down to return. Only the latest photo is held in memory. Use the preview menu to download the original before reloading or taking another photo. Brightness changes affect the preview only. Torch and wide angle depend on device support. Live Photos and night mode are decorative.
