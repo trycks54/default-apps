@@ -139,8 +139,10 @@
   }
   sheet.querySelector('form').onsubmit = e => {
     e.preventDefault();
+    const before = JSON.stringify(forcePlan);
     if (active === 'calc') applyCalculatorSettings();
     sheet.close();
+    if (active === 'calc' && forcePlan && before !== JSON.stringify(forcePlan)) confirmForce();
   };
 
   let supportsVolume = false;
@@ -176,8 +178,10 @@
     updateFields();
     updateTrigger();
     const nextPlan = readPlan();
-    if (remainder && JSON.stringify(nextPlan) !== JSON.stringify(forcePlan)) resetRemainder();
+    const changed = JSON.stringify(nextPlan) !== JSON.stringify(forcePlan);
+    if (remainder && changed) resetRemainder();
     forcePlan = nextPlan;
+    if (!cached && changed && forcePlan && active === 'calc') confirmForce();
     syncVolumeTrigger();
     setGrouping(values.grouping !== false);
     $('#grid').classList.toggle('off', !$('#cameraGrid').checked);
@@ -277,7 +281,7 @@
       localOverride = true;
       cacheClipPreferences();
     }
-    confirmForce(timed ? 'Date/Time force active' : 'Manual force active · ' + grouped(forcePlan.target.toString()));
+    confirmForce();
   });
   onHold('+', () => (forcePlan?.volume || !canConfigure) && !remainder && value !== 'Error', () => {
     if (!forcePlan) useClipDefault();
@@ -292,9 +296,9 @@
 }
 
 let noticeTimer;
-function confirmForce(message) {
+function confirmForce() {
   const notice = $('#forceNotice');
-  notice.textContent = message;
+  notice.textContent = forcePlan.pattern ? 'Date/Time force active' : 'Total force active · ' + grouped(String(forcePlan.target));
   notice.hidden = false;
   clearTimeout(noticeTimer);
   noticeTimer = setTimeout(() => { notice.hidden = true; }, 1600);
@@ -306,5 +310,5 @@ function useClipDefault() {
   const format = $('#timeFormat').value.trim();
   forcePlan = {volume:true, pattern:dateTimeTotal(format) ? format : 'dMhmm+60',
     cues:[], peek:true, after:0};
-  confirmForce('Date/Time force active');
+  confirmForce();
 }

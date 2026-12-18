@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Default Apps</title>
-<link rel="stylesheet" href="style.css?v=screen1">
+<link rel="stylesheet" href="style.css?v=type1">
 <link rel="stylesheet" href="camera.css?v=toolbar1">
 <body>
 <div id="appStatus" aria-hidden="true">
@@ -101,7 +101,10 @@
   <label>Hold to show information<input id="holdInfo" type="checkbox"></label>
   <label for="infoOpacity">Information opacity <output id="opacityValue"></output></label>
   <input id="infoOpacity" type="range" min="0" max="100" value="100">
-  <div id="screenSample"><span>Sample · 10,000</span></div>
+  <label for="infoSize">Font size <output id="sizeValue"></output></label>
+  <input id="infoSize" type="range" min="12" max="48" value="20">
+  <label>Position<select id="infoPosition"><option value="start start">Top left</option><option value="start center">Top center</option><option value="start end">Top right</option><option value="center start">Middle left</option><option value="center center" selected>Center</option><option value="center end">Middle right</option><option value="end start">Bottom left</option><option value="end center">Bottom center</option><option value="end end">Bottom right</option></select></label>
+  <div id="screenSample"><span>10,000</span></div>
   <input hidden type="file" accept="image/*" id="screenFile">
   <button id="pickWallpaper">Choose wallpaper</button>
   <button id="removeWallpaper" hidden>Remove</button>
@@ -248,6 +251,6 @@
 <script src="home-swipe.js?v=swipe3"></script>
 <script src="datetime.js?v=time1"></script>
 <script src="apps.js?v=tap1"></script>
-<script src="live.js?v=screen1"></script>
-<script src="preferences.js?v=live1"></script>
+<script src="live.js?v=type1"></script>
+<script src="preferences.js?v=type1"></script>
 </body></html>

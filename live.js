@@ -177,6 +177,8 @@ function setupLive(link, clip) {
 
 function installScreenOptions(receiver) {
   const sheet = $('#screenOptions'), hold = $('#holdInfo'), opacity = $('#infoOpacity');
+  const size = $('#infoSize'), position = $('#infoPosition');
+  size.value = Math.round(parseFloat(getComputedStyle(receiver.firstElementChild).fontSize));
   const preview = $('#screenSample'), warning = $('#screenWarning');
   const file = $('#screenFile'), remove = $('#removeWallpaper');
   const key = 'default-apps.receiver';
@@ -186,6 +188,8 @@ function installScreenOptions(receiver) {
     if (saved) {
       hold.checked = saved.hold === true;
       opacity.value = saved.opacity;
+      if (saved.size) size.value = saved.size;
+      if ([...position.options].some(o => o.value === saved.position)) position.value = saved.position;
       if (saved.wallpaper?.startsWith('data:image/jpeg;base64,')) wallpaper = saved.wallpaper;
     }
   } catch { /* Use defaults when storage is unavailable. */ }
@@ -193,8 +197,12 @@ function installScreenOptions(receiver) {
   function render() {
     receiver.classList.toggle('holdInfo', hold.checked);
     $('#opacityValue').textContent = opacity.value + '%';
+    $('#sizeValue').textContent = size.value + ' px';
     remove.hidden = !wallpaper;
     for (const el of [receiver, preview]) {
+      el.style.placeItems = position.value;
+      el.style.textAlign = position.value.split(' ')[1];
+      el.style.setProperty('--info-size', size.value + 'px');
       el.style.setProperty('--info-alpha', opacity.value / 100);
       el.style.backgroundImage = wallpaper ? 'url("' + wallpaper + '")' : 'none';
     }
@@ -202,15 +210,15 @@ function installScreenOptions(receiver) {
   function save() {
     render();
     try {
-      localStorage.setItem(key, JSON.stringify({hold:hold.checked, opacity:opacity.value, wallpaper}));
+      localStorage.setItem(key, JSON.stringify({hold:hold.checked, opacity:opacity.value, size:size.value, position:position.value, wallpaper}));
       warning.textContent = '';
     } catch {
       warning.textContent = 'Storage full or unavailable. Changes apply only to this session.';
     }
   }
   render();
-  hold.onchange = opacity.onchange = save;
-  opacity.oninput = render;
+  hold.onchange = position.onchange = size.onchange = opacity.onchange = save;
+  size.oninput = opacity.oninput = render;
   $('#screenDone').onclick = () => sheet.close();
   $('#pickWallpaper').onclick = () => file.click();
   remove.onclick = () => { wallpaper = ''; save(); };

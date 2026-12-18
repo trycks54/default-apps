@@ -22,7 +22,7 @@ Use the same page in Aura Browser and launch AuraClip from that browser’s tag 
 
 Change preferences in Aura Browser. Tap Done to send Calculator changes. Pairing uses Aura’s automatic link. Automatic sync sends preferences, including field labels and force targets. Photos, saved notes and calculation history stay local. The clip continues using its last received preferences during a disconnect and refreshes them on reconnect. The clip restores the last saved settings while its local storage is available.
 
-In Calculator, press AC and hold = for 0.6 seconds to select Date/Time (default dMhmm+60). Enter a positive whole number and hold = to select a fixed total. Both shortcuts work without pairing. In the clip, hold + to trigger the remainder manually or press Volume Down. On a fresh clip with no configured target, Volume Down selects Date/Time. Follow the clock hint, tap the indicated operator, enter the remaining digits and press =.
+In Calculator, press AC and hold = for 0.6 seconds to select Date/Time (default dMhmm+60). Enter a positive whole number and hold = to select a fixed total. Both shortcuts work without pairing and briefly display a confirmation with the active mode and, for fixed totals, the target number. In the clip, hold + to trigger the remainder manually or press Volume Down. On a fresh clip with no configured target, Volume Down selects Date/Time. Follow the clock hint, tap the indicated operator, enter the remaining digits and press =.
 
 ## Live display
 
@@ -34,4 +34,4 @@ While live sharing is enabled, completed calculator routines are also saved unde
 
 ### Black Screen settings
 
-Swipe down with two fingers on the browser’s black display. Enable Hold to show information to reveal the live text while pressing for at least 0.3 seconds. Release to hide it. The opacity slider affects the live text only. Choose a wallpaper or tap Remove to restore black. These display preferences and a resized copy of the wallpaper stay in browser storage on this device. They do not change live sharing or performance saving.
+Swipe down with two fingers on the browser’s black display. Enable Hold to show information to reveal the live text while pressing for at least 0.3 seconds. Release to hide it. Adjust the live text opacity, font size (12–48 px) and position using the nine placement options. The sample previews these changes. Choose a wallpaper or tap Remove to restore black. These display preferences and a resized copy of the wallpaper stay in browser storage on this device. They do not change live sharing or performance saving.
