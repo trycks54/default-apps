@@ -60,6 +60,7 @@ function setupLive(link, clip) {
     link.on('connect', updateDot);
     link.on('disconnect', updateDot);
     link.onMessage(channel + '.performance', saveClipPerformance);
+    link.onMessage(channel + '.remainderReady', notifyRemainder);
     function release() {
       const previous = watch;
       watch = null;
@@ -155,6 +156,9 @@ function setupLive(link, clip) {
       if (!stop.hidden && link.connected) link.send(channel, latest);
     }, 75);
   }
+  window.addEventListener('remainderReady', () => {
+    if (!stop.hidden && link.connected) link.send(channel + '.remainderReady', true);
+  });
   window.addEventListener('calculatorEntry', ({detail}) => {
     if (stop.hidden) return;
     if (detail.complete) {

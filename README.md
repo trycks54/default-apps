@@ -35,3 +35,5 @@ While live sharing is enabled, completed calculator routines are also saved unde
 ### Black Screen settings
 
 Swipe down with two fingers on the browser’s black display. Enable Hold to show information to reveal the live text while pressing for at least 0.3 seconds. Release to hide it. Adjust the live text opacity, font size (12–48 px) and position using the nine placement options. The sample previews these changes. Choose a wallpaper or tap Remove to restore black. These display preferences and a resized copy of the wallpaper stay in browser storage on this device. They do not change live sharing or performance saving.
+
+A successful remainder trigger requests one 0.85-second vibration on Aura Browser. For a clip routine, keep live sharing connected. The browser can receive this alert with the black display open or closed.

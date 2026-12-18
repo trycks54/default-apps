@@ -296,13 +296,13 @@
 }
 
 let noticeTimer;
-function confirmForce() {
+function confirmForce(vibrate = true) {
   const notice = $('#forceNotice');
   notice.textContent = forcePlan.pattern ? 'Date/Time force active' : 'Total force active · ' + grouped(String(forcePlan.target));
   notice.hidden = false;
   clearTimeout(noticeTimer);
   noticeTimer = setTimeout(() => { notice.hidden = true; }, 1000);
-  AuraKit.haptics.preset('double');
+  if (vibrate) AuraKit.haptics.preset('double');
 }
 
 // A standalone clip has no Settings sheet from which to choose an initial target.
@@ -310,5 +310,5 @@ function useClipDefault() {
   const format = $('#timeFormat').value.trim();
   forcePlan = {volume:true, pattern:dateTimeTotal(format) ? format : 'dMhmm+60',
     cues:[], peek:true, after:0};
-  confirmForce();
+  confirmForce(false);
 }

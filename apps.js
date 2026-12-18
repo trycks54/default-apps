@@ -186,7 +186,6 @@ function activateRemainder() {
     drawCalc();
   }
   reportCalculation();
-  AuraKit.haptics.tap('light');
 }
 async function syncVolumeTrigger() {
   if (active !== 'calc' || (!forcePlan?.volume && !AuraKit.isAppClip)) return stopVolumeTrigger();
@@ -224,6 +223,9 @@ function beginRemainderEntry() {
   remainder.entering = true;
   $('#calc').style.cursor = 'pointer';
 }
+function notifyRemainder() {
+  if (AuraKit.isBrowser) AuraKit.haptics.buzz(0.85);
+}
 function prepareRemainder() {
   const timed = forcePlan.pattern && dateTimeTotal(forcePlan.pattern);
   const target = timed ? timed.target : forcePlan.target;
@@ -235,6 +237,8 @@ function prepareRemainder() {
   if (timed) scheduleTimeCues(timed.date, forcePlan.cues);
   remainder = {subtotal, sign, parts:amount.match(/\.?\d/g), index:0, entering:false};
   updateHint();
+  if (AuraKit.isAppClip) window.dispatchEvent(new Event('remainderReady'));
+  else notifyRemainder();
 }
 document.addEventListener('click', event => {
   if (active !== 'calc' || !remainder?.entering || $('#preferences').open || transition) return;
