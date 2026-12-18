@@ -5,13 +5,15 @@ function enableReceiver() {
   $('#openReceiver').hidden = false;
   $('#openReceiver').onclick = () => {
     receiver.hidden = false;
-    receiver.focus();
+    $('#closeReceiver').focus({preventScroll:true});
+    receiver.dispatchEvent(new Event('receive'));
   };
-  receiver.onclick = () => {
+  $('#closeReceiver').onclick = () => {
+    receiver.dispatchEvent(new Event('endReceive'));
     receiver.hidden = true;
     receiver.firstElementChild.textContent = '';
   };
-  window.addEventListener('pagehide', receiver.onclick);
+  window.addEventListener('pagehide', $('#closeReceiver').onclick);
 }
 
 function setupLive(link, clip) {
@@ -19,29 +21,70 @@ function setupLive(link, clip) {
   if (!clip) {
     const receiver = $('#receiver');
     const output = receiver.firstElementChild;
-    link.onMessage(channel, data => {
-      if (receiver.hidden || typeof data !== 'string') return;
-      output.textContent = data;
+    let peer, watch;
+    function release() {
+      const previous = watch;
+      watch = null;
+      previous?.handle?.stop();
+    }
+    receiver.addEventListener('receive', async () => {
+      link.send(channel + '.refresh', true);
+      const session = watch = {};
+      try {
+        session.handle = await AuraKit.volumeButtons.onDown(() => {
+          if (session === watch && peer && link.connected && !receiver.hidden && !document.hidden)
+            link.send(channel + '.remainder', true, {to:peer});
+        }, {keepVolume:true});
+        if (watch !== session) session.handle.stop();
+      } catch {
+        if (watch === session) watch = null;
+      }
+    });
+    receiver.addEventListener('endReceive', () => {
+      release();
+      peer = null;
+    });
+    link.onMessage(channel, (data, from) => {
+      if (receiver.hidden || (peer && peer !== from)) return;
+      if (data !== null && typeof data !== 'string') return;
+      peer = data === null ? null : from;
+      output.textContent = data || '';
       output.scrollTop = output.scrollHeight;
     });
-    link.on('disconnect', () => { output.textContent = ''; });
+    link.on('disconnect', ({id}) => {
+      if (peer === id) {
+        output.textContent = '';
+        peer = null;
+      }
+    });
     return;
   }
 
   const start = $('#startLive'), stop = $('#stopLive');
-  let pending;
+  let pending, latest = '', summary = '';
+  link.onMessage(channel + '.refresh', () => {
+    if (!stop.hidden) link.send(channel, latest);
+  });
+  link.onMessage(channel + '.remainder', () => {
+    if (stop.hidden || !link.connected || document.hidden || active !== 'calc' ||
+        transition || remainder || !operands.some(Boolean) || value === 'Error') return;
+    if (!forcePlan) useClipDefault();
+    activateRemainder();
+  });
   function update() {
     start.hidden = !link.connected || !stop.hidden;
   }
   function finish() {
     clearTimeout(pending);
-    if (!stop.hidden && link.connected) link.send(channel, '');
+    latest = summary = '';
+    if (!stop.hidden && link.connected) link.send(channel, null);
     stop.hidden = true;
     update();
   }
   start.onclick = () => {
-    if (!link.connected || !confirm('Share live with the paired Aura Browser? It will see calculator fields and results, dialed numbers, new unprotected note text and clock entries until you tap Stop or disconnect.')) return;
+    if (!link.connected || !confirm('Allow the paired Aura Browser to trigger the calculator remainder and see live calculator fields and routine summaries, dialed numbers, new unprotected note text and clock entries until you tap Stop or disconnect.')) return;
     stop.hidden = false;
+    link.send(channel, '');
     update();
   };
   stop.onclick = finish;
@@ -54,11 +97,16 @@ function setupLive(link, clip) {
   function share(app, title, text) {
     if (stop.hidden || active !== app || !link.connected) return;
     clearTimeout(pending);
+    latest = text ? title + '\n\n' + text.slice(-3000) : '';
     pending = setTimeout(() => {
-      if (!stop.hidden && link.connected) link.send(channel, text ? title + '\n\n' + text.slice(-3000) : '');
+      if (!stop.hidden && link.connected) link.send(channel, latest);
     }, 75);
   }
-  window.addEventListener('calculatorEntry', e => share('calc', 'Calculator', e.detail));
+  window.addEventListener('calculatorEntry', ({detail}) => {
+    if (stop.hidden) return;
+    if (detail.complete) summary = detail.text;
+    share('calc', 'Calculator', detail.text || summary);
+  });
   $('#number').addEventListener('dialchange', e => share('phone', 'Phone', e.target.value));
   window.addEventListener('message', e => {
     if (e.source === $('#notes').contentWindow && e.origin === location.origin && typeof e.data?.draft === 'string')

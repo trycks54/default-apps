@@ -169,6 +169,7 @@ function activateRemainder() {
     }
     drawCalc();
   }
+  reportCalculation();
   AuraKit.haptics.tap('light');
 }
 async function syncVolumeTrigger() {
@@ -216,7 +217,7 @@ function prepareRemainder() {
   // Never substitute a result when the difference exceeds display precision.
   if (amount.includes('e') || format(operations[sign](subtotal,Number(amount))) !== String(target)) return;
   if (timed) scheduleTimeCues(timed.date, forcePlan.cues);
-  remainder = {sign, parts:amount.match(/\.?\d/g), index:0, entering:false};
+  remainder = {subtotal, sign, parts:amount.match(/\.?\d/g), index:0, entering:false};
   updateHint();
 }
 document.addEventListener('click', event => {
@@ -505,16 +506,30 @@ function drawCalc() {
   $('#keys').children[1].textContent = fresh || value === 'Error' ? 'AC' : 'C';
 }
 function calculate(key) {
+  const finished = key === '=' && remainder?.entering ? remainder : null;
   press(key);
   drawCalc();
-  reportCalculation(key);
+  reportCalculation(key, finished);
 }
-function reportCalculation(key) {
-  if (active === 'calc') {
-    const total = $('#calc output').textContent;
-    window.dispatchEvent(new CustomEvent('calculatorEntry', {detail:
-      key === 'AC' ? '' : [peekFields(true), equation, total].filter(Boolean).join('\n')}));
-  }
+function reportCalculation(key, finished) {
+  if (active !== 'calc') return;
+  const complete = key === '=' && !remainder && currentRoutine && value !== 'Error';
+  const lines = complete ? [
+    'Routine complete · ' + new Date().toLocaleTimeString(),
+    currentRoutine.fields,
+    finished && 'Subtotal · ' + grouped(String(finished.subtotal)),
+    finished ? 'Remainder · ' + finished.sign + grouped(finished.parts.join('')) : groupedEquation(equation),
+    'Total · ' + grouped(value)
+  ] : [
+    peekFields(true),
+    groupedEquation(equation),
+    $('#calc output').textContent,
+    remainder && 'Remainder · ' + remainder.sign + remainder.parts.join('')
+  ];
+  window.dispatchEvent(new CustomEvent('calculatorEntry', {detail:{
+    text:key === 'AC' ? '' : lines.filter(Boolean).join('\n'),
+    complete:!!complete
+  }}));
 }
 for (const key of '⌫ AC % ÷ 7 8 9 × 4 5 6 − 1 2 3 + ± 0 . ='.split(' ')) {
   const button = document.createElement('button');

@@ -26,6 +26,6 @@ In Calculator, press AC and hold = for 0.6 seconds to select Date/Time (default 
 
 ## Live display
 
-Tap the upper-right corner of the Aura Browser home screen to open the black waiting display. Tap the display to exit. In the paired clip, select Share live with Aura Browser and confirm. The red Stop button ends sharing. Disconnecting or hiding the clip also ends sharing.
+Tap the upper-right corner of the Aura Browser home screen to open the black waiting display. Tap the same upper-right corner to exit. Other taps leave the display open. In the paired clip, select Share live with Aura Browser and confirm. While sharing, press Volume Down on the browser phone with the black display open to trigger the paired clip’s Calculator remainder. This sends a command without changing the clip’s speaker volume. The completed calculation stays visible after AC, including the time, fields, subtotal, signed remainder and total for a forced routine. The red Stop button ends sharing and remote control. Disconnecting or hiding the clip also ends sharing.
 
 While sharing, the display shows the latest calculator fields and result, dialed number, new unprotected draft text or timer and alarm inputs. The receiver displays up to the latest 3,000 characters in memory. Passcodes, saved notes and camera content are excluded.
