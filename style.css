@@ -209,9 +209,15 @@ body.photo-preview #appStatus{display:flex}
 #calc output{-webkit-touch-callout:none;touch-action:none}
 #signPeek{position:absolute;top:max(6.33dvh,env(safe-area-inset-top));line-height:44px;color:#aaaab0;font-size:15px;pointer-events:none}
 #fieldOptions summary{padding:12px 0;cursor:pointer;color:#ffac35}
-#fieldList input{box-sizing:border-box;width:100%;margin:0 0 12px;background:#323235;color:white;border:0;border-radius:10px;padding:9px;font:inherit;user-select:text;-webkit-user-select:text}
-#fieldList label{min-height:46px}
-#fieldList select{font:inherit;color:white;background:#323235;border:none;border-radius:10px;padding:8px;width:65%}
+#fieldList > div{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #ffffff20}
+#preferences #fieldList label{min-height:46px;border:0}
+#fieldList span{position:relative;width:65%}
+#fieldList select,#fieldList input{box-sizing:border-box;font:inherit;color:white;background:#323235;border:none;border-radius:10px;padding:9px;width:100%}
+#fieldList input{position:absolute;inset:0 auto 0 0;height:100%;width:calc(100% - 36px);border-radius:10px 0 0 10px;user-select:text;-webkit-user-select:text}
+#fieldList input::placeholder{color:white;opacity:1}
+#fieldList select:has(+ input:not([hidden])){color:transparent;appearance:none}
+#fieldList span:has(input:not([hidden]))::after{content:'';position:absolute;right:13px;top:36%;width:7px;height:7px;border:solid white;border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
+#fieldList option{color:white;background:#323235}
 #preferences:has(#fieldOptions[open]) header{position:sticky;top:0;background:#1c1c1e;z-index:1}
 #signPeek{max-width:calc(100% - 148px);text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;line-height:20px;padding-top:12px}
 

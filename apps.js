@@ -240,21 +240,25 @@ const fieldTypes = Array.from({length:10}, (_, index) => {
   select.add(new Option('—', ''));
   select.add(new Option('Number', 'number'));
   select.add(new Option('Zodiac (MMDD)', 'zodiac'));
-  label.append(select);
+  label.htmlFor = select.id;
+  const control = document.createElement('span');
+  control.append(select);
   const name = document.createElement('input');
   name.type = 'text';
   name.id = 'fieldName' + (index + 1);
-  name.placeholder = 'Custom name (optional)';
+  name.placeholder = 'Number';
   name.maxLength = 24;
   name.setAttribute('aria-label', 'Field ' + (index + 1) + ' name');
-  name.oninput = () => {
-    if (name.value.trim() && !select.value) select.value = 'number';
-    updateFields();
-  };
-  $('#fieldList').append(label, name);
+  const row = document.createElement('div');
+  row.append(label, control);
+  control.append(name);
+  $('#fieldList').append(row);
   return select;
 });
 function updateFields() {
+  fieldTypes.forEach((field, i) => {
+    $('#fieldName' + (i+1)).hidden = field.value !== 'number';
+  });
   const configured = fieldTypes.filter(field => field.value);
   $('#anyDate').hidden = configured.length > 0;
   $('#fieldOptions summary').textContent = configured.length
@@ -297,7 +301,7 @@ function peekFields() {
     const type = fieldType(i);
     if (!type || !operands[i]) continue;
     const text = type === 'zodiac' ? zodiacSign(operands[i]) : operands[i];
-    if (text) lines.push({number:i+1, name:$('#fieldName' + (i+1)).value.trim(), text});
+    if (text) lines.push({number:i+1, name:type === 'number' ? $('#fieldName' + (i+1)).value.trim() : '', text});
   }
   if (!$('#anyDate').hidden) return zodiac.checked ? zodiacSign(operands.at(-1) || '') : '';
   return lines.map(({number, name, text}) => {
