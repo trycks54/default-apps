@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Default Apps</title>
-<link rel="stylesheet" href="style.css?v=zodiac1">
+<link rel="stylesheet" href="style.css?v=fields1">
 <link rel="stylesheet" href="camera.css?v=toolbar1">
 <body>
 <div id="appStatus" aria-hidden="true">
@@ -141,8 +141,13 @@
     <p id="storageWarning" role="alert" hidden>Storage unavailable. Changes may be lost when you close this page.</p>
     <div data-app="calc">
       <h3>Data Fields</h3>
-      <label>Zodiac sign (MDD or MMDD)<input type="checkbox" id="zodiac"></label>
-      <p>Enter the month and two-digit day. Both 910 and 0910 mean September 10. Hold the number display to see the sign. Release to hide it.</p>
+      <p>Each number you type counts as one field. Hold the display to peek. For 5 + 910 + 12, set Field 2 to Zodiac to see Virgo.</p>
+      <details id="fieldOptions">
+        <summary>Configure fields</summary>
+        <div id="fieldList"></div>
+      </details>
+      <label id="anyDate">Zodiac on any entry<input type="checkbox" id="zodiac"></label>
+      <p>Use MDD or MMDD. Both 910 and 0910 mean September 10.</p>
       <h3>Remainder Force</h3>
       <label>Trigger with Volume Down<input id="forceVolume" type="checkbox"></label>
       <label id="equalsOption">Trigger with =<input id="forceEquals" type="checkbox"></label>
@@ -204,6 +209,6 @@
 <dialog id="ring"><h2></h2><button>Stop</button></dialog>
 <script src="clock.js?v=rem2"></script>
 <script src="home-swipe.js?v=prefs1"></script>
-<script src="apps.js?v=zodiac2"></script>
-<script src="preferences.js?v=zodiac1"></script>
+<script src="apps.js?v=fields1"></script>
+<script src="preferences.js?v=fields1"></script>
 </body></html>

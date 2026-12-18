@@ -208,3 +208,8 @@ body.photo-preview #appStatus{display:flex}
 #preferences h3{font-size:14px;color:#ff9f0a;margin:18px 0 8px}
 #calc output{-webkit-touch-callout:none;touch-action:none}
 #signPeek{position:absolute;top:max(6.33dvh,env(safe-area-inset-top));line-height:44px;color:#aaaab0;font-size:15px;pointer-events:none}
+#fieldOptions summary{padding:12px 0;cursor:pointer;color:#ffac35}
+#fieldList label{min-height:46px}
+#fieldList select{font:inherit;color:white;background:#323235;border:none;border-radius:10px;padding:8px;width:65%}
+#preferences:has(#fieldOptions[open]) header{position:sticky;top:0;background:#1c1c1e;z-index:1}
+#signPeek{max-width:calc(100% - 148px);text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;line-height:20px;padding-top:12px}

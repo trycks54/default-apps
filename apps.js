@@ -210,7 +210,66 @@ document.addEventListener('click', event => {
 const zodiac = $('#zodiac');
 const signPeek = $('#signPeek');
 const display = $('#calc output');
-let dateDigits = '';
+const fieldTypes = Array.from({length:10}, (_, index) => {
+  const label = document.createElement('label');
+  label.textContent = 'Field ' + (index + 1);
+  const select = document.createElement('select');
+  select.id = 'calcField' + (index + 1);
+  select.add(new Option('—', ''));
+  select.add(new Option('Number', 'number'));
+  select.add(new Option('Zodiac (MMDD)', 'zodiac'));
+  label.append(select);
+  $('#fieldList').append(label);
+  return select;
+});
+function updateFields() {
+  const configured = fieldTypes.filter(field => field.value);
+  $('#anyDate').hidden = configured.length > 0;
+  $('#fieldOptions summary').textContent = configured.length
+    ? 'Configure fields (' + configured.length + ')' : 'Configure fields';
+}
+for (const field of fieldTypes) field.onchange = updateFields;
+
+// Keep typed operands separate from running totals, repeated equals and forced digits.
+const operands = [];
+let slot = 0, typing = false;
+function fieldType(index) {
+  if (!$('#anyDate').hidden && zodiac.checked) return 'zodiac';
+  return fieldTypes[index]?.value;
+}
+function trackEntry(key) {
+  if (key === 'AC' || value === 'Error' || (fresh && !operator && /[0-9.]/.test(key))) {
+    operands.length = 0;
+    slot = 0;
+    typing = false;
+  }
+  if (remainder?.entering) return;
+  if (/[0-9.]/.test(key)) {
+    typing = true;
+  } else if (key === 'C') {
+    operands.length = Math.min(slot, operands.length);
+    typing = false;
+  } else if (key === '⌫') {
+    if (fresh && operator && slot === 1) {
+      slot = 0;
+      typing = true;
+    }
+  } else if (operations[key] || key === '=') {
+    if (typing) slot++;
+    typing = false;
+  }
+}
+function peekFields() {
+  const lines = [];
+  for (let i = 0; i < operands.length; i++) {
+    const type = fieldType(i);
+    if (!type || !operands[i]) continue;
+    const text = type === 'zodiac' ? zodiacSign(operands[i]) : operands[i];
+    if (text) lines.push([i+1,text]);
+  }
+  if (!$('#anyDate').hidden) return zodiac.checked ? zodiacSign(operands.at(-1) || '') : '';
+  return lines.length === 1 ? lines[0][1] : lines.map(([n,text]) => n+' · '+text).join('   ');
+}
 function zodiacSign(digits) {
   if (digits.length === 3) digits = '0' + digits;
   if (!/^\d{4}$/.test(digits)) return '';
@@ -224,8 +283,8 @@ function zodiacSign(digits) {
 }
 function hideSign() { signPeek.hidden = true; }
 display.onpointerdown = e => {
-  if (!e.isPrimary || !zodiac.checked || remainder?.entering) return;
-  const sign = zodiacSign(dateDigits);
+  if (!e.isPrimary || remainder?.entering) return;
+  const sign = peekFields();
   if (!sign) return;
   display.setPointerCapture(e.pointerId);
   signPeek.textContent = sign;
@@ -233,21 +292,17 @@ display.onpointerdown = e => {
 };
 display.onpointerup = display.onpointercancel = display.onlostpointercapture = hideSign;
 window.addEventListener('blur',hideSign);
-zodiac.onchange = () => { dateDigits = ''; hideSign(); };
+zodiac.onchange = hideSign;
 
 function press(key) {
   hideSign();
   if (key === '0' && fresh && !operator && value === '0' && !equation) return;
-  // Track literal keypad input separately from numeric values and generated remainders.
-  if (zodiac.checked && !remainder?.entering) {
-    if (/^\d$/.test(key)) {
-      if (fresh || value === 'Error' || value === '0') dateDigits = key;
-      else if (dateDigits && dateDigits.length < 12) dateDigits += key;
-    }
-    else if (key === '⌫') dateDigits = dateDigits.slice(0,-1);
-    else if (key !== '=' && !operations[key]) dateDigits = '';
-  }
+  trackEntry(key);
+  applyKey(key);
+  if (typing && slot < fieldTypes.length) operands[slot] = fresh ? '' : value;
+}
 
+function applyKey(key) {
   if (remainder && !remainder.entering && key === remainder.sign) {
     remainder.entering = true;
     $('#calc').style.cursor = 'pointer'; // Allow taps on blank space in mobile Safari.
@@ -277,7 +332,7 @@ function press(key) {
     } else value = '0';
     equation = '';
     repeat = null;
-    fresh = value === '0' && !dateDigits;
+    fresh = value === '0';
     return;
   }
   if (key !== '=') equation = '';
@@ -333,9 +388,8 @@ function drawCalc() {
   const pending = operator && value !== 'Error';
   const prefix = pending ? grouped(String(accumulator)) + operator : '';
   fitLine($('#expression'), groupedEquation(equation));
-  const literal = zodiac.checked && !fresh && !remainder && dateDigits.length <= 4 &&
-    dateDigits && Number(dateDigits) === Number(value) && !value.includes('.');
-  const operand = literal ? dateDigits : pending && value.startsWith('-') ? '(' + grouped(value) + ')' : grouped(value);
+  const literal = typing && fieldType(slot) === 'zodiac' && /^\d{1,4}$/.test(value);
+  const operand = literal ? value : pending && value.startsWith('-') ? '(' + grouped(value) + ')' : grouped(value);
   fitLine($('#calc output'), prefix + (pending && fresh ? '' : operand));
   $('#keys').children[1].textContent = fresh || value === 'Error' ? 'AC' : 'C';
 }

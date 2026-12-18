@@ -47,7 +47,7 @@
       after:Number($('#forceAfter').value), peek:$('#forcePeek').checked
     } : null;
   }
-  const settings = [...sheet.querySelectorAll('input')];
+  const settings = [...sheet.querySelectorAll('input,select')];
   for (const input of settings) {
     const saved = load(input.id);
     if (input.type === 'checkbox') {
@@ -60,6 +60,7 @@
       input.addEventListener('change', () => save(input.id, input.checked));
     }
   }
+  updateFields();
   if (load('forceEquals') === null && !volume.checked) equals.checked = load('forceEnabled') === true;
   if (!$('#forceTarget').value) volume.checked = equals.checked = false;
   forcePlan = readPlan();
@@ -92,7 +93,7 @@
   }
   function applyCalculatorSettings() {
     forcePlan = readPlan();
-    for (const input of sheet.querySelectorAll('[data-app="calc"] input')) {
+    for (const input of sheet.querySelectorAll('[data-app="calc"] :is(input,select)')) {
       save(input.id, input.type === 'checkbox' ? input.checked : input.value);
     }
     if (forcePlan || remainder) calculate('AC');
