@@ -278,8 +278,49 @@
   let supportsVolume = false;
   let localOverride = false, lastHostForce;
   const forceControls = [volume, equals, ...fields.querySelectorAll('input,select')];
+  const general = $('#generalSettings'), unlock = $('#clipUnlock');
+  let verifier = load('clipVerifier');
+  async function derive(password, salt) {
+    const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+    const bytes = await crypto.subtle.deriveBits({
+      name:'PBKDF2', hash:'SHA-256', salt:new Uint8Array(salt), iterations:600000
+    }, key, 256);
+    return btoa(String.fromCharCode(...new Uint8Array(bytes)));
+  }
+  for (const dialog of [general, unlock]) {
+    dialog.querySelector('button[type=button]').onclick = () => dialog.close();
+    dialog.onclose = () => {
+      dialog.querySelector('form').reset();
+      dialog.querySelector('small').textContent = '';
+    };
+  }
+  installSettingsSwipe(() => canConfigure && !active && !transition && $('#receiver').hidden, () => {
+    general.querySelector('small').textContent = verifier ? 'A password is set. Save to replace it.' : '';
+    general.showModal();
+  });
+  general.querySelector('form').onsubmit = async event => {
+    event.preventDefault();
+    const [first, second] = general.querySelectorAll('input');
+    const message = general.querySelector('small');
+    if (!first.value.trim() || first.value !== second.value) {
+      message.textContent = 'Enter the same nonblank password twice.';
+      return;
+    }
+    const button = general.querySelector('[type=submit]');
+    button.disabled = true;
+    try {
+      const salt = Array.from(crypto.getRandomValues(new Uint8Array(16)));
+      const next = {salt, hash:await derive(first.value, salt)};
+      if (!general.open) return;
+      localStorage.setItem(prefix+'clipVerifier', JSON.stringify(next));
+      verifier = next;
+      publish('clipVerifier', verifier);
+      general.close();
+    } catch { message.textContent = 'Could not save the password on this device.'; }
+    finally { button.disabled = false; }
+  };
   function snapshot() {
-    const values = {grouping, stopwatchPresets:presets, watchActiveIndex:activeIndex, watchSelection};
+    const values = {clipVerifier:verifier, grouping, stopwatchPresets:presets, watchActiveIndex:activeIndex, watchSelection};
     for (const input of settings) {
       values[input.id] = input.type === 'checkbox' ? input.checked : input.value;
     }
@@ -292,6 +333,11 @@
   // Only share committed preferences. Private app content stays on this device.
   function applyShared(values, cached = false) {
     if (!values || typeof values !== 'object') return;
+    const incoming = values.clipVerifier;
+    if (incoming && Array.isArray(incoming.salt) && incoming.salt.length === 16 && typeof incoming.hash === 'string') {
+      verifier = incoming;
+      if (unlock.open && unlock.querySelector('input').disabled) prepareUnlock();
+    }
     if (Array.isArray(values.stopwatchPresets)) {
       presets = values.stopwatchPresets.filter(p => typeof p?.name === 'string' && p.values &&
         watchInputs.every(input => typeof p.values[input.id] === (input.type === 'checkbox' ? 'boolean' : 'string')));
@@ -339,6 +385,12 @@
     $('#clipStatus').textContent = cached ? 'Using saved settings' : 'Synced with Aura Browser';
   }
 
+  function prepareUnlock() {
+    unlock.querySelector('small').textContent = verifier ? '' :
+      'In Aura Browser, swipe down with two fingers on Home, set an App Clip password, then connect to sync it.';
+    unlock.querySelector('input').disabled = !verifier;
+    unlock.querySelector('[type=submit]').disabled = !verifier;
+  }
   function setupFlashlight() {
     const light = $('#clipLight'), apps = $('#clipPicker');
     const toggle = $('#torchSwitch'), state = $('#torchState'), corner = $('#showApps');
@@ -367,14 +419,35 @@
     function cancel() {
       clearTimeout(hold);
     }
+    unlock.querySelector('form').onsubmit = async event => {
+      event.preventDefault();
+      if (!verifier) return;
+      const input = unlock.querySelector('input'), button = unlock.querySelector('[type=submit]');
+      const message = unlock.querySelector('small');
+      button.disabled = true;
+      try {
+        const hash = await derive(input.value, verifier.salt);
+        if (!unlock.open) return;
+        if (hash !== verifier.hash) {
+          message.textContent = 'Incorrect password. Try again.';
+          input.value = '';
+          input.focus();
+          return;
+        }
+        unlock.close();
+        light.hidden = true;
+        apps.hidden = false;
+        AuraKit.haptics.success();
+      } catch { message.textContent = 'Could not verify the password.'; }
+      finally { button.disabled = false; }
+    };
     function begin() {
       cancel();
       hold = setTimeout(() => {
         cancel();
         if (on || toggle.disabled) setLight(false);
-        light.hidden = true;
-        apps.hidden = false;
-        AuraKit.haptics.success();
+        prepareUnlock();
+        unlock.showModal();
       },3000);
     }
     corner.onpointerdown = e => {
@@ -395,6 +468,7 @@
     corner.onkeyup = corner.onblur = cancel;
     function suspend() {
       cancel();
+      if (unlock.open) unlock.close();
       if (!light.hidden && (on || toggle.disabled)) setLight(false);
     }
     document.addEventListener('visibilitychange', () => { if (document.hidden) suspend(); });
@@ -493,7 +567,7 @@
       publish = (key, value) => {
         values[key] = value;
         clearTimeout(pending);
-        if (key === 'watchSelection') send();
+        if (key === 'watchSelection' || key === 'clipVerifier') send();
         else pending = setTimeout(send, 50);
       };
     }

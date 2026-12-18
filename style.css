@@ -325,3 +325,12 @@ body.photo-preview #appStatus{display:flex}
 #torchSwitch[aria-checked=true]::before{transform:translateX(calc(100% + 8px))}
 #torchState{color:#bbb;font-size:18px;text-align:center}
 #clipLight #showApps{background:transparent;right:0;bottom:0;width:104px;height:calc(86px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);touch-action:none;-webkit-touch-callout:none}
+
+.passwordSheet{width:min(90vw,380px);border:1px solid #ffffff20;border-radius:24px;background:#1c1c1e;color:white;color-scheme:dark;padding:22px}
+.passwordSheet h2{margin:0 0 20px;font-size:22px}
+.passwordSheet label{display:block;margin-top:12px;padding:0}
+.passwordSheet input{display:block;width:100%;margin-top:6px;border:0;border-radius:12px;background:#323235;color:white;padding:12px;font-size:17px;user-select:text;-webkit-user-select:text}
+.passwordSheet p,.passwordSheet small{display:block;font-size:14px;color:#bbb;text-align:left;line-height:1.4;margin-top:12px}
+.passwordSheet footer{display:flex;justify-content:space-between;margin-top:14px}
+.passwordSheet button{min-height:44px;color:#ffab43;font-weight:600}
+.passwordSheet button:disabled{opacity:.45}

@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Default Apps</title>
-<link rel="stylesheet" href="style.css?v=torch2">
+<link rel="stylesheet" href="style.css?v=general1">
 <link rel="stylesheet" href="camera.css?v=toolbar1">
 <body>
 <div id="appStatus" aria-hidden="true">
@@ -175,6 +175,24 @@
 </section>
 <script src="aurakit.js"></script>
 <iframe id="notes" title="Notes" data-src="notes.html?v=keys2" hidden></iframe>
+<dialog id="generalSettings" class="passwordSheet" aria-labelledby="generalTitle">
+  <form>
+    <h2 id="generalTitle">General Settings</h2>
+    <label>Set App Clip password<input type="password" autocomplete="new-password" required maxlength="128"></label>
+    <label>Confirm password<input type="password" autocomplete="new-password" required maxlength="128"></label>
+    <p>Used to reopen Apps from the flashlight. Connect the App Clip to sync changes.</p>
+    <small role="status"></small>
+    <footer><button type="button">Cancel</button><button type="submit">Save</button></footer>
+  </form>
+</dialog>
+<dialog id="clipUnlock" class="passwordSheet" aria-labelledby="unlockTitle">
+  <form>
+    <h2 id="unlockTitle">Unlock Apps</h2>
+    <label>App Clip password<input type="password" required maxlength="128" autocomplete="off" autofocus></label>
+    <small role="status"></small>
+    <footer><button type="button">Cancel</button><button type="submit">Unlock</button></footer>
+  </form>
+</dialog>
 <dialog id="preferences" aria-labelledby="prefTitle">
   <form>
     <header><h2 id="prefTitle"></h2><button type="submit">Done</button></header>
@@ -305,5 +323,5 @@
 <script src="datetime.js?v=time1"></script>
 <script src="apps.js?v=awake1"></script>
 <script src="live.js?v=mirror1"></script>
-<script src="preferences.js?v=torch3"></script>
+<script src="preferences.js?v=general1"></script>
 </body></html>
