@@ -261,3 +261,9 @@ body.photo-preview #appStatus{display:flex}
 #clipDot{position:fixed;z-index:101;right:4vw;top:max(2.7dvh,calc(env(safe-area-inset-top) + 5px));width:8px;height:8px;border-radius:50%;background:#ff453a;box-shadow:0 0 0 1px #0006;pointer-events:none}
 #clipDot.connected{background:#30d158}
 .app-open #clipDot{display:none}
+#receiver small{position:absolute;bottom:8dvh;left:5%;width:90%;color:#aaa;font-size:14px;pointer-events:none}
+#shareRequest{width:min(88vw,360px);padding:24px;border:none;border-radius:25px;background:#212124;color:#fff;touch-action:pan-y}
+#shareRequest h2{font-size:21px;margin:0}
+#shareRequest p{color:#cdcdcf;line-height:1.4;font-size:15px}
+#shareRequest button{width:100%;padding:12px;color:#64b0ff;font-weight:600}
+#shareRequest #allowLive{background:#1375df;color:white;border-radius:14px}

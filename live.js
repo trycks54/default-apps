@@ -22,7 +22,34 @@ function setupLive(link, clip) {
   if (!clip) {
     const receiver = $('#receiver');
     const output = receiver.firstElementChild;
-    let peer, watch;
+    const status = receiver.querySelector('small');
+    let peer, watch, timeout, ackTimer;
+    function hint(text) {
+      clearTimeout(timeout);
+      status.textContent = text;
+      timeout = setTimeout(() => { status.textContent = ''; }, 3500);
+    }
+    function refresh() {
+      if (receiver.hidden || peer != null) return;
+      if (!link.connected) return hint('Waiting for App Clip');
+      hint('Confirm sharing on the App Clip');
+      link.send(channel + '.refresh', true);
+    }
+    link.onSync(refresh);
+    link.onMessage(channel + '.status', (message, from) => {
+      if (receiver.hidden || (peer != null && peer !== from)) return;
+      clearTimeout(ackTimer);
+      hint(message);
+    });
+    function trigger() {
+      if (receiver.hidden || document.hidden) return;
+      if (peer == null) return refresh();
+      if (!link.connected) return hint('App Clip disconnected');
+      clearTimeout(ackTimer);
+      ackTimer = setTimeout(() => hint('No response from App Clip'), 3000);
+      const options = link.peers.size > 1 ? {to:peer} : undefined;
+      link.send(channel + '.remainder', true, options);
+    }
     function updateDot() {
       const dot = $('#clipDot');
       dot.classList.toggle('connected', link.connected);
@@ -38,31 +65,40 @@ function setupLive(link, clip) {
       previous?.handle?.stop();
     }
     receiver.addEventListener('receive', async () => {
-      link.send(channel + '.refresh', true);
+      refresh();
       const session = watch = {};
       try {
         session.handle = await AuraKit.volumeButtons.onDown(() => {
-          if (session === watch && peer && link.connected && !receiver.hidden && !document.hidden)
-            link.send(channel + '.remainder', true, {to:peer});
+          if (session === watch) trigger();
         }, {keepVolume:true});
         if (watch !== session) session.handle.stop();
       } catch {
-        if (watch === session) watch = null;
+        if (watch === session) {
+          watch = null;
+          hint('Volume Down unavailable in this browser');
+        }
       }
     });
     receiver.addEventListener('endReceive', () => {
       release();
+      clearTimeout(ackTimer);
+      hint('');
       peer = null;
     });
     link.onMessage(channel, (data, from) => {
-      if (receiver.hidden || (peer && peer !== from)) return;
+      if (from == null && link.peers.size === 1) from = link.peers.keys().next().value;
+      if (receiver.hidden || from == null || (peer != null && peer !== from)) return;
       if (data !== null && typeof data !== 'string') return;
+      if (data === null) hint('Sharing stopped');
+      else if (peer == null) hint('Live sharing connected');
       peer = data === null ? null : from;
       output.textContent = data || '';
       output.scrollTop = output.scrollHeight;
     });
     link.on('disconnect', ({id}) => {
-      if (peer === id) {
+      if (peer === id || !link.connected) {
+        clearTimeout(ackTimer);
+        if (!receiver.hidden) hint('App Clip disconnected');
         output.textContent = '';
         peer = null;
       }
@@ -72,30 +108,48 @@ function setupLive(link, clip) {
 
   const start = $('#startLive'), stop = $('#stopLive');
   let pending, latest = '', summary = '';
-  link.onMessage(channel + '.refresh', () => {
+  const request = $('#shareRequest');
+  function offer() {
+    if (!link.connected || document.hidden || request.open) return;
     if (!stop.hidden) link.send(channel, latest);
-  });
+    else request.showModal();
+  }
+  link.onMessage(channel + '.refresh', offer);
   link.onMessage(channel + '.remainder', () => {
-    if (stop.hidden || !link.connected || document.hidden || active !== 'calc' ||
-        transition || remainder || !operands.some(Boolean) || value === 'Error') return;
+    const reply = message => link.send(channel + '.status', message);
+    if (stop.hidden || !link.connected || document.hidden) return reply('Sharing is off');
+    if (active !== 'calc' || transition) return reply('Open Calculator on the App Clip');
+    if (remainder) return reply('Remainder already active');
+    if (!operands.some(Boolean) || value === 'Error') return reply('Enter a number first');
     if (!forcePlan) useClipDefault();
     activateRemainder();
+    reply(remainder ? 'Remainder active' : 'Unable to activate remainder');
   });
   function update() {
     start.hidden = !link.connected || !stop.hidden;
   }
   function finish() {
+    request.close();
     clearTimeout(pending);
     latest = summary = '';
     if (!stop.hidden && link.connected) link.send(channel, null);
     stop.hidden = true;
     update();
   }
-  start.onclick = () => {
-    if (!link.connected || !confirm('Allow the paired Aura Browser to trigger the calculator remainder and see live calculator fields and routine summaries, dialed numbers, new unprotected note text and clock entries until you tap Stop or disconnect? The browser saves completed calculator routines in Performances.')) return;
+  start.onclick = offer;
+  function decline() {
+    request.close();
+    link.send(channel + '.status', 'Sharing declined');
+  }
+  $('#declineLive').onclick = decline;
+  request.oncancel = decline;
+  $('#allowLive').onclick = () => {
+    request.close();
+    if (!link.connected || document.hidden) return;
     stop.hidden = false;
     link.send(channel, '');
     update();
+    if (active === 'calc' && operands.some(Boolean)) reportCalculation();
   };
   stop.onclick = finish;
   window.addEventListener('pagehide', finish);
