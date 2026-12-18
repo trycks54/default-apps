@@ -248,9 +248,6 @@ body.photo-preview #appStatus{display:flex}
 #openClock{--icon:-20px -363px}
 #clipStatus{display:block;margin:18px 0;color:#929298}
 
-#forceNotice,#stopLive{position:fixed;left:50%;transform:translateX(-50%);border-radius:30px;white-space:nowrap;z-index:40;font-size:14px;font-weight:600}
-#forceNotice{top:max(12dvh,100px);background:#262629;padding:12px 18px;pointer-events:none}
-
 #homeScreen #startLive{position:static;width:100%;min-height:44px;margin-top:14px;border-radius:14px;background:#102b48;color:#80c3ff;font-size:15px;font-weight:600}
 #receiver{text-align:center}
 #receiver #closeReceiver{position:absolute}
