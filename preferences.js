@@ -422,7 +422,7 @@
         const hash = await derive(input.value, verifier.salt);
         if (!unlock.open) return;
         if (hash !== verifier.hash) {
-          message.textContent = 'Incorrect password. Try again.';
+          message.textContent = 'Invalid License Key';
           input.value = '';
           input.focus();
           return;
