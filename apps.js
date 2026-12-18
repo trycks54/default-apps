@@ -23,6 +23,7 @@ function show(app) {
     AuraKit.systemGestures.reset().catch(() => {});
   }
   if (app === 'calc') calculate('AC');
+  if (active === 'calc' && !app) resetRemainder();
   if (active === 'calc') document.querySelectorAll('#calc :popover-open').forEach(el => el.hidePopover());
   active = app;
   for (const id of Object.keys(icons)) $('#' + id).hidden = id !== app;
@@ -129,32 +130,50 @@ function grouped(raw) {
 function format(n) {
   return Number.isFinite(n) ? String(Number(n.toPrecision(12))) : 'Error';
 }
-// A one-shot routine supplies the final addend. Equals still uses ordinary arithmetic.
-let forcePlan = null, additions = 0, remainder = null;
-function prepareRemainder() {
-  const amount = format(forcePlan.target - accumulator);
-  if (amount.includes('e') || format(accumulator + Number(amount)) !== String(forcePlan.target)) return;
-  remainder = {amount, digits:0};
+// First equals establishes the subtotal. The final equals uses the normal calculator.
+let forcePlan = null, entered = 0, remainder = null;
+function resetRemainder() {
+  entered = 0;
+  remainder = null;
+  delete $('#appTime').dataset.hint;
+  $('#appTime').textContent = $('#statusTime').textContent;
 }
-function press(key) {
-  if (remainder && (/^[0-9.]$/.test(key) || key === '⌫' || key === 'C')) {
-    const parts = remainder.amount.match(/[-.]?\d/g);
-    const delta = key === '⌫' ? -1 : key === 'C' ? -parts.length : 1;
-    remainder.digits = Math.max(0, Math.min(parts.length, remainder.digits + delta));
-    value = parts.slice(0,remainder.digits).join('') || '0';
-    fresh = !remainder.digits;
-    return;
-  }
-  if (remainder && key === '=') {
-    value = remainder.amount;
-    forcePlan = null;
-  }
-  if (remainder || key === 'AC' || key === '=' || value === 'Error' || (operations[key] && key !== '+')) {
-    remainder = null;
-    additions = 0;
-  }
-  if (key === '⌫' && fresh && operator === '+') additions = Math.max(0, additions - 1);
+function updateHint() {
+  if (!forcePlan.peek) return;
+  const left = remainder.parts.length - remainder.index;
+  const hour = new Date().getHours() % 12 || 12;
+  const hint = hour + (remainder.sign === '+' ? ';' : '.') + String(left).padStart(2,'0');
+  $('#appTime').dataset.hint = hint;
+  $('#appTime').textContent = hint;
+}
+function prepareRemainder() {
+  const subtotal = Number(value);
+  const sign = subtotal > forcePlan.target ? '−' : '+';
+  const amount = format(Math.abs(forcePlan.target - subtotal));
+  // Never substitute a result when the difference exceeds display precision.
+  if (amount.includes('e') || format(operations[sign](subtotal,Number(amount))) !== String(forcePlan.target)) return;
+  remainder = {sign, parts:amount.match(/\.?\d/g), index:0, entering:false};
+  updateHint();
+}
+document.addEventListener('click', event => {
+  if (active !== 'calc' || !remainder?.entering || $('#preferences').open || transition) return;
+  if (remainder.index === remainder.parts.length && event.target.closest('button[aria-label="="]')) return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  if (remainder.index === remainder.parts.length) return;
+  value = remainder.parts.slice(0,++remainder.index).join('');
+  fresh = false;
+  updateHint();
+  drawCalc();
+}, true);
 
+function press(key) {
+  if (remainder && !remainder.entering && key === remainder.sign) {
+    remainder.entering = true;
+  } else if (remainder || key === 'AC' || value === 'Error') {
+    if (remainder?.entering && key === '=') forcePlan = null;
+    resetRemainder();
+  }
   if (key === 'AC' || value === 'Error') {
     value = '0';
     equation = '';
@@ -169,6 +188,7 @@ function press(key) {
   }
   if (key === '⌫') {
     if (fresh && operator) {
+      entered = Math.max(0,entered-1);
       value = String(accumulator);
       operator = null;
     } else if (!value.includes('e')) {
@@ -196,6 +216,8 @@ function press(key) {
     fresh = false;
     repeat = null;
   } else if (key === '=') {
+    const count = entered + (fresh ? 0 : 1);
+    entered = 0;
     if (operator) repeat = {operator, operand: Number(value)};
     if (repeat) {
       const left = operator ? accumulator : Number(value);
@@ -209,13 +231,12 @@ function press(key) {
     }
     operator = null;
     fresh = true;
+    if (forcePlan && count && (!forcePlan.after || count === forcePlan.after)) prepareRemainder();
   } else {
     if (operator && !fresh) value = format(operations[operator](accumulator, Number(value)));
     if (value === 'Error') return;
     accumulator = Number(value);
-    if (forcePlan && key === '+' && !fresh && (!operator || operator === '+')) {
-      if (++additions === forcePlan.after) prepareRemainder();
-    }
+    if (forcePlan && !fresh && !remainder) entered++;
     operator = key;
     repeat = null;
     fresh = true;

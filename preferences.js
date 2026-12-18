@@ -20,16 +20,17 @@
     fields.disabled = active !== 'calc' || !enabled.checked;
     if (forcePlan) {
       $('#forceTarget').value = forcePlan.target;
-      $('#forceAfter').value = forcePlan.after;
+      $('#forceAfter').value = forcePlan.after || '';
+      $('#forcePeek').checked = forcePlan.peek;
     }
     sheet.showModal();
   }
   sheet.querySelector('form').onsubmit = e => {
     e.preventDefault();
     if (active === 'calc') {
-      forcePlan = enabled.checked ? {target:$('#forceTarget').valueAsNumber, after:$('#forceAfter').valueAsNumber} : null;
+      forcePlan = enabled.checked ? {target:$('#forceTarget').valueAsNumber, after:Number($('#forceAfter').value), peek:$('#forcePeek').checked} : null;
       if (forcePlan || remainder) calculate('AC');
-      else additions = 0;
+      else resetRemainder();
     }
     sheet.close();
   };

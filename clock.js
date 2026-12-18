@@ -345,7 +345,8 @@
   function tick() {
     const now = new Date();
     const seconds = now.getSeconds(), minutes = now.getMinutes()+seconds/60;
-    get('appTime').textContent = get('statusTime').textContent = (now.getHours()%12||12)+':'+pad(now.getMinutes());
+    get('statusTime').textContent = (now.getHours()%12||12)+':'+pad(now.getMinutes());
+    get('appTime').textContent = get('appTime').dataset.hint || get('statusTime').textContent;
     for(const [id,angle] of [['hours',30*(now.getHours()+minutes/60)],['minutes',6*minutes],['seconds',6*seconds]]) {
       get(id).setAttribute('transform','rotate('+angle+')');
     }
