@@ -243,7 +243,7 @@ body.photo-preview #appStatus{display:flex}
 #clipApps button::after{content:'';width:8px;height:8px;border:solid #87878c;border-width:2px 2px 0 0;transform:rotate(45deg);margin-left:auto}
 #openNotes{--icon:-20px -112px}
 #openCalculator{--icon:-78px -112px}
-#openPhone{--icon:-20px -489px}
+#clipApps #openPhone::before{background:radial-gradient(circle at 100% 0,#1e1e1e 12px,transparent 14px),url(home.png?v=clock1) -20px -489px / 253px 548px}
 #openCamera{--icon:-194px -489px}
 #openClock{--icon:-20px -363px}
 #clipStatus{display:block;margin:18px 0;color:#929298}
