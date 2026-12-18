@@ -296,3 +296,9 @@ body.photo-preview #appStatus{display:flex}
 #preferences #watchNumbers input{display:block;width:100%;border:0;background:none;color:white;font:inherit;font-size:17px;height:48px;user-select:text;-webkit-user-select:text}
 #preferences #watchNumbers input+input{border-top:1px solid #ffffff24}
 #preferences:has([data-app=clock]:not([hidden])) header{position:sticky;top:0;background:#1c1c1e;z-index:1}
+
+#clock [data-page=timer]{touch-action:none;-webkit-touch-callout:none;user-select:none}
+#watchPeek{position:absolute;bottom:calc(max(21px,env(safe-area-inset-bottom)) + 74px);right:6%;width:min(88%,350px);background:#242426f5;border:1px solid #ffffff26;border-radius:22px;padding:16px 18px;pointer-events:none;z-index:3;font-variant-numeric:tabular-nums;box-shadow:0 6px 24px #0008}
+#watchPeek strong{color:var(--gold);font-size:16px}
+#watchPeek div{margin:8px 0;font-size:20px;line-height:1.4}
+#watchPeek small{color:#ccc}

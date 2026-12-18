@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Default Apps</title>
-<link rel="stylesheet" href="style.css?v=watch1">
+<link rel="stylesheet" href="style.css?v=peek1">
 <link rel="stylesheet" href="camera.css?v=toolbar1">
 <body>
 <div id="appStatus" aria-hidden="true">
@@ -269,13 +269,14 @@
     <button data-page="world" aria-pressed="true">World Clock</button>
     <button data-page="alarm">Alarms</button>
     <button data-page="stopwatch">Stopwatch</button>
-    <button data-page="timer">Timers</button>
+    <button data-page="timer" aria-description="Hold to preview stopwatch forces">Timers</button>
   </nav>
+  <aside hidden id="watchPeek"><strong></strong><div></div><small></small></aside>
 </section>
 <dialog class="clockSheet" id="citySheet"><form method="dialog"><button>Cancel</button><h2>Choose a City</h2><select id="zone" aria-label="City" size="9"></select><button id="saveCity">Add</button></form></dialog>
 <dialog class="clockSheet" id="alarmSheet"><form method="dialog"><button>Cancel</button><h2>Alarm</h2><input type="time" id="wake" aria-label="Alarm time"><input id="alarmLabel" maxlength="40" placeholder="Alarm" aria-label="Alarm label"><p>Keep the page open and awake for alerts.</p><button id="removeAlarm">Delete</button><button id="arm">Save</button></form></dialog>
 <dialog id="ring"><h2></h2><button>Stop</button></dialog>
-<script src="clock.js?v=watch1"></script>
+<script src="clock.js?v=peek1"></script>
 <script src="home-swipe.js?v=swipe3"></script>
 <script src="datetime.js?v=time1"></script>
 <script src="apps.js?v=awake1"></script>

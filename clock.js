@@ -128,10 +128,13 @@
   let watchFrame, started=null, saved=0, lastLap=0;
   // Keep the delay on the real stopwatch even when displayed splits are adjusted.
   let splitTotal=0, forceIndex=0, stoppedTime=0;
+  function forceSlots() {
+    return [...get('watchNumbers').children].filter(input => input.value && input.validity.valid);
+  }
   function lapTime(now, consume=false) {
     const real = now-lastLap;
     if (!get('watchForce').checked || now < Number(get('watchDelay').value)*1000) return real;
-    const slot = [...get('watchNumbers').children].filter(input => input.value && input.validity.valid)[forceIndex];
+    const slot = forceSlots()[forceIndex];
     if (!slot) return real;
     if (consume) forceIndex++;
     return get('watchMode').value === 'total'
@@ -139,6 +142,47 @@
       : Math.floor(real/1000)*1000 + Number(slot.value)*10;
   }
   function elapsed() { return saved + (started===null ? 0 : performance.now()-started); }
+  const timerTab = document.querySelector('#clock [data-page="timer"]');
+  const peek = get('watchPeek');
+  let holdTimer, peekTick, held=false;
+  function refreshPeek() {
+    const total = get('watchMode').value === 'total';
+    const numbers = forceSlots().map(input => total ? input.value+'s' : input.value.padStart(2,'0'));
+    const delay = Number(get('watchDelay').value) || 0;
+    const left = Math.max(0, Math.ceil(delay - elapsed()/1000));
+    const state = !get('watchForce').checked ? 'Force off' :
+      !numbers.length ? 'No numbers set' : forceIndex >= numbers.length ? 'Sequence complete' :
+      left ? left+'s until force' : 'Force ready';
+    peek.querySelector('strong').textContent = state+' · '+delay+'s delay';
+    peek.querySelector('div').textContent = numbers.join(' · ');
+    peek.querySelector('small').textContent = (total ? 'Total Time' : 'Centiseconds') +
+      (numbers[forceIndex] ? ' · Next '+numbers[forceIndex] : '');
+  }
+  function hidePeek() {
+    clearTimeout(holdTimer);
+    clearInterval(peekTick);
+    peek.hidden = true;
+  }
+  timerTab.onpointerdown = e => {
+    if (!e.isPrimary || e.button !== 0) return;
+    hidePeek();
+    held = false;
+    timerTab.setPointerCapture(e.pointerId);
+    holdTimer = setTimeout(() => {
+      held = true;
+      refreshPeek();
+      peek.hidden = false;
+      peekTick = setInterval(refreshPeek,100);
+    },450);
+  };
+  timerTab.onlostpointercapture = timerTab.onpointercancel = timerTab.onpointerup = hidePeek;
+  timerTab.oncontextmenu = e => e.preventDefault();
+  timerTab.addEventListener('click', e => {
+    if (held && e.detail) e.stopImmediatePropagation();
+    held = false;
+  },true);
+  window.addEventListener('blur',hidePeek);
+  document.addEventListener('visibilitychange',hidePeek);
   function showWatch() {
     cancelAnimationFrame(watchFrame);
     const now = elapsed();
