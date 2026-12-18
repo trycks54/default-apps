@@ -207,7 +207,45 @@ document.addEventListener('click', event => {
   drawCalc();
 }, true);
 
+const zodiac = $('#zodiac');
+const signPeek = $('#signPeek');
+const display = $('#calc output');
+let dateDigits = '';
+function zodiacSign(digits) {
+  if (!/^\d{4}$/.test(digits)) return '';
+  const month = Number(digits.slice(0,2)), day = Number(digits.slice(2));
+  const days = [31,29,31,30,31,30,31,31,30,31,30,31];
+  if (!days[month-1] || day < 1 || day > days[month-1]) return 'Invalid date';
+  const starts = [20,19,21,20,21,21,23,23,23,23,22,22];
+  const signs = ['Capricorn','Aquarius','Pisces','Aries','Taurus','Gemini',
+    'Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius'];
+  return signs[(day < starts[month-1] ? month-1 : month) % 12];
+}
+function hideSign() { signPeek.hidden = true; }
+display.onpointerdown = e => {
+  if (!e.isPrimary || !zodiac.checked || remainder?.entering) return;
+  const sign = zodiacSign(dateDigits);
+  if (!sign) return;
+  display.setPointerCapture(e.pointerId);
+  signPeek.textContent = sign;
+  signPeek.hidden = false;
+};
+display.onpointerup = display.onpointercancel = display.onlostpointercapture = hideSign;
+window.addEventListener('blur',hideSign);
+zodiac.onchange = () => { dateDigits = ''; hideSign(); };
+
 function press(key) {
+  hideSign();
+  // Track literal keypad input separately from numeric values and generated remainders.
+  if (zodiac.checked && !remainder?.entering) {
+    if (/^\d$/.test(key)) {
+      if (fresh || value === 'Error') dateDigits = key;
+      else if (dateDigits && dateDigits.length < 12) dateDigits += key;
+    }
+    else if (key === '⌫') dateDigits = dateDigits.slice(0,-1);
+    else if (key !== '=' && !operations[key]) dateDigits = '';
+  }
+
   if (remainder && !remainder.entering && key === remainder.sign) {
     remainder.entering = true;
     $('#calc').style.cursor = 'pointer'; // Allow taps on blank space in mobile Safari.
@@ -237,7 +275,7 @@ function press(key) {
     } else value = '0';
     equation = '';
     repeat = null;
-    fresh = value === '0';
+    fresh = value === '0' && !dateDigits;
     return;
   }
   if (key !== '=') equation = '';
@@ -293,7 +331,9 @@ function drawCalc() {
   const pending = operator && value !== 'Error';
   const prefix = pending ? grouped(String(accumulator)) + operator : '';
   fitLine($('#expression'), groupedEquation(equation));
-  const operand = pending && value.startsWith('-') ? '(' + grouped(value) + ')' : grouped(value);
+  const literal = zodiac.checked && !fresh && !remainder && dateDigits.length <= 4 &&
+    dateDigits && Number(dateDigits) === Number(value) && !value.includes('.');
+  const operand = literal ? dateDigits : pending && value.startsWith('-') ? '(' + grouped(value) + ')' : grouped(value);
   fitLine($('#calc output'), prefix + (pending && fresh ? '' : operand));
   $('#keys').children[1].textContent = fresh || value === 'Error' ? 'AC' : 'C';
 }

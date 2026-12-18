@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Default Apps</title>
-<link rel="stylesheet" href="style.css?v=quicktarget2">
+<link rel="stylesheet" href="style.css?v=zodiac1">
 <link rel="stylesheet" href="camera.css?v=toolbar1">
 <body>
 <div id="appStatus" aria-hidden="true">
@@ -112,6 +112,7 @@
   <div id="calcOptions" popover><strong>Basic Calculator</strong><button id="grouping">Thousands separators ✓</button></div>
   <div id="expression"></div>
   <output>0</output>
+  <span id="signPeek" hidden></span>
   <div id="keys"></div>
 </section>
 <section id="phone" hidden aria-label="Phone">
@@ -139,6 +140,10 @@
     <header><h2 id="prefTitle"></h2><button type="submit">Done</button></header>
     <p id="storageWarning" role="alert" hidden>Storage unavailable. Changes may be lost when you close this page.</p>
     <div data-app="calc">
+      <h3>Data Fields</h3>
+      <label>Zodiac sign (MMDD)<input type="checkbox" id="zodiac"></label>
+      <p>Enter four digits, including any leading zero. Hold the number display to see the sign. Release to hide it.</p>
+      <h3>Remainder Force</h3>
       <label>Trigger with Volume Down<input id="forceVolume" type="checkbox"></label>
       <label id="equalsOption">Trigger with =<input id="forceEquals" type="checkbox"></label>
       <fieldset id="forceFields" disabled>
@@ -199,6 +204,6 @@
 <dialog id="ring"><h2></h2><button>Stop</button></dialog>
 <script src="clock.js?v=rem2"></script>
 <script src="home-swipe.js?v=prefs1"></script>
-<script src="apps.js?v=quicktarget2"></script>
-<script src="preferences.js?v=quicktarget2"></script>
+<script src="apps.js?v=zodiac1"></script>
+<script src="preferences.js?v=zodiac1"></script>
 </body></html>
