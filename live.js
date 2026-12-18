@@ -25,32 +25,38 @@ function setupLive(link, clip) {
     const output = receiver.firstElementChild;
     const status = receiver.querySelector('small');
     let peer, watch, timeout, ackTimer;
-    let pauseTimer, current = '', paused = '';
+    let pauseTimer, current = '';
     const notesPrefix = 'Notes\n\n';
-    function renderNotes() {
-      output.replaceChildren();
-      for (const text of [current, paused && 'Last pause\n' + paused]) {
-        if (!text) continue;
-        const section = document.createElement('em');
-        section.textContent = text;
-        output.append(section);
-        section.scrollTop = section.scrollHeight;
-      }
-    }
+    const liveNote = document.createElement('em');
+    const pauses = document.createElement('em');
     function display(data) {
       if (data && data === current) return;
       clearTimeout(pauseTimer);
       current = data || '';
-      if (!current.startsWith(notesPrefix)) {
-        paused = '';
+      if (data === null) {
+        pauses.replaceChildren();
+        liveNote.textContent = '';
+      }
+      if (!current.startsWith(notesPrefix) && (current || !pauses.hasChildNodes())) {
         output.textContent = current;
         output.scrollTop = output.scrollHeight;
         return;
       }
-      renderNotes();
+      if (output.firstChild !== liveNote) {
+        output.replaceChildren(liveNote);
+        if (pauses.hasChildNodes()) output.append(pauses);
+      }
+      liveNote.textContent = current || 'Notes';
+      liveNote.scrollTop = liveNote.scrollHeight;
+      const draft = current.slice(notesPrefix.length);
+      if (!draft.trim()) return;
       pauseTimer = setTimeout(() => {
-        paused = current.slice(notesPrefix.length);
-        renderNotes();
+        if (!pauses.hasChildNodes()) {
+          pauses.append('Pauses');
+          output.append(pauses);
+        }
+        pauses.append('\n' + draft.replace(/\s*\n\s*/g, ' '));
+        pauses.scrollTop = pauses.scrollHeight;
       }, 3000);
     }
     function hint(text) {
