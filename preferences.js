@@ -47,6 +47,12 @@
       after:Number($('#forceAfter').value), peek:$('#forcePeek').checked
     } : null;
   }
+  const available = () => !!active && !transition && !sheet.open;
+  installSettingsSwipe(available, openPreferences);
+  window.addEventListener('message', e => {
+    if (e.source === frame.contentWindow && e.data === 'notes:settings' && active === 'notes' && available()) openPreferences();
+  });
+
   const settings = [...sheet.querySelectorAll('input,select')];
   for (const input of settings) {
     const saved = load(input.id);
@@ -150,9 +156,4 @@
     $('#volumeError').hidden = false;
   });
 
-  const available = () => !!active && !transition && !sheet.open;
-  installSettingsSwipe(available, openPreferences);
-  window.addEventListener('message', e => {
-    if (e.source === frame.contentWindow && e.data === 'notes:settings' && active === 'notes' && available()) openPreferences();
-  });
 }

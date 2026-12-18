@@ -32,25 +32,53 @@ function installHomeSwipe(enabled, minimize) {
   window.addEventListener('pointercancel', stop, true);
 }
 
-// Track both fingers independently so a pinch or a single scrolling finger cannot open settings.
+// Some web views dispatch only pointer events. Both paths share one activation.
 function installSettingsSwipe(enabled, openPreferences) {
-  let starts;
-  document.addEventListener('touchstart', e => {
-    starts = null;
-    if (!enabled() || e.touches.length !== 2 || document.querySelector('dialog[open]')) return;
-    starts = new Map(Array.from(e.touches, t => [t.identifier, [t.clientX,t.clientY]]));
-    if (e.cancelable) e.preventDefault();
-  }, {capture:true, passive:false});
-  document.addEventListener('touchmove', e => {
-    if (!starts || e.touches.length !== 2) return;
-    if (e.cancelable) e.preventDefault();
-    if (Array.from(e.touches).every(t => {
-      const [x,y] = starts.get(t.identifier);
-      return t.clientY-y > Math.max(60,Math.abs(t.clientX-x));
-    })) {
-      starts = null;
-      if (enabled()) openPreferences();
+  let opened = false;
+  function track(kind) {
+    const points = new Map();
+    const touch = kind === 'touch';
+    function handle(event) {
+      if (!touch && event.pointerType !== 'touch') return;
+      const start = event.type === (touch ? 'touchstart' : 'pointerdown');
+      const end = event.type === (touch ? 'touchend' : 'pointerup');
+      const cancel = event.type.endsWith('cancel');
+      const changed = touch ? Array.from(event.changedTouches) : [event];
+      const id = point => touch ? point.identifier : point.pointerId;
+      if (start && (touch ? event.touches.length === 1 : event.isPrimary)) {
+        points.clear();
+        opened = false;
+      }
+      if (cancel || (start && (!enabled() || document.querySelector('dialog[open]')))) {
+        points.clear();
+        return;
+      }
+      for (const point of changed) {
+        const key = id(point);
+        if (start) points.set(key, {x:point.clientX, y:point.clientY});
+        const origin = points.get(key);
+        if (origin) {
+          origin.dx = point.clientX - origin.x;
+          origin.dy = point.clientY - origin.y;
+        }
+      }
+      if (points.size === 2 && !opened && enabled()) {
+        if (touch && event.cancelable) event.preventDefault();
+        const [a,b] = points.values();
+        const down = (a.dy + b.dy) / 2;
+        if (down >= 36 && Math.min(a.dy,b.dy) >= 12 &&
+            down > (Math.abs(a.dx) + Math.abs(b.dx)) / 2) {
+          opened = true;
+          openPreferences();
+        }
+      }
+      if (end) for (const point of changed) points.delete(id(point));
     }
-  }, {capture:true, passive:false});
-  for (const type of ['touchend','touchcancel']) document.addEventListener(type, () => { starts = null; }, true);
+    for (const suffix of touch ? ['start','move','end','cancel'] : ['down','move','up','cancel']) {
+      window.addEventListener(kind + suffix, handle, {capture:true, passive:!touch});
+    }
+    window.addEventListener('blur', () => points.clear());
+  }
+  track('touch');
+  track('pointer');
 }
