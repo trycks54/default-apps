@@ -138,7 +138,8 @@ function showNotes(){
  $('gate').hidden=true
  main.hidden=false
  $('lock').ariaLabel=secret?'Lock notes':'Set passcode'
- render()
+ if(composeOnly)newNote()
+ else render()
 }
 function draw(){
  $('dots').innerHTML=Array.from({length:6},(_,i)=>'<i class="'+(i<entry.length?'filled':'')+'"></i>').join('')
@@ -238,7 +239,7 @@ function start(){
 
 </script>
 <script src="home-swipe.js?v=swipe3"></script>
-<script src="notes.js?v=mirror2"></script>
+<script src="notes.js?v=compose2"></script>
 <script>
 installSettingsSwipe(() => parent !== window, () => parent.postMessage('notes:settings', '*'));
 window.addEventListener('message', e => {

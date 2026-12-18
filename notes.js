@@ -235,7 +235,7 @@ function shareEdits(){
   parent.postMessage({draft:draft.slice(-3000)},location.origin)
  }
 }
-let previewOpen=false
+let composeOnly=false, previewOpen=false
 function preview(open){
  previewOpen=open
  $('mirror').hidden=true
@@ -281,11 +281,13 @@ function closeNote(){
  preview(false)
  if(sharingNotes)parent.postMessage({draft:''},location.origin)
  finish()
+ if(composeOnly)return newNote()
  $('editor').hidden=true
  $('home').hidden=false
  render()
 }
-$('new').onclick=$('compose').onclick=()=>{
+$('new').onclick=$('compose').onclick=newNote
+function newNote(){
  finish()
  $('query').value=''
  edit({title:'',body:'',date:Date.now(),pin:false},true)
@@ -303,7 +305,13 @@ $('body').onkeydown=e=>{
 }
 $('body').oninput=$('title').oninput=update
 $('done').onclick=finish
-$('back').onclick=closeNote
+$('back').onclick=async()=>{
+ if(!composeOnly)return closeNote()
+ finish()
+ const draft=current
+ await pending
+ if(!failed && current===draft)parent.postMessage('notes:exitClip',location.origin)
+}
 $('pin').onclick=()=>{current.pin=!current.pin;update()}
 let undoTimer
 function clearUndo(){
@@ -397,7 +405,15 @@ canvas.onpointermove=e=>{
 $('cancel').onclick=()=>$('sketch').close()
 $('insert').onclick=()=>{attach(canvas);$('sketch').close()}
 window.addEventListener('message',e=>{
- if(e.source!==parent||e.data!=='notes:reset')return
+ if(e.source!==parent||e.origin!==location.origin)return
+ if(e.data==='notes:composeOnly'){
+  if(composeOnly)return
+  composeOnly=true
+  $('back').ariaLabel='End App Clip session'
+  if(!main.hidden)newNote()
+  return
+ }
+ if(e.data!=='notes:reset')return
  $('sketch').close()
  $('moveSheet').close()
  document.querySelectorAll('[popover]').forEach(menu=>menu.hidePopover())
