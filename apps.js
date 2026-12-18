@@ -323,6 +323,14 @@ function groupedEquation(text) {
   return text.replace(/-?\d+(?:\.\d*)?(?:e[+-]?\d+)?/g, grouped);
 }
 const historySheet = $('#calcHistory');
+historySheet.innerHTML = `
+    <div id="historyBar">
+      <button id="editHistory">Edit</button>
+      <button id="clearHistory" hidden>Clear All</button>
+      <button id="closeHistory" aria-label="Close history" popovertarget="calcHistory" popovertargetaction="hide"><svg viewBox="0 0 24 24"><path d="M5 5L19 19M19 5L5 19"/></svg></button>
+    </div>
+    <div id="entries"></div>
+`;
 let editingHistory = false;
 function renderHistory() {
   const entries = $('#entries');

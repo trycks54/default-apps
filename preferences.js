@@ -90,19 +90,59 @@
     updateTrigger();
     sheet.showModal();
   }
+  function applyCalculatorSettings() {
+    forcePlan = readPlan();
+    for (const input of sheet.querySelectorAll('[data-app="calc"] input')) {
+      save(input.id, input.type === 'checkbox' ? input.checked : input.value);
+    }
+    if (forcePlan || remainder) calculate('AC');
+    else resetRemainder();
+    syncVolumeTrigger();
+  }
   sheet.querySelector('form').onsubmit = e => {
     e.preventDefault();
-    if (active === 'calc') {
-      forcePlan = readPlan();
-      for (const input of sheet.querySelectorAll('[data-app="calc"] input')) {
-        save(input.id, input.type === 'checkbox' ? input.checked : input.value);
-      }
-      if (forcePlan || remainder) calculate('AC');
-      else resetRemainder();
-      syncVolumeTrigger();
-    }
+    if (active === 'calc') applyCalculatorSettings();
     sheet.close();
   };
+
+  let supportsVolume = false;
+  AuraKit.ready().then(env => { supportsVolume = !!env.caps?.volumeButtons; });
+  const equalKey = $('#keys button[aria-label="="]');
+  let hold, consumed = false;
+  function cancelHold() {
+    clearTimeout(hold?.timer);
+    hold = null;
+  }
+  window.addEventListener('pointerdown', cancelHold, true);
+  window.addEventListener('blur', cancelHold);
+  equalKey.onpointerdown = e => {
+    consumed = false;
+    if (!e.isPrimary || e.button !== 0 || operator || fresh || remainder || !/^[1-9]\d{0,11}$/.test(value)) return;
+    const target = value;
+    equalKey.setPointerCapture(e.pointerId);
+    hold = {x:e.clientX, y:e.clientY, timer:setTimeout(() => {
+      hold = null;
+      if (active !== 'calc' || transition || sheet.open || value !== target || operator || remainder) return;
+      consumed = true;
+      $('#forceTarget').value = target;
+      volume.checked = forcePlan?.volume ?? supportsVolume;
+      equals.checked = !volume.checked;
+      if (!forcePlan) $('#forceAfter').value = '';
+      applyCalculatorSettings();
+      AuraKit.haptics.tap('light');
+    }, 600)};
+  };
+  equalKey.onpointermove = e => {
+    if (hold && Math.hypot(e.clientX-hold.x,e.clientY-hold.y) > 12) cancelHold();
+  };
+  equalKey.onpointerup = equalKey.onpointercancel = equalKey.onlostpointercapture = cancelHold;
+  equalKey.addEventListener('click', e => {
+    if (consumed && e.detail) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+    consumed = false;
+  }, true);
 
   window.addEventListener('volumeTriggerUnavailable', () => {
     openPreferences();
