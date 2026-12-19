@@ -14,7 +14,7 @@
 .editActions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #homeEditor .editActions button{background:#29292c;color:white;font-size:14px;border-radius:14px;padding:6px}
 #homeEditor #resetHome,#homeEditor #deleteShortcut{color:#ff8982}
-.homeLayout{container-type:inline-size;overflow:hidden;background:radial-gradient(ellipse at 16% 0%,#646971,transparent 58%),radial-gradient(ellipse at 96% 82%,#3d424c,transparent 56%),#101115 center / cover}
+.homeLayout{container-type:inline-size;overflow:hidden;background:radial-gradient(ellipse at 16% 0%,#646971,transparent 58%),radial-gradient(ellipse at 96% 82%,#3d424c,transparent 56%),#101115;background-size:cover;background-position:center;background-repeat:no-repeat}
 .homeLayout::before{content:"";position:absolute;inset:86.9% 3.2% 1.9%;background:#ffffff2b;border-radius:9cqw;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
 #personalHome{position:absolute;inset:0}
 .personalized #homeScreen>img,.personalized #statusTime,.personalized #openClock.customArt svg{display:none}
