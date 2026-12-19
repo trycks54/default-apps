@@ -239,7 +239,15 @@ const composeOnly=new URLSearchParams(location.search).get('mode')==='compose' &
 let previewOpen=false
 function preview(open){
  previewOpen=open
-
+ $('mirror').hidden=true
+ if(parent!==window)parent.postMessage({notesPreview:open},location.origin)
+}
+window.addEventListener('message',e=>{
+ if(!previewOpen||e.source!==parent||e.origin!==location.origin||typeof e.data?.liveDraft!=='string')return
+ const [title,...lines]=e.data.liveDraft.split('\n')
+ $('title').value=title
+ $('body').value=lines.join('\n')
+ $('mirror').hidden=!e.data.liveDraft
  refresh()
 })
 function edit(n,isNew=false){
