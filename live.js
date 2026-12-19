@@ -79,7 +79,30 @@ function setupLive(link, clip) {
       status.textContent = text;
       timeout = setTimeout(() => { status.textContent = ''; }, 3500);
     }
+    const cameraPreviews = new Map();
+    let sendingGlitch = false;
+    link.onMessage('camera-preview', (state, from) => {
+      if (from == null && link.peers.size === 1) from = link.peers.keys().next().value;
+      if (from == null || !link.peers.has(from)) return;
+      if (state?.open === true && typeof state.preview === 'string' && state.preview) {
+        cameraPreviews.set(from, state.preview);
+      } else cameraPreviews.delete(from);
+    });
+    async function triggerGlitch() {
+      if (cameraPreviews.size !== 1) return hint('Multiple camera previews open');
+      const [to, preview] = cameraPreviews.entries().next().value;
+      sendingGlitch = true;
+      try {
+        const accepted = await link.request('remote-trigger', {id:crypto.randomUUID(), preview}, {to, timeout:2000});
+        if (!receiver.hidden) hint(accepted ? 'Glitch triggered' : 'Photo preview unavailable');
+      } catch {
+        if (!receiver.hidden) hint('Glitch not confirmed');
+      } finally {
+        sendingGlitch = false;
+      }
+    }
     function refresh() {
+      if (!receiver.hidden && link.connected) link.send('preview-query', {}).catch(() => {});
       if (receiver.hidden || peer != null) return;
       if (!link.connected) return hint('Waiting for App Clip');
       hint('Waiting for live sharing');
@@ -98,6 +121,8 @@ function setupLive(link, clip) {
     });
     function trigger() {
       if (receiver.hidden || document.hidden || $('#screenOptions').open) return;
+      if (sendingGlitch) return;
+      if (cameraPreviews.size) return triggerGlitch();
       if (peer == null) return refresh();
       if (!link.connected) return hint('App Clip disconnected');
       clearTimeout(ackTimer);
@@ -153,6 +178,8 @@ function setupLive(link, clip) {
       display(data);
     });
     link.on('disconnect', ({id}) => {
+      cameraPreviews.delete(id);
+      if (!link.connected) cameraPreviews.clear();
       if (previewPeer === id || !link.connected) mirror(null, previewPeer);
       if (peer === id || !link.connected) {
         clearTimeout(ackTimer);
