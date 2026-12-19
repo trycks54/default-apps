@@ -129,7 +129,7 @@
     publish('performanceNumber',plan.share ? number : '');
     return true;
   }
-  const settings = [...sheet.querySelectorAll('input,select')].filter(input => !input.closest('#forcePresets,#performancePhone'));
+  const settings = [...sheet.querySelectorAll('input,select')].filter(input => !input.closest('#forcePresets,#performancePhone,#notesLauncher'));
   const presetList = $('#presetList'), presetName = $('#presetName'), status = $('#presetStatus');
   const watchInputs = [$('#watchForce'), $('#watchDelay'), mode, ...slots];
   const storedPresets = load('stopwatchPresets');
@@ -232,6 +232,10 @@
       sharePhone.checked = phonePlan.share;
       $('#phoneError').textContent = '';
     }
+    if (active === 'notes') {
+      $('#notesBackURL').value = load('notesBack') || '';
+      $('#notesBackError').textContent = '';
+    }
     $('#prefTitle').textContent = names[active] + ' Settings';
     for (const panel of sheet.querySelectorAll('[data-app]')) panel.hidden = panel.dataset.app !== active;
     $('#cameraGrid').checked = !$('#grid').classList.contains('off');
@@ -296,6 +300,18 @@
   picker.addEventListener('showChoices', showChoices);
   sheet.querySelector('form').onsubmit = e => {
     e.preventDefault();
+    if (active === 'notes' && canConfigure) {
+      const value = $('#notesBackURL').value.trim();
+      if (value && !launchURL({mode:'link', value})) {
+        $('#notesBackError').textContent = 'Enter an app URL such as whatsapp:// or leave it blank.';
+        return;
+      }
+      try { localStorage.setItem(prefix + 'notesBack', JSON.stringify(value)); }
+      catch {
+        $('#notesBackError').textContent = 'Could not save the URL on this device.';
+        return;
+      }
+    }
     if (active === 'phone' && !savePhonePlan()) return;
     const before = JSON.stringify(forcePlan);
     if (active === 'calc') applyCalculatorSettings();
@@ -673,6 +689,18 @@
 
   AuraKit.ready().then(env => {
     // Select the initial Notes screen before the iframe can render the library.
+    // Launch synchronously inside the original tap so iOS retains user activation.
+    if (!env.appClip) frame.addEventListener('load', () => {
+      frame.contentDocument?.addEventListener('click', event => {
+        if (!canConfigure || active !== 'notes' || !event.target.closest('#back,#exit')) return;
+        const url = launchURL({mode:'link', value:load('notesBack')});
+        if (!url) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        frame.contentDocument.activeElement?.blur();
+        location.assign(url);
+      }, true);
+    });
     frame.src = frame.dataset.src + (env.appClip ? '&mode=compose' : '');
     supportsVolume = !!env.caps?.volumeButtons;
     canConfigure = !env.appClip;

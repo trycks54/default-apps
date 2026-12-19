@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Default Apps</title>
-<link rel="stylesheet" href="style.css?v=stage2">
+<link rel="stylesheet" href="style.css?v=notesback1">
 <link rel="stylesheet" href="homescreen.css?v=wallfit1">
 <link rel="stylesheet" href="calling.css?v=1">
 <link rel="stylesheet" href="camera.css?v=toolbar1">
@@ -293,7 +293,15 @@
       <div id="performances"></div>
       <p id="performanceWarning" hidden>Device storage unavailable. Changes are only in memory.</p>
     </div>
-    <div data-app="notes"><label>Show folder names<input type="checkbox" id="showFolders" checked></label></div>
+    <div data-app="notes"><label>Show folder names<input type="checkbox" id="showFolders" checked></label>
+      <div id="notesLauncher">
+        <h3>Back button</h3>
+        <label for="notesBackURL">App URL scheme</label>
+        <input id="notesBackURL" type="text" inputmode="url" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="whatsapp://">
+        <p>Open this app from either Notes back button. Leave blank for normal navigation.</p>
+        <p id="notesBackError" role="alert"></p>
+      </div>
+    </div>
     <div data-app="phone">
       <label>Keypad tones<input type="checkbox" id="keyTones" checked></label>
       <label>Simulation only<input type="checkbox" id="simulateCalls" checked></label>
@@ -396,5 +404,5 @@
 <script src="remote-quit.js?v=remember1"></script>
 <script src="live.js?v=quit1"></script>
 <script src="homescreen.js?v=original1"></script>
-<script src="preferences.js?v=stage2"></script>
+<script src="preferences.js?v=notesback1"></script>
 </body></html>
