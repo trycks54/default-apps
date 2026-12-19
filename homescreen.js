@@ -23,9 +23,11 @@ function setupHomeEditor(openLauncher, launchURL) {
     const data = JSON.parse(localStorage.getItem(key));
     if (data?.slots?.length === 28 && Array.isArray(data.slots)) saved = data;
   } catch {}
+  const left = slot => 7.8 + slot%4 * 22.85;
+  const top = slot => slot >= 24 ? 88.9 : 9 + Math.floor(slot/4)*11.4;
   function position(node, slot) {
-    node.style.left = (7.8 + slot%4 * 22.85) + '%';
-    node.style.top = (slot >= 24 ? 88.9 : 9 + Math.floor(slot/4)*11.4) + '%';
+    node.style.left = left(slot) + '%';
+    node.style.top = top(slot) + '%';
   }
   function paint(container, data, editing) {
     container.replaceChildren();
@@ -34,6 +36,7 @@ function setupHomeEditor(openLauncher, launchURL) {
       const control = controls[item?.id];
       const tile = document.createElement(editing || item?.target ? 'button' : 'div');
       tile.className = 'homeTile';
+      tile.dataset.slot = slot;
       position(tile,slot);
       if (editing) {
         tile.setAttribute('aria-label',item?.name || 'Empty position '+(slot+1));
@@ -77,10 +80,10 @@ function setupHomeEditor(openLauncher, launchURL) {
       container.append(tile);
     });
   }
-  function render() {
-    document.body.classList.toggle('personalized',!!saved);
-    layout.hidden = !saved;
-    if (saved) paint(layout,saved,false);
+  function render(data = saved) {
+    document.body.classList.toggle('personalized',!!data);
+    layout.hidden = !data;
+    if (data) paint(layout,data,false);
     else {
       layout.replaceChildren();
       layout.style.backgroundImage = '';
@@ -91,6 +94,103 @@ function setupHomeEditor(openLauncher, launchURL) {
       }
     }
   }
+  function commitLayout(data) {
+    const next = JSON.stringify(data);
+    if (next === JSON.stringify(defaults())) {
+      localStorage.removeItem(key);
+      saved = null;
+    } else {
+      localStorage.setItem(key,next);
+      saved = data;
+    }
+    render();
+  }
+
+  // Hit-test the original flat artwork as well as customized layouts.
+  function slotAt(box, x, y, dropping) {
+    const px = 100*(x-box.left)/box.width, py = 100*(y-box.top)/box.height;
+    for (let slot=0; slot<28; slot++) {
+      const dx = Math.abs(px-left(slot)-7.9), dy = Math.abs(py-top(slot)-4.6);
+      if (dx <= (dropping ? 11.425 : 8.5) && dy <= (dropping ? 5.7 : 5)) return slot;
+    }
+    return -1;
+  }
+  let drag, suppressTap = false;
+  function finish(move) {
+    const current = drag;
+    if (!current) return;
+    drag = null;
+    clearTimeout(current.timer);
+    if (!current.tile) return;
+    suppressTap = true;
+    homeScreen.classList.remove('draggingIcons');
+    const {from,to,data} = current;
+    if (move && to >= 0 && from !== to) {
+      const slots = data.slots;
+      [slots[from],slots[to]] = [slots[to],slots[from]];
+      try {
+        commitLayout(data);
+        return;
+      } catch {
+        alert('Could not save the icon layout. Check browser storage.');
+      }
+    }
+    render();
+  }
+  homeScreen.addEventListener('pointerdown', event => {
+    suppressTap = false;
+    if (!event.isPrimary || drag) return finish(false);
+    if (event.button !== 0 || event.target.closest('#openReceiver')) return;
+    const box = homeScreen.getBoundingClientRect();
+    const {clientX:x,clientY:y,pointerId:id} = event;
+    const from = slotAt(box,x,y,false);
+    const data = saved || defaults();
+    if (!data.slots[from]) return;
+    drag = {box,x,y,id,from,to:from};
+    drag.timer = setTimeout(() => {
+      if (homeScreen.hidden || homeScreen.inert || document.querySelector('dialog[open]')) return finish(false);
+      homeScreen.setPointerCapture(id);
+      drag.data = {...data, slots:data.slots.slice()};
+      if (!saved) render(data);
+      drag.tile = layout.querySelector('[data-slot="'+from+'"]');
+      drag.tile.classList.add('lifted');
+      homeScreen.classList.add('draggingIcons');
+    },500);
+  });
+  window.addEventListener('pointermove', event => {
+    if (!drag || drag.id !== event.pointerId) return;
+    const dx = event.clientX-drag.x, dy = event.clientY-drag.y;
+    if (!drag.tile) {
+      if (Math.hypot(dx,dy)>10) finish(false);
+      return;
+    }
+    const {tile,box,from} = drag;
+    tile.style.transform = 'translate('+dx+'px,'+dy+'px) scale(1.12)';
+    const to = slotAt(box,event.clientX,event.clientY,true);
+    if (to === drag.to) return;
+    const previous = layout.querySelector('.displaced');
+    if (previous) {
+      position(previous,drag.to);
+      previous.classList.remove('displaced');
+    }
+    drag.to = to;
+    const target = layout.querySelector('[data-slot="'+to+'"]');
+    if (target && target !== tile) {
+      target.classList.add('displaced');
+      position(target,from);
+    }
+  });
+  window.addEventListener('pointerup', e => { if (drag?.id === e.pointerId) finish(true); });
+  window.addEventListener('pointercancel', e => { if (drag?.id === e.pointerId) finish(false); });
+  window.addEventListener('blur', () => finish(false));
+  homeScreen.addEventListener('contextmenu', e => e.preventDefault());
+  homeScreen.addEventListener('click', event => {
+    if (!suppressTap || !event.detail) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    suppressTap = false;
+  },true);
+
   function refresh() {
     paint(preview,draft,true);
     const item = draft.slots[selected];
@@ -123,16 +223,8 @@ function setupHomeEditor(openLauncher, launchURL) {
   $('#cancelHome').onclick = () => editor.close();
   $('#saveHome').onclick = () => {
     if (busy) return;
-    const next = JSON.stringify(draft);
     try {
-      if (next === JSON.stringify(defaults())) {
-        localStorage.removeItem(key);
-        saved = null;
-      } else {
-        localStorage.setItem(key,next);
-        saved = draft;
-      }
-      render();
+      commitLayout(draft);
       editor.close();
     } catch {
       $('#editMessage').textContent = 'Could not save. Try a smaller image or free up browser storage.';

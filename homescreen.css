@@ -34,3 +34,13 @@
 #homeEditor .editContent>.editActions{order:1;margin-top:8px}
 #homeEditor #iconActions h3{margin-top:0}
 #homeEditor #editMessage{order:2}
+body:not(.clip) #homeScreen,body:not(.clip) #homeScreen button{touch-action:none;-webkit-touch-callout:none}
+#homeScreen.draggingIcons .placedIcon{visibility:hidden}
+#homeScreen.draggingIcons .homeTile{transition:top .18s ease,left .18s ease}
+#homeScreen.draggingIcons .homeTile.lifted{z-index:3;transform:scale(1.12);transition:none}
+#homeScreen.draggingIcons .lifted b{visibility:hidden}
+@media(prefers-reduced-motion:no-preference){
+  #homeScreen.draggingIcons .homeTile:not(.lifted) span{animation:iconWiggle .15s ease-in-out infinite alternate}
+  #homeScreen.draggingIcons .homeTile:nth-child(even) span{animation-delay:-.15s}
+}
+@keyframes iconWiggle{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
