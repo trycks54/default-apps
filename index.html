@@ -296,14 +296,14 @@
     <div data-app="notes"><label>Show folder names<input type="checkbox" id="showFolders" checked></label></div>
     <div data-app="phone">
       <label>Keypad tones<input type="checkbox" id="keyTones" checked></label>
-      <label>Simulate calls<input type="checkbox" id="simulateCalls" checked></label>
+      <label>Simulation only<input type="checkbox" id="simulateCalls" checked></label>
       <p>Simulation shows the entered digits without placing a call. Turn it off for real calls.</p>
       <div id="performancePhone">
         <h3>Performance call</h3>
         <label for="performanceNumber">Phone number to use</label>
         <input id="performanceNumber" type="tel" maxlength="32" placeholder="Enter phone number" autocomplete="off">
         <label>Share number with App Clip<input type="checkbox" id="sharePerformancePhone"></label>
-        <p>For real calls, Call shows this number for confirmation while the keypad keeps the entered digits. Clear the number for normal dialing.</p>
+        <p>Turn off Simulation only to call this number after confirmation. Return to Aura to show the digits you entered. Clear the number for normal dialing.</p>
         <p id="phoneError" role="alert"></p>
       </div>
     </div>
@@ -340,10 +340,10 @@
 <dialog class="passwordSheet" id="performanceCall" aria-labelledby="callTitle">
   <h2 id="callTitle">Call performance number?</h2>
   <strong id="callDestination"></strong>
-  <p>The keypad digits are for display only.</p>
+  <p>Return to Aura for the simulated screen. End closes that screen only. Hang up in Phone.</p>
   <footer><button id="cancelCall">Cancel</button><button id="confirmCall">Call</button></footer>
 </dialog>
-<script src="phone.js?v=stage2"></script>
+<script src="phone.js?v=stage3"></script>
 <script src="camera.js"></script>
 <section hidden id="clock" aria-label="Clock">
   <div class="clockPage" id="world">

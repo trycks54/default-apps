@@ -133,18 +133,19 @@
   document.querySelector('#endStage').onclick = endStage;
   const phone = document.querySelector('#phone');
   new MutationObserver(() => { if (phone.hidden) endStage(); }).observe(phone,{attributes:true,attributeFilter:['hidden']});
+  function showStage() {
+    const entered = field.value.replace(/[() ]/g, '');
+    field.blur();
+    const shown = document.querySelector('#stageDigits');
+    shown.textContent = field.value;
+    shown.style.fontSize = 'min(7.8vw, '+(155/field.value.length)+'vw, 36px)';
+    document.querySelector('#stageRegion').textContent = /^(09|\+639)\d{9}$/.test(entered) ? 'Philippines' : '';
+    stage.hidden = false;
+  }
   document.querySelector('#call').onclick = () => {
     const entered = field.value.replace(/[() ]/g, '');
     if (!/\d/.test(entered)) return;
-    if (document.querySelector('#simulateCalls').checked) {
-      field.blur();
-      const shown = document.querySelector('#stageDigits');
-      shown.textContent = field.value;
-      shown.style.fontSize = 'min(7.8vw, '+(155/field.value.length)+'vw, 36px)';
-      document.querySelector('#stageRegion').textContent = /^(09|\+639)\d{9}$/.test(entered) ? 'Philippines' : '';
-      stage.hidden = false;
-      return;
-    }
+    if (document.querySelector('#simulateCalls').checked) return showStage();
     const target = phone.dataset.performanceNumber;
     if (!target) return dial(entered);
     destination.textContent = target;
@@ -154,7 +155,10 @@
   document.querySelector('#confirmCall').onclick = () => {
     const target = destination.textContent;
     confirmation.close();
-    if (target === document.querySelector('#phone').dataset.performanceNumber && /^\+?\d{7,15}$/.test(target)) dial(target);
+    if (target === document.querySelector('#phone').dataset.performanceNumber && /^\+?\d{7,15}$/.test(target)) {
+      showStage();
+      dial(target);
+    }
   };
   window.addEventListener('pagehide', () => confirmation.close());
   function showTab(index) {
