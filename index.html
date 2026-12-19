@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Default Apps</title>
 <link rel="stylesheet" href="style.css?v=phone4">
-<link rel="stylesheet" href="camera.css?v=toolbar1">
+<link rel="stylesheet" href="camera.css?v=cards1">
 <body>
 <div id="appStatus" aria-hidden="true">
   <time id="appTime"></time>
@@ -86,7 +86,13 @@
     <img src="assets/camera-switch-icon.png" alt="" aria-hidden="true">
   </button>
 </footer>
+    <div id="cardBar" hidden>
+      <button id="cardSuit" aria-label="Change reveal card">A♥</button>
+      <button id="cardTrigger" disabled>Find a white card</button>
+      <button id="cardExit" aria-label="Exit Card Change">×</button>
+    </div>
     <div id="options" hidden>
+      <button id="cardMode" aria-pressed="false">Card Change</button>
       <button id="choose">Choose photo</button>
     </div>
     <input id="photoInput" type="file" accept="image/*" hidden>
@@ -268,7 +274,8 @@
   </form>
 </dialog>
 <script src="phone.js?v=live1"></script>
-<script src="camera.js"></script>
+<script src="cards.js?v=1"></script>
+<script src="camera.js?v=cards1"></script>
 <section hidden id="clock" aria-label="Clock">
   <div class="clockPage" id="world">
     <header><button id="editCities">Edit</button><button class="plus" aria-label="Add city" id="addCity"></button></header>
