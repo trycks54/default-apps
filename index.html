@@ -175,11 +175,7 @@
   <form>
     <h2 id="generalTitle">General Settings</h2>
     <button id="launcherSettings" type="button">App Launcher <span>Photos ›</span></button>
-    <label>Set App Clip password<input type="password" autocomplete="new-password" required maxlength="128"></label>
-    <label>Confirm password<input type="password" autocomplete="new-password" required maxlength="128"></label>
-    <p>Used to reopen Apps from the flashlight. Connect the App Clip to sync changes.</p>
-    <small role="status"></small>
-    <footer><button type="button">Cancel</button><button type="submit">Save</button></footer>
+    <footer><button type="button" id="closeGeneral">Done</button></footer>
   </form>
 </dialog>
 <dialog id="launcher" class="passwordSheet" aria-labelledby="launcherTitle">
@@ -188,6 +184,7 @@
     <label>Photos icon
       <select id="launchMode">
         <option value="off">Off</option>
+        <optgroup id="appPresets" label="Common apps"></optgroup>
         <option value="shortcut">Apple Shortcut</option>
         <option value="link">App link</option>
       </select>
@@ -198,14 +195,6 @@
     <p id="launchHelp"></p>
     <small role="status"></small>
     <footer><button type="button">Cancel</button><button type="submit">Save</button></footer>
-  </form>
-</dialog>
-<dialog id="clipUnlock" class="passwordSheet" aria-labelledby="unlockTitle">
-  <form>
-    <h2 id="unlockTitle">Aura Flashlight Pro</h2>
-    <label>License Key<input type="password" required maxlength="128" autocomplete="off" autofocus></label>
-    <small role="status"></small>
-    <footer><button type="button">Cancel</button><button type="submit">Activate</button></footer>
   </form>
 </dialog>
 <dialog id="preferences" aria-labelledby="prefTitle">
@@ -338,5 +327,5 @@
 <script src="datetime.js?v=time1"></script>
 <script src="apps.js?v=awake1"></script>
 <script src="live.js?v=glitch1"></script>
-<script src="preferences.js?v=launcher1"></script>
+<script src="preferences.js?v=presets2"></script>
 </body></html>
