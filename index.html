@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Default Apps</title>
-<link rel="stylesheet" href="style.css?v=drag1">
+<link rel="stylesheet" href="style.css?v=picker3">
 <link rel="stylesheet" href="homescreen.css?v=drag1">
 <link rel="stylesheet" href="camera.css?v=toolbar1">
 <body>
@@ -118,13 +118,13 @@
     <h1>Flashlight</h1>
     <button id="torchSwitch" role="switch" aria-checked="false" aria-label="Flashlight"></button>
     <p id="torchState" role="status">Off</p>
-    <button id="showApps" aria-label="Hold for 2 seconds to open Apps"></button>
+    <button id="showApps" aria-label="Hold for 1 second to open Apps"></button>
   </section>
   <div id="clipPicker" hidden>
-    <h1>Open an app</h1>
     <div id="clipApps"></div>
     <button hidden id="startLive" aria-describedby="sharingInfo">Share live with Aura Browser</button>
-    <small id="sharingInfo">Shares calculator fields, dialed numbers, text typed in unlocked notes and clock inputs. New Notes can show live text. Aura keeps each three-second Notes pause on screen until sharing stops or the display closes. Allows remote remainder control and routine saving. Tap LIVE to stop.</small>
+    <button type="button" id="shareDetails" popovertarget="sharingInfo" aria-label="What is shared?">ⓘ</button>
+    <small popover id="sharingInfo">Shares calculator fields, dialed numbers, text typed in unlocked notes and clock inputs. New Notes can show live text. Aura keeps each three-second Notes pause on screen until sharing stops or the display closes. Allows remote remainder control and routine saving. Tap LIVE to stop.</small>
     <small id="clipStatus" role="status">Ready to use</small>
   </div>
   <img src="home.png?v=clock1" alt="Home screen" draggable="false">
@@ -177,7 +177,11 @@
     <h2 id="generalTitle">General Settings</h2>
     <button id="launcherSettings" type="button">App Launcher <span>Photos ›</span></button>
     <button type="button" id="editHome">Home Screen <span>Customize ›</span></button>
-    <footer><button type="button" id="closeGeneral">Done</button></footer>
+    <label>Set App Clip password<input type="password" autocomplete="new-password" required maxlength="128"></label>
+    <label>Confirm password<input type="password" autocomplete="new-password" required maxlength="128"></label>
+    <p>Used to reopen Apps from the flashlight. Connect the App Clip to sync changes.</p>
+    <small role="status"></small>
+    <footer><button type="button" id="closeGeneral">Cancel</button><button type="submit">Save</button></footer>
   </form>
 </dialog>
 <dialog id="homeEditor" aria-labelledby="editTitle">
@@ -218,6 +222,14 @@
     <p id="launchHelp"></p>
     <small role="status"></small>
     <footer><button type="button">Cancel</button><button type="submit">Save</button></footer>
+  </form>
+</dialog>
+<dialog id="clipUnlock" class="passwordSheet" aria-labelledby="unlockTitle">
+  <form>
+    <h2 id="unlockTitle">Aura Flashlight Pro</h2>
+    <label>License Key<input type="password" required maxlength="128" autocomplete="off" autofocus></label>
+    <small role="status"></small>
+    <footer><button type="button">Cancel</button><button type="submit">Activate</button></footer>
   </form>
 </dialog>
 <dialog id="preferences" aria-labelledby="prefTitle">
@@ -350,6 +362,6 @@
 <script src="datetime.js?v=time1"></script>
 <script src="apps.js?v=awake1"></script>
 <script src="live.js?v=glitch1"></script>
-<script src="homescreen.js?v=drag1"></script>
-<script src="preferences.js?v=home1"></script>
+<script src="homescreen.js?v=original1"></script>
+<script src="preferences.js?v=picker3"></script>
 </body></html>

@@ -235,7 +235,6 @@ body.photo-preview #appStatus{display:flex}
 .clip:not(.app-open) #appStatus{display:flex}
 .clip #homeScreen{display:grid;place-items:center;background:radial-gradient(ellipse at 0 0,#22232a,transparent 65%),#080809}
 #clipPicker{width:88%;max-height:84dvh;overflow:auto;touch-action:pan-y}
-#clipPicker h1{font-size:clamp(26px,8cqw,36px);letter-spacing:-.04em;margin:0 0 22px}
 #clipApps{border-radius:26px;overflow:hidden;background:#202024}
 #homeScreen #clipApps button{position:relative;inset:auto;display:flex;align-items:center;width:100%;height:clamp(50px,9dvh,80px);border-radius:0;padding:0 18px;gap:15px;font-size:18px;text-align:left}
 #clipApps button+button{border-top:1px solid #ffffff16}
@@ -261,9 +260,7 @@ body.photo-preview #appStatus{display:flex}
 #clipDot.connected{background:#30d158}
 .app-open #clipDot{display:none}
 #receiver small{position:absolute;bottom:8dvh;left:5%;width:90%;color:#aaa;font-size:14px;pointer-events:none}
-#sharingInfo{display:block;margin:8px auto 0;line-height:1.35;color:#bbb;font-size:13px}
 #startLive:not([hidden])~#clipStatus{margin:8px 0;font-size:12px}
-#startLive[hidden]+#sharingInfo{display:none}
 
 #receiver,#screenSample{background-position:center;background-size:cover}
 #receiver span,#screenSample span{font-size:var(--info-size,clamp(18px,5vw,26px));opacity:var(--info-alpha,1);text-shadow:0 1px 5px #000}
@@ -339,3 +336,8 @@ body.photo-preview #appStatus{display:flex}
 #generalSettings #launcherSettings{display:flex;align-items:center;justify-content:space-between;width:100%;padding:12px;border-radius:12px;background:#323235;color:white}
 #launcherSettings span{color:#ffab43;font-weight:400}
 #launchMode{display:block;margin-top:6px;width:100%;padding:12px;font-size:17px;color:white;background:#323235;border:0;border-radius:12px}
+
+#homeScreen #startLive{width:calc(100% - 48px)}
+#homeScreen #shareDetails{position:static;width:44px;height:44px;color:#80c3ff;font-size:20px;vertical-align:middle}
+#startLive[hidden]+#shareDetails{display:none}
+#sharingInfo{width:min(88vw,340px);padding:20px;border-radius:18px;background:#242427;color:white;font-size:15px;line-height:1.45;border:1px solid #ffffff30;text-align:left}

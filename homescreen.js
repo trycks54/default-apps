@@ -23,6 +23,42 @@ function setupHomeEditor(openLauncher, launchURL) {
     const data = JSON.parse(localStorage.getItem(key));
     if (data?.slots?.length === 28 && Array.isArray(data.slots)) saved = data;
   } catch {}
+  // Keep original image bytes outside the localStorage layout and its size limit.
+  const wallpaperURLs = new Map();
+  let pendingPhoto;
+  function wallpaperStore(id, action, file) {
+    return new Promise((resolve, reject) => {
+      const request = indexedDB.open('default-apps.wallpapers',1);
+      request.onupgradeneeded = () => request.result.createObjectStore('photos');
+      request.onerror = () => reject(request.error);
+      request.onsuccess = () => {
+        const db = request.result;
+        const tx = db.transaction('photos', action === 'get' ? 'readonly' : 'readwrite');
+        const store = tx.objectStore('photos');
+        const operation = action === 'put' ? store.put(file,id) : store[action](id);
+        tx.oncomplete = () => resolve(operation.result);
+        tx.onabort = () => reject(tx.error);
+        db.close();
+      };
+    });
+  }
+  function forgetURL(id) {
+    if (wallpaperURLs.has(id)) URL.revokeObjectURL(wallpaperURLs.get(id));
+    wallpaperURLs.delete(id);
+  }
+  function background(container, data) {
+    const url = wallpaperURLs.get(data.wallpaperId) || data.wallpaper;
+    container.style.backgroundImage = url ? 'url("'+url+'")' : '';
+  }
+  if (saved?.wallpaperId) {
+    const id = saved.wallpaperId;
+    wallpaperStore(id,'get').then(file => {
+      if (!file || saved?.wallpaperId !== id) return;
+      wallpaperURLs.set(id,URL.createObjectURL(file));
+      background(layout,saved);
+      if (editor.open) background(preview,draft);
+    }).catch(() => console.warn('Home wallpaper unavailable'));
+  }
   const left = slot => 7.8 + slot%4 * 22.85;
   const top = slot => slot >= 24 ? 88.9 : 9 + Math.floor(slot/4)*11.4;
   function position(node, slot) {
@@ -31,7 +67,7 @@ function setupHomeEditor(openLauncher, launchURL) {
   }
   function paint(container, data, editing) {
     container.replaceChildren();
-    container.style.backgroundImage = data.wallpaper ? 'url("'+data.wallpaper+'")' : '';
+    background(container,data);
     data.slots.forEach((item,slot) => {
       const control = controls[item?.id];
       const tile = document.createElement(editing || item?.target ? 'button' : 'div');
@@ -49,7 +85,9 @@ function setupHomeEditor(openLauncher, launchURL) {
       }
       const art = document.createElement('span');
       if (item.image) art.style.backgroundImage = 'url("'+item.image+'")';
-      else if (item.target) {
+      else if (item.id === 11 || item.id === 14) {
+        art.style.backgroundImage = item.id === 11 ? 'url(assets/messages.svg)' : 'url(assets/gmail.svg)';
+      } else if (item.target) {
         art.textContent = Array.from(item.name)[0].toUpperCase();
         art.className = 'initial';
       } else {
@@ -57,7 +95,7 @@ function setupHomeEditor(openLauncher, launchURL) {
         const x = 19.5 + item.id%(dock ? 4 : 2)*56.9;
         const y = dock ? 481.5 : 49 + Math.floor(item.id/2)*61.6;
         // Mask notification badges baked into the original screenshot.
-        const mask = [11,12,14].includes(item.id) ? 'radial-gradient(circle at 100% 0,#202022 29%,transparent 32%),' : '';
+        const mask = item.id === 12 ? 'radial-gradient(circle at 100% 0,#202022 29%,transparent 32%),' : '';
         art.style.background = mask + 'url(home.png?v=clock1) '+(100*x/210)+'% '+(100*y/501)+'% / 638.46% 1384.62%';
       }
       const label = document.createElement('b');
@@ -95,6 +133,7 @@ function setupHomeEditor(openLauncher, launchURL) {
     }
   }
   function commitLayout(data) {
+    const oldId = saved?.wallpaperId;
     const next = JSON.stringify(data);
     if (next === JSON.stringify(defaults())) {
       localStorage.removeItem(key);
@@ -104,6 +143,10 @@ function setupHomeEditor(openLauncher, launchURL) {
       saved = data;
     }
     render();
+    if (oldId && oldId !== data.wallpaperId) {
+      forgetURL(oldId);
+      wallpaperStore(oldId,'delete').catch(() => {});
+    }
   }
 
   // Hit-test the original flat artwork as well as customized layouts.
@@ -198,7 +241,7 @@ function setupHomeEditor(openLauncher, launchURL) {
     $('#selectedName').textContent = item?.name || '';
     $('#editShortcut').hidden = $('#deleteShortcut').hidden = !item?.target;
     $('#clearIcon').disabled = !item?.image;
-    $('#clearWallpaper').disabled = !draft.wallpaper;
+    $('#clearWallpaper').disabled = !draft.wallpaper && !draft.wallpaperId;
     $('#addHomeIcon').disabled = !draft.slots.includes(null);
     $('#editHint').textContent = item ? 'Tap a position to move or swap, or change the icon below.' :
       'Select an icon, then tap another position to move or swap.';
@@ -221,17 +264,34 @@ function setupHomeEditor(openLauncher, launchURL) {
     editor.scrollTop = 0;
   };
   $('#cancelHome').onclick = () => editor.close();
-  $('#saveHome').onclick = () => {
+  editor.onclose = () => {
+    if (pendingPhoto && pendingPhoto.id !== saved?.wallpaperId) forgetURL(pendingPhoto.id);
+    pendingPhoto = null;
+    preview.style.backgroundImage = '';
+  };
+  $('#saveHome').onclick = async () => {
     if (busy) return;
+    const photo = pendingPhoto;
+    const data = draft;
+    let stored = false;
+    busy = $('#saveHome').disabled = true;
     try {
-      commitLayout(draft);
+      if (photo && photo.id === data.wallpaperId) {
+        await wallpaperStore(photo.id,'put',photo.file);
+        stored = true;
+        if (!editor.open || data !== draft) return;
+      }
+      commitLayout(data);
       editor.close();
     } catch {
       $('#editMessage').textContent = 'Could not save. Try a smaller image or free up browser storage.';
+    } finally {
+      if (stored && saved?.wallpaperId !== photo.id) wallpaperStore(photo.id,'delete').catch(() => {});
+      busy = $('#saveHome').disabled = false;
     }
   };
   $('#resetHome').onclick = () => { draft = defaults(); selected = null; refresh(); };
-  $('#clearWallpaper').onclick = () => { delete draft.wallpaper; refresh(); };
+  $('#clearWallpaper').onclick = () => { delete draft.wallpaper; delete draft.wallpaperId; refresh(); };
   $('#clearIcon').onclick = () => { delete draft.slots[selected].image; refresh(); };
   $('#deleteShortcut').onclick = () => { draft.slots[selected] = null; selected = null; refresh(); };
   function shortcut(slot) {
@@ -256,12 +316,23 @@ function setupHomeEditor(openLauncher, launchURL) {
         const image = new Image();
         image.src = url;
         await image.decode();
+        if (draft !== owner || !editor.open) return;
+        if (wallpaper) {
+          if (pendingPhoto) forgetURL(pendingPhoto.id);
+          const id = crypto.randomUUID();
+          pendingPhoto = {id,file};
+          wallpaperURLs.set(id,URL.createObjectURL(file));
+          delete owner.wallpaper;
+          owner.wallpaperId = id;
+          refresh();
+          return;
+        }
         const canvas = document.createElement('canvas');
-        const scale = Math.min(1,(wallpaper ? 1800 : 240)/Math.max(image.width,image.height));
+        const scale = Math.min(1,240/Math.max(image.width,image.height));
         canvas.width = Math.max(1,Math.round(image.width*scale));
         canvas.height = Math.max(1,Math.round(image.height*scale));
         canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);
-        target[wallpaper ? 'wallpaper' : 'image'] = canvas.toDataURL(wallpaper ? 'image/jpeg' : 'image/png',.84);
+        target.image = canvas.toDataURL('image/png');
         if (draft === owner) refresh();
       } catch {
         $('#editMessage').textContent = 'Unable to read that image. Try a JPEG or PNG.';

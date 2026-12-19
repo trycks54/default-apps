@@ -369,19 +369,49 @@
     const url = launchURL(assignment);
     if (canConfigure && url) location.assign(url);
   };
-  $('#closeGeneral').onclick = () => general.close();
-  installSettingsSwipe(() => canConfigure && !active && !transition && $('#receiver').hidden, () => general.showModal());
-  // Discard obsolete password data without dropping saved routines.
-  try {
-    localStorage.removeItem(prefix+'clipVerifier');
-    const cached = load('clip');
-    if (cached && Object.hasOwn(cached, 'clipVerifier')) {
-      delete cached.clipVerifier;
-      localStorage.setItem(prefix+'clip', JSON.stringify(cached));
+  const unlock = $('#clipUnlock');
+  let verifier = load('clipVerifier');
+  async function derive(password, salt) {
+    const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+    const bytes = await crypto.subtle.deriveBits({
+      name:'PBKDF2', hash:'SHA-256', salt:new Uint8Array(salt), iterations:600000
+    }, key, 256);
+    return btoa(String.fromCharCode(...new Uint8Array(bytes)));
+  }
+  for (const dialog of [general, unlock]) {
+    dialog.querySelector('footer button[type=button]').onclick = () => dialog.close();
+    dialog.onclose = () => {
+      dialog.querySelector('form').reset();
+      dialog.querySelector('small').textContent = '';
+    };
+  }
+  installSettingsSwipe(() => canConfigure && !active && !transition && $('#receiver').hidden, () => {
+    general.querySelector('small').textContent = verifier ? 'A password is set. Save to replace it.' : '';
+    general.showModal();
+  });
+  general.querySelector('form').onsubmit = async event => {
+    event.preventDefault();
+    const [first, second] = general.querySelectorAll('input');
+    const message = general.querySelector('small');
+    if (!first.value.trim() || first.value !== second.value) {
+      message.textContent = 'Enter the same nonblank password twice.';
+      return;
     }
-  } catch {}
+    const button = general.querySelector('[type=submit]');
+    button.disabled = true;
+    try {
+      const salt = Array.from(crypto.getRandomValues(new Uint8Array(16)));
+      const next = {salt, hash:await derive(first.value, salt)};
+      if (!general.open) return;
+      localStorage.setItem(prefix+'clipVerifier', JSON.stringify(next));
+      verifier = next;
+      publish('clipVerifier', verifier);
+      general.close();
+    } catch { message.textContent = 'Could not save the password on this device.'; }
+    finally { button.disabled = false; }
+  };
   function snapshot() {
-    const values = {grouping, stopwatchPresets:presets, watchActiveIndex:activeIndex, watchSelection};
+    const values = {clipVerifier:verifier, grouping, stopwatchPresets:presets, watchActiveIndex:activeIndex, watchSelection};
     for (const input of settings) {
       values[input.id] = input.type === 'checkbox' ? input.checked : input.value;
     }
@@ -394,6 +424,10 @@
   // Only share committed preferences. Private app content stays on this device.
   function applyShared(values, cached = false) {
     if (!values || typeof values !== 'object') return;
+    const incoming = values.clipVerifier;
+    if (incoming && Array.isArray(incoming.salt) && incoming.salt.length === 16 && typeof incoming.hash === 'string') {
+      verifier = incoming;
+    }
     if (Array.isArray(values.stopwatchPresets)) {
       presets = values.stopwatchPresets.filter(p => typeof p?.name === 'string' && p.values &&
         watchInputs.every(input => typeof p.values[input.id] === (input.type === 'checkbox' ? 'boolean' : 'string')));
@@ -469,6 +503,26 @@
     function cancel() {
       clearTimeout(hold);
     }
+    unlock.querySelector('form').onsubmit = async event => {
+      event.preventDefault();
+      if (!verifier) return;
+      const input = unlock.querySelector('input'), button = unlock.querySelector('[type=submit]');
+      const message = unlock.querySelector('small');
+      button.disabled = true;
+      try {
+        const hash = await derive(input.value, verifier.salt);
+        if (!unlock.open) return;
+        if (hash !== verifier.hash) {
+          message.textContent = 'Invalid License Key';
+          input.value = '';
+          input.focus();
+          return;
+        }
+        unlock.close();
+        activateApps();
+      } catch { message.textContent = 'Could not verify the password.'; }
+      finally { button.disabled = false; }
+    };
     function activateApps() {
       light.hidden = true;
       apps.hidden = false;
@@ -479,8 +533,9 @@
       hold = setTimeout(() => {
         cancel();
         if (on || toggle.disabled) setLight(false);
-        activateApps();
-      },2000);
+        if (verifier) unlock.showModal();
+        else activateApps();
+      },1000);
     }
     corner.onpointerdown = e => {
       if (!e.isPrimary || e.button !== 0) return;
@@ -500,6 +555,7 @@
     corner.onkeyup = corner.onblur = cancel;
     function suspend() {
       cancel();
+      if (unlock.open) unlock.close();
       if (!light.hidden && (on || toggle.disabled)) setLight(false);
     }
     document.addEventListener('visibilitychange', () => { if (document.hidden) suspend(); });
@@ -575,7 +631,7 @@
       if (id === 'camera') {
         const clipCamera = document.createElement('button');
         clipCamera.id = 'openCameraClip';
-        clipCamera.textContent = 'Camera Clip';
+        clipCamera.textContent = 'Sven Camera';
         clipCamera.onclick = () => location.assign('camera-clip.html' + location.search);
         list.append(clipCamera);
       }
@@ -628,7 +684,7 @@
       publish = (key, value) => {
         values[key] = value;
         clearTimeout(pending);
-        if (key === 'watchSelection') send();
+        if (key === 'watchSelection' || key === 'clipVerifier') send();
         else pending = setTimeout(send, 50);
       };
     }
