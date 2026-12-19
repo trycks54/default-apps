@@ -665,6 +665,7 @@
     if (!env.available || !(env.browser || env.appClip)) return;
     const link = AuraKit.link({rememberRoom:false, urlParams:false});
     setupLive(link, env.appClip);
+    if (env.appClip) installRemoteQuit(link, env);
     const channel = 'default-apps.preferences.v1';
     if (env.appClip) {
       link.onMessage(channel, values => applyShared(values));

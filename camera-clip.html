@@ -169,11 +169,13 @@
     </section>
   </div>
   <script src="aurakit.js"></script>
+  <script src="remote-quit.js?v=1"></script>
   <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
   <!-- trycks54/iphone-camera-clip @ 7903963, with session disclosure and upload receipts -->
   <dialog id="uploadNotice" style="width:min(90vw,360px);border:1px solid #ffffff22;background:#202024;color:white;border-radius:26px;padding:24px">
     <strong style="font-size:22px">Sven Camera</strong>
     <p style="line-height:1.45;color:#ccc">Photos you take or select in Sven Camera will upload to api.svenweb.cc (RMT). The paired browser receives the upload status. Use Camera for local photos.</p>
+    <label style="margin:12px 0;font-size:14px"><input type="checkbox" autocomplete="off" id="allowRemoteQuit"> Allow paired browser to quit this App Clip</label>
     <button id="startClip" style="background:#ffd60a;border:none;border-radius:22px;padding:12px;width:100%;color:black;font-weight:600">Start with uploads</button>
     <button id="cancelClip" style="background:none;border:none;padding:12px;width:100%;color:#ffd60a">Cancel</button>
   </dialog>
@@ -577,6 +579,7 @@
       if(!env.available) { updateRemoteControl(); return; }
       try {
         auraLink=AuraKit.link({rememberRoom:false,urlParams:false,retryDelay:1500,name:env.appClip?'Camera App Clip':'Camera Browser'});
+        if (env.appClip) installRemoteQuit(auraLink, env);
         auraLink.on('status',updateRemoteControl);
         auraLink.on('connect',peer=>{ if(!env.appClip&&peer?.id) { remotePeers.set(peer.id,peer.name||'App Clip'); if(!remotePeerId) remotePeerId=peer.id; } updateRemoteControl(); refreshPreviewState(); });
         auraLink.on('disconnect',peer=>{ if(!env.appClip&&peer?.id) { remotePeers.delete(peer.id); peerPreviews.delete(peer.id); cameraPeers.delete(peer.id); remoteReadyPeers.delete(peer.id); if(remotePeerId===peer.id) remotePeerId=remotePeers.keys().next().value||null; } updateRemoteControl(); });

@@ -119,6 +119,24 @@ function setupLive(link, clip) {
       clearTimeout(ackTimer);
       hint(message);
     });
+    let lastQuit = -Infinity;
+    link.onMessage('default-apps.quitStatus.v1', status => {
+      if (receiver.hidden || document.hidden) return;
+      if (status === 'disabled') hint('Enable remote quit on the App Clip');
+      if (status === 'unsupported') hint('Remote quit unavailable on this device');
+      if (status === 'failed') hint('App Clip did not close');
+    });
+    async function quitClip() {
+      if (receiver.hidden || document.hidden || $('#screenOptions').open) return;
+      if (!link.connected) return hint('App Clip disconnected');
+      if (link.peers.size !== 1) return hint('Connect only one App Clip to quit');
+      if (performance.now() - lastQuit < 1500) return;
+      lastQuit = performance.now();
+      hint('Requesting App Clip quit');
+      const to = link.peers.keys().next().value;
+      const sent = await link.send('default-apps.quit.v1',true,{to}).catch(() => false);
+      if (!sent && !receiver.hidden) hint('Could not send quit request');
+    }
     function trigger() {
       if (receiver.hidden || document.hidden || $('#screenOptions').open) return;
       if (sendingGlitch) return;
@@ -149,14 +167,16 @@ function setupLive(link, clip) {
       refresh();
       const session = watch = {};
       try {
-        session.handle = await AuraKit.volumeButtons.onDown(() => {
-          if (session === watch) trigger();
+        session.handle = await AuraKit.volumeButtons.watch(event => {
+          if (session !== watch) return;
+          if (event?.button === 'up') quitClip();
+          if (event?.button === 'down') trigger();
         }, {keepVolume:true});
         if (watch !== session) session.handle.stop();
       } catch {
         if (watch === session) {
           watch = null;
-          hint('Volume Down unavailable in this browser');
+          hint('Volume buttons unavailable in this browser');
         }
       }
     });
