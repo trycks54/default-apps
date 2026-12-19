@@ -4,6 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Default Apps</title>
 <link rel="stylesheet" href="style.css?v=launcher1">
+<link rel="stylesheet" href="homescreen.css?v=1">
 <link rel="stylesheet" href="camera.css?v=toolbar1">
 <body>
 <div id="appStatus" aria-hidden="true">
@@ -175,13 +176,35 @@
   <form>
     <h2 id="generalTitle">General Settings</h2>
     <button id="launcherSettings" type="button">App Launcher <span>Photos ›</span></button>
+    <button type="button" id="editHome">Home Screen <span>Customize ›</span></button>
     <footer><button type="button" id="closeGeneral">Done</button></footer>
   </form>
+</dialog>
+<dialog id="homeEditor" aria-labelledby="editTitle">
+  <header><button id="cancelHome">Cancel</button><h2 id="editTitle">Home Screen</h2><button id="saveHome">Save</button></header>
+  <div class="editContent">
+    <div id="homePreview" class="homeLayout"></div>
+    <p id="editHint">Select an icon, then tap another position to move or swap.</p>
+    <div class="editActions">
+      <button id="pickHomeWallpaper">Change wallpaper</button><button id="clearWallpaper">Default background</button>
+      <button id="addHomeIcon">＋ Add app icon</button><button id="resetHome">Reset home screen</button>
+    </div>
+    <div id="iconActions" hidden>
+      <h3 id="selectedName"></h3>
+      <div class="editActions">
+        <button id="pickIcon">Change image</button><button id="clearIcon">Restore image</button>
+        <button id="editShortcut">Edit shortcut</button><button id="deleteShortcut">Remove shortcut</button>
+      </div>
+    </div>
+    <input type="file" accept="image/*" hidden id="homeImage">
+    <p role="status" id="editMessage"></p>
+  </div>
 </dialog>
 <dialog id="launcher" class="passwordSheet" aria-labelledby="launcherTitle">
   <form>
     <h2 id="launcherTitle">App Launcher</h2>
-    <label>Photos icon
+    <label hidden id="shortcutNameRow">Icon name<input id="shortcutName" maxlength="32" placeholder="App name" autocomplete="off"></label>
+    <label><span id="launchLabel">Photos icon</span>
       <select id="launchMode">
         <option value="off">Off</option>
         <optgroup id="appPresets" label="Common apps"></optgroup>
@@ -327,5 +350,6 @@
 <script src="datetime.js?v=time1"></script>
 <script src="apps.js?v=awake1"></script>
 <script src="live.js?v=glitch1"></script>
-<script src="preferences.js?v=presets2"></script>
+<script src="homescreen.js?v=1"></script>
+<script src="preferences.js?v=home1"></script>
 </body></html>

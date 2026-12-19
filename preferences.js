@@ -312,15 +312,26 @@
     launcher.querySelector('small').textContent = '';
   }
   launchMode.onchange = () => {
-    destination.value = assignment?.mode === launchMode.value ? assignment.value : '';
+    const current = shortcutEditor ? shortcutEditor.target : assignment;
+    destination.value = current?.mode === launchMode.value ? current.value : '';
     updateLauncher();
   };
-  $('#launcherSettings').onclick = () => {
+  let shortcutEditor;
+  function openLauncher(editor) {
+    shortcutEditor = editor;
+    const assignment = editor ? editor.target : load('photosLauncher');
+    $('#shortcutNameRow').hidden = !editor;
+    $('#shortcutName').value = editor?.name || '';
+    $('#launchLabel').textContent = editor ? 'Open' : 'Photos icon';
+    $('#launcherTitle').textContent = editor ? 'App Shortcut' : 'App Launcher';
+    launchMode.options[0].textContent = editor ? 'Choose an app' : 'Off';
     launchMode.value = launchURL(assignment) ? assignment.mode : 'off';
     if (assignment?.mode === 'link' && appPresets.has(assignment.value)) launchMode.value = assignment.value;
     launchMode.onchange();
+    destination.value = assignment?.value || '';
     launcher.showModal();
-  };
+  }
+  $('#launcherSettings').onclick = () => openLauncher(null);
   launcher.querySelector('button[type=button]').onclick = () => launcher.close();
   launcher.querySelector('form').onsubmit = event => {
     event.preventDefault();
@@ -330,6 +341,16 @@
     const message = launcher.querySelector('small');
     if (next.mode !== 'off' && !launchURL(next)) {
       message.textContent = next.mode === 'shortcut' ? 'Enter a shortcut name.' : 'Enter an app link such as whatsapp:// or https://example.com.';
+      return;
+    }
+    if (shortcutEditor) {
+      const name = $('#shortcutName').value.trim() || appPresets.get(next.value) || (next.mode === 'shortcut' && next.value);
+      if (!name || !launchURL(next)) {
+        message.textContent = 'Choose an app and provide an icon name.';
+        return;
+      }
+      shortcutEditor.save(name.slice(0,32), next);
+      launcher.close();
       return;
     }
     try {
@@ -581,7 +602,10 @@
       applyShared(load('clip'), true);
     }
     $('#homeScreen').style.visibility = '';
-    if (!env.appClip) enableReceiver();
+    if (!env.appClip) {
+      enableReceiver();
+      setupHomeEditor(openLauncher, launchURL);
+    } else $('#homeEditor').remove();
     if (!env.available || !(env.browser || env.appClip)) return;
     const link = AuraKit.link({rememberRoom:false, urlParams:false});
     setupLive(link, env.appClip);
