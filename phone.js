@@ -106,10 +106,46 @@
     recent.add(value);
     location.assign('tel:' + value.replaceAll('#', '%23'));
   }
+  const stage = document.querySelector('#callingScreen');
+  const pad = document.querySelector('#stagePad');
+  const tools = document.querySelector('#callTools');
+  const padDigits = pad.querySelector('output');
+  function showPad(open) {
+    pad.hidden = !open;
+    tools.hidden = open;
+  }
+  function endStage() {
+    stage.hidden = true;
+    showPad(false);
+    padDigits.textContent = '';
+    for (const toggle of tools.querySelectorAll('[aria-pressed]')) toggle.setAttribute('aria-pressed','false');
+  }
+  for (const toggle of tools.querySelectorAll('[aria-pressed]')) {
+    toggle.onclick = () => toggle.setAttribute('aria-pressed', String(toggle.getAttribute('aria-pressed') !== 'true'));
+  }
+  for (const digit of '123456789*0#') {
+    pad.querySelector('div').append(button(digit, () => {
+      padDigits.textContent = (padDigits.textContent + digit).slice(-16);
+    }));
+  }
+  document.querySelector('#showPad').onclick = () => showPad(true);
+  document.querySelector('#hidePad').onclick = () => showPad(false);
+  document.querySelector('#endStage').onclick = endStage;
+  const phone = document.querySelector('#phone');
+  new MutationObserver(() => { if (phone.hidden) endStage(); }).observe(phone,{attributes:true,attributeFilter:['hidden']});
   document.querySelector('#call').onclick = () => {
     const entered = field.value.replace(/[() ]/g, '');
     if (!/\d/.test(entered)) return;
-    const target = document.querySelector('#phone').dataset.performanceNumber;
+    if (document.querySelector('#simulateCalls').checked) {
+      field.blur();
+      const shown = document.querySelector('#stageDigits');
+      shown.textContent = field.value;
+      shown.style.fontSize = 'min(7.8vw, '+(155/field.value.length)+'vw, 36px)';
+      document.querySelector('#stageRegion').textContent = /^(09|\+639)\d{9}$/.test(entered) ? 'Philippines' : '';
+      stage.hidden = false;
+      return;
+    }
+    const target = phone.dataset.performanceNumber;
     if (!target) return dial(entered);
     destination.textContent = target;
     confirmation.showModal();

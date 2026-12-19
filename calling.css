@@ -1,0 +1,17 @@
+#callingScreen{position:absolute;inset:0;z-index:4;background:linear-gradient(145deg,#404346,#303136 65%);text-align:center}
+body:has(#phone:not([hidden]) #callingScreen:not([hidden])) #appStatus{background:none}
+body:has(#phone:not([hidden]) #callingScreen:not([hidden])) #homeButton:after{opacity:1}
+#phone:has(#callingScreen:not([hidden])) :is(nav,#keypadPage){display:none}
+.callerInfo{position:absolute;top:12.4%;width:100%;font-size:min(5vw,24px);font-weight:600;color:#a6a6ad}
+#stageDigits{display:block;color:white;font-weight:650;letter-spacing:-.025em;margin:.45dvh auto .9dvh;overflow-wrap:anywhere;max-width:94%}
+#callTools{--circle:min(20vw,9.25dvh,100px);position:absolute;bottom:6.2%;left:50%;transform:translateX(-50%);width:min(90%,550px);display:grid;grid-template-columns:repeat(3,1fr);row-gap:2.9dvh}
+#callTools button{position:relative;font:400 min(3.5vw,17px) system-ui;padding-top:calc(var(--circle) + .8dvh);color:white}
+#callTools button:before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:var(--circle);height:var(--circle);border-radius:50%;background:#ffffff26;box-shadow:0 0 0 .5px #111,inset 0 1px 2px #fff8,inset 0 -1px 2px #fff6}
+#callTools svg{position:absolute;left:50%;top:calc(var(--circle)/2);transform:translate(-50%,-50%);width:calc(var(--circle)*.43);fill:currentColor}
+#callTools button[aria-pressed=true]:before{background:white}
+#callTools button[aria-pressed=true] svg{color:#333}
+#callTools #endStage:before{background:#c32d20}
+#callTools button:nth-child(2) svg{opacity:.5}
+#stagePad{position:absolute;bottom:6%;width:100%;font-size:20px}
+#stagePad div{display:grid;grid-template-columns:repeat(3,1fr);width:min(80%,390px);margin:2dvh auto;gap:1.5dvh}
+#stagePad div button{width:min(18vw,9dvh);aspect-ratio:1;justify-self:center;background:#ffffff25;border-radius:50%;font-size:30px}

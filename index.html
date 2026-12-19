@@ -3,8 +3,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Default Apps</title>
-<link rel="stylesheet" href="style.css?v=phoneforce1">
+<link rel="stylesheet" href="style.css?v=stage2">
 <link rel="stylesheet" href="homescreen.css?v=wallfit1">
+<link rel="stylesheet" href="calling.css?v=1">
 <link rel="stylesheet" href="camera.css?v=toolbar1">
 <body>
 <div id="appStatus" aria-hidden="true">
@@ -154,6 +155,18 @@
   <div id="keys"></div>
 </section>
 <section id="phone" hidden aria-label="Phone">
+  <div id="callingScreen" hidden aria-label="Simulated call">
+    <div class="callerInfo">Calling…<strong id="stageDigits"></strong><span id="stageRegion"></span></div>
+    <div id="stagePad" hidden><output></output><div></div><button id="hidePad">Hide</button></div>
+    <div id="callTools">
+      <button aria-pressed="false"><svg viewBox="0 0 32 32"><path d="M2 13q0-2 2-2h4l7-6v22l-7-6H4q-2 0-2-2Z"/><path d="M19 12q3 4 0 8m4-12q5 8 0 16m4-19q7 11 0 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Audio</button>
+      <button disabled><svg viewBox="0 0 32 32"><rect x="3" y="7" width="18" height="18" rx="3"/><path d="M23 13l7-5v16l-7-5Z"/><text x="9" y="21" font-size="14" fill="#505055" font-weight="bold">?</text></svg>FaceTime</button>
+      <button aria-pressed="false"><svg viewBox="0 0 32 32"><path d="M12 8a4 4 0 0 1 8 0v8Zm0 6 6 6a4 4 0 0 1-6-4Z"/><path d="M8 14v2a8 8 0 0 0 12 7M24 14v4m-8 6v4m-5 0h10M7 6l19 19" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>Mute</button>
+      <button disabled><svg viewBox="0 0 32 32"><circle cx="8" cy="16" r="2"/><circle cx="16" cy="16" r="2"/><circle cx="24" cy="16" r="2"/></svg>More</button>
+      <button id="endStage"><svg viewBox="0 0 32 32"><path d="M3 20C1 9 31 9 29 20Q29 21 27 21L22 20 21 16Q16 15 11 16L10 20 5 21Q3 21 3 20"/></svg>End</button>
+      <button id="showPad"><svg viewBox="0 0 32 32"><circle cx="8" cy="8" r="3"/><circle cx="8" cy="16" r="3"/><circle cx="8" cy="24" r="3"/><circle cx="16" cy="8" r="3"/><circle cx="16" cy="16" r="3"/><circle cx="16" cy="24" r="3"/><circle cx="24" cy="8" r="3"/><circle cx="24" cy="16" r="3"/><circle cx="24" cy="24" r="3"/></svg>Keypad</button>
+    </div>
+  </div>
   <div id="keypadPage">
   <input id="number" type="tel" aria-label="Phone number" autocomplete="off" maxlength="34">
   <div id="dial"></div>
@@ -283,12 +296,14 @@
     <div data-app="notes"><label>Show folder names<input type="checkbox" id="showFolders" checked></label></div>
     <div data-app="phone">
       <label>Keypad tones<input type="checkbox" id="keyTones" checked></label>
+      <label>Simulate calls<input type="checkbox" id="simulateCalls" checked></label>
+      <p>Simulation shows the entered digits without placing a call. Turn it off for real calls.</p>
       <div id="performancePhone">
         <h3>Performance call</h3>
         <label for="performanceNumber">Phone number to use</label>
         <input id="performanceNumber" type="tel" maxlength="32" placeholder="Enter phone number" autocomplete="off">
         <label>Share number with App Clip<input type="checkbox" id="sharePerformancePhone"></label>
-        <p>Call shows this number for confirmation while the keypad keeps the entered digits. Clear the number for normal dialing.</p>
+        <p>For real calls, Call shows this number for confirmation while the keypad keeps the entered digits. Clear the number for normal dialing.</p>
         <p id="phoneError" role="alert"></p>
       </div>
     </div>
@@ -328,7 +343,7 @@
   <p>The keypad digits are for display only.</p>
   <footer><button id="cancelCall">Cancel</button><button id="confirmCall">Call</button></footer>
 </dialog>
-<script src="phone.js?v=phoneforce1"></script>
+<script src="phone.js?v=stage2"></script>
 <script src="camera.js"></script>
 <section hidden id="clock" aria-label="Clock">
   <div class="clockPage" id="world">
@@ -381,5 +396,5 @@
 <script src="remote-quit.js?v=remember1"></script>
 <script src="live.js?v=quit1"></script>
 <script src="homescreen.js?v=original1"></script>
-<script src="preferences.js?v=phoneforce1"></script>
+<script src="preferences.js?v=stage2"></script>
 </body></html>
