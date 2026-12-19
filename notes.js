@@ -319,6 +319,7 @@ if(composeOnly){
    await pending
    if(!failed && current===draft && !$('editor').hidden){
     finish()
+    AuraKit.haptics.tap()
     parent.postMessage('notes:home',location.origin)
    }
   },500)

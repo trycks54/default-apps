@@ -503,6 +503,10 @@
         }, 450);
       }
     });
+    const historyButton = $('#calc [aria-label="Calculation history"][popovertarget="calcHistory"]');
+    historyButton.style.webkitTouchCallout = 'none';
+    historyButton.oncontextmenu = event => event.preventDefault();
+    holdCalculatorButton(historyButton, () => !document.hidden, shrinkHome, 500);
     // Pick the tab before the opening animation, without resetting a running watch.
     $(icons.clock).addEventListener('click', () => {
       $('#clock nav [data-page="stopwatch"]').click();
@@ -557,6 +561,9 @@
   });
   function onHold(key, allowed, run) {
     const button = $('#keys button[aria-label="' + key + '"]');
+    holdCalculatorButton(button, allowed, run, 600);
+  }
+  function holdCalculatorButton(button, allowed, run, delay) {
     let timer, consumed = false;
     const cancel = () => clearTimeout(timer);
     window.addEventListener('pointerdown', cancel, true);
@@ -573,7 +580,7 @@
         if (active !== 'calc' || transition || sheet.open || value !== initial || !allowed()) return;
         consumed = true;
         run();
-      }, 600);
+      }, delay);
     };
     button.onpointerup = button.onpointercancel = button.onlostpointercapture = cancel;
     button.addEventListener('click', e => {
