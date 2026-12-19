@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Default Apps</title>
-<link rel="stylesheet" href="style.css?v=clipcamera2">
+<link rel="stylesheet" href="style.css?v=launcher1">
 <link rel="stylesheet" href="camera.css?v=toolbar1">
 <body>
 <div id="appStatus" aria-hidden="true">
@@ -129,6 +129,7 @@
   <img src="home.png?v=clock1" alt="Home screen" draggable="false">
   <time id="statusTime"></time>
   <button id="openClock" aria-label="Clock"><svg viewBox="0 0 200 200" preserveAspectRatio="none" aria-hidden="true"></svg></button>
+  <button hidden id="openPhotos" aria-label="Photos"></button>
   <button id="openNotes" aria-label="Notes"></button>
   <button id="openPhone" aria-label="Phone"></button>
   <button id="openCalculator" aria-label="Calculator"></button>
@@ -173,9 +174,28 @@
 <dialog id="generalSettings" class="passwordSheet" aria-labelledby="generalTitle">
   <form>
     <h2 id="generalTitle">General Settings</h2>
+    <button id="launcherSettings" type="button">App Launcher <span>Photos ›</span></button>
     <label>Set App Clip password<input type="password" autocomplete="new-password" required maxlength="128"></label>
     <label>Confirm password<input type="password" autocomplete="new-password" required maxlength="128"></label>
     <p>Used to reopen Apps from the flashlight. Connect the App Clip to sync changes.</p>
+    <small role="status"></small>
+    <footer><button type="button">Cancel</button><button type="submit">Save</button></footer>
+  </form>
+</dialog>
+<dialog id="launcher" class="passwordSheet" aria-labelledby="launcherTitle">
+  <form>
+    <h2 id="launcherTitle">App Launcher</h2>
+    <label>Photos icon
+      <select id="launchMode">
+        <option value="off">Off</option>
+        <option value="shortcut">Apple Shortcut</option>
+        <option value="link">App link</option>
+      </select>
+    </label>
+    <label id="launchField" hidden><span></span>
+      <input id="launchValue" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-describedby="launchHelp">
+    </label>
+    <p id="launchHelp"></p>
     <small role="status"></small>
     <footer><button type="button">Cancel</button><button type="submit">Save</button></footer>
   </form>
@@ -318,5 +338,5 @@
 <script src="datetime.js?v=time1"></script>
 <script src="apps.js?v=awake1"></script>
 <script src="live.js?v=glitch1"></script>
-<script src="preferences.js?v=clipcamera2"></script>
+<script src="preferences.js?v=launcher1"></script>
 </body></html>

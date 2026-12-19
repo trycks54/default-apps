@@ -279,6 +279,64 @@
   let localOverride = false, lastHostForce;
   const forceControls = [volume, equals, ...fields.querySelectorAll('input,select')];
   const general = $('#generalSettings'), unlock = $('#clipUnlock');
+  const launcher = $('#launcher'), photos = $('#openPhotos');
+  const launchMode = $('#launchMode'), destination = $('#launchValue');
+  let assignment = load('photosLauncher');
+  function launchURL(setting) {
+    const value = setting?.value;
+    if (typeof value !== 'string' || !value.trim()) return '';
+    if (setting.mode === 'shortcut') return 'shortcuts://run-shortcut?name=' + encodeURIComponent(value);
+    if (setting.mode !== 'link' || !/^[a-z][a-z0-9+.-]*:\/\//i.test(value) || /\s/.test(value)) return '';
+    try {
+      const url = new URL(value);
+      if (/^(javascript|data|file|blob|about|http|vbscript|intent|filesystem):$/.test(url.protocol)) return '';
+      return url.href;
+    } catch { return ''; }
+  }
+  function updateLauncher() {
+    const shortcut = launchMode.value === 'shortcut';
+    $('#launchField').hidden = launchMode.value === 'off';
+    $('#launchField span').textContent = shortcut ? 'Shortcut name' : 'App URL';
+    destination.placeholder = shortcut ? 'Open My App' : 'whatsapp://';
+    $('#launchHelp').textContent = launchMode.value === 'off' ? 'The Photos icon has no assignment.' :
+      shortcut ? 'In Shortcuts, create a shortcut with the Open App action. Choose the app, then enter the exact shortcut name here.' :
+      'Enter a trusted app URL or HTTPS universal link. HTTPS links may open a website.';
+    launcher.querySelector('small').textContent = '';
+  }
+  launchMode.onchange = () => {
+    destination.value = assignment?.mode === launchMode.value ? assignment.value : '';
+    updateLauncher();
+  };
+  $('#launcherSettings').onclick = () => {
+    launchMode.value = launchURL(assignment) ? assignment.mode : 'off';
+    launchMode.onchange();
+    launcher.showModal();
+  };
+  launcher.querySelector('button[type=button]').onclick = () => launcher.close();
+  launcher.querySelector('form').onsubmit = event => {
+    event.preventDefault();
+    const next = {mode:launchMode.value, value:destination.value.trim()};
+    const message = launcher.querySelector('small');
+    if (next.mode !== 'off' && !launchURL(next)) {
+      message.textContent = next.mode === 'shortcut' ? 'Enter a shortcut name.' : 'Enter an app link such as whatsapp:// or https://example.com.';
+      return;
+    }
+    try {
+      // Launcher targets belong to this device and stay out of paired settings.
+      if (next.mode === 'off') localStorage.removeItem(prefix+'photosLauncher');
+      else localStorage.setItem(prefix+'photosLauncher', JSON.stringify(next));
+    } catch {
+      message.textContent = 'Could not save the assignment on this device.';
+      return;
+    }
+    assignment = next;
+    photos.hidden = !launchURL(next);
+    launcher.close();
+  };
+  photos.onclick = () => {
+    const url = launchURL(assignment);
+    if (canConfigure && url) location.assign(url);
+  };
   let verifier = load('clipVerifier');
   async function derive(password, salt) {
     const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
@@ -288,7 +346,7 @@
     return btoa(String.fromCharCode(...new Uint8Array(bytes)));
   }
   for (const dialog of [general, unlock]) {
-    dialog.querySelector('button[type=button]').onclick = () => dialog.close();
+    dialog.querySelector('footer button[type=button]').onclick = () => dialog.close();
     dialog.onclose = () => {
       dialog.querySelector('form').reset();
       dialog.querySelector('small').textContent = '';
@@ -554,6 +612,7 @@
     frame.src = frame.dataset.src + (env.appClip ? '&mode=compose' : '');
     supportsVolume = !!env.caps?.volumeButtons;
     canConfigure = !env.appClip;
+    photos.hidden = !canConfigure || !launchURL(assignment);
     if (env.appClip) {
       showPicker();
       applyShared(load('clip'), true);

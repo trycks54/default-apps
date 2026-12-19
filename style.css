@@ -333,3 +333,9 @@ body.photo-preview #appStatus{display:flex}
 .passwordSheet footer{display:flex;justify-content:space-between;margin-top:14px}
 .passwordSheet button{min-height:44px;color:#ffab43;font-weight:600}
 .passwordSheet button:disabled{opacity:.45}
+
+#openPhotos{left:30%;top:31.7%;height:9.7%}
+#generalSettings,#launcher{overflow:auto;touch-action:pan-y}
+#generalSettings #launcherSettings{display:flex;align-items:center;justify-content:space-between;width:100%;padding:12px;border-radius:12px;background:#323235;color:white}
+#launcherSettings span{color:#ffab43;font-weight:400}
+#launchMode{display:block;margin-top:6px;width:100%;padding:12px;font-size:17px;color:white;background:#323235;border:0;border-radius:12px}
