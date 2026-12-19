@@ -537,6 +537,13 @@
       const button = $(icons[id]);
       button.append(names[id]);
       list.append(button);
+      if (id === 'camera') {
+        const clipCamera = document.createElement('button');
+        clipCamera.id = 'openCameraClip';
+        clipCamera.textContent = 'Camera Clip';
+        clipCamera.onclick = () => location.assign('camera-clip.html' + location.search);
+        list.append(clipCamera);
+      }
     }
     setupFlashlight();
     home.setAttribute('aria-label','Return to app picker');

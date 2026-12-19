@@ -86,6 +86,11 @@ function setupLive(link, clip) {
       link.send(channel + '.refresh', true);
     }
     link.onSync(refresh);
+    link.onMessage('camera.upload.v1', result => {
+      if (receiver.hidden || document.hidden || typeof result?.ok !== 'boolean') return;
+      hint(result.ok ? 'Photo uploaded successfully' : 'Photo upload failed');
+      if (result.ok) AuraKit.haptics.success();
+    });
     link.onMessage(channel + '.status', (message, from) => {
       if (receiver.hidden || (peer != null && peer !== from)) return;
       clearTimeout(ackTimer);
