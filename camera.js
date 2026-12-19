@@ -231,10 +231,6 @@ function setupCamera(){
   $('#portrait').onclick=()=>$('#grid').classList.toggle('off');
   $('#cameraTools').onclick=()=>{tools.hidden=!tools.hidden;};
   $('#thumbnail').onclick=()=>capturedAt?showPreview():$('#photoInput').click();
-  $('#openCameraClip').onclick=()=>{
-    tools.hidden=true;
-    location.assign('camera-clip.html'+location.search);
-  };
   $('#choose').onclick=()=>$('#photoInput').click();
   for(const input of document.querySelectorAll('#camera input[type=file]')) input.onchange=async()=>{
     const file=input.files[0];
