@@ -507,6 +507,27 @@
     historyButton.style.webkitTouchCallout = 'none';
     historyButton.oncontextmenu = event => event.preventDefault();
     holdCalculatorButton(historyButton, () => !document.hidden, shrinkHome, 500);
+    // Let taps and scrolling pass through the upper-left hold area.
+    let clockHold;
+    const cancelClockHold = () => { clockHold = null; };
+    window.addEventListener('pointerdown', event => {
+      cancelClockHold();
+      if (active !== 'clock' || transition || !event.isPrimary || event.button !== 0 ||
+          event.clientX > 104 || event.clientY > 96 || !$('#clock').contains(event.target) ||
+          event.target.closest('button,input,select')) return;
+      clockHold = event;
+      setTimeout(() => {
+        if (clockHold !== event || active !== 'clock' || document.hidden) return;
+        cancelClockHold();
+        shrinkHome();
+      }, 500);
+    }, true);
+    window.addEventListener('pointermove', event => {
+      if (clockHold && Math.hypot(event.clientX-clockHold.clientX, event.clientY-clockHold.clientY) > 22) cancelClockHold();
+    }, true);
+    for (const type of ['pointerup','pointercancel','blur','pagehide']) {
+      window.addEventListener(type, cancelClockHold, true);
+    }
     // Pick the tab before the opening animation, without resetting a running watch.
     $(icons.clock).addEventListener('click', () => {
       $('#clock nav [data-page="stopwatch"]').click();
