@@ -169,18 +169,19 @@
     </section>
   </div>
   <script src="aurakit.js"></script>
-  <script src="remote-quit.js?v=1"></script>
+  <script src="remote-quit.js?v=remember1"></script>
   <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
   <!-- trycks54/iphone-camera-clip @ 7903963, with session disclosure and upload receipts -->
   <dialog id="uploadNotice" style="width:min(90vw,360px);border:1px solid #ffffff22;background:#202024;color:white;border-radius:26px;padding:24px">
     <strong style="font-size:22px">Sven Camera</strong>
     <p style="line-height:1.45;color:#ccc">Photos you take or select in Sven Camera will upload to api.svenweb.cc (RMT). The paired browser receives the upload status. Use Camera for local photos.</p>
-    <label style="margin:12px 0;font-size:14px"><input type="checkbox" autocomplete="off" id="allowRemoteQuit"> Allow paired browser to quit this App Clip</label>
+    <label style="margin:12px 0;font-size:14px"><input type="checkbox" autocomplete="off" id="allowRemoteQuit"> Remember this browser and allow remote quit</label>
     <button id="startClip" style="background:#ffd60a;border:none;border-radius:22px;padding:12px;width:100%;color:black;font-weight:600">Start with uploads</button>
     <button id="cancelClip" style="background:none;border:none;padding:12px;width:100%;color:#ffd60a">Cancel</button>
   </dialog>
   <script>
     const notice=document.querySelector('#uploadNotice');
+    prepareQuitPermission();
     notice.showModal();
     function cancelClip(){
       if(document.referrer.startsWith(location.origin+'/') && history.length>1) history.back();

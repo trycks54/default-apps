@@ -632,7 +632,7 @@
         const clipCamera = document.createElement('button');
         clipCamera.id = 'openCameraClip';
         clipCamera.textContent = 'Sven Camera';
-        clipCamera.onclick = () => location.assign('camera-clip.html' + location.search);
+        clipCamera.onclick = () => location.assign('camera-clip.html' + (location.search || '?v=remember1'));
         list.append(clipCamera);
       }
     }
@@ -665,7 +665,8 @@
     if (!env.available || !(env.browser || env.appClip)) return;
     const link = AuraKit.link({rememberRoom:false, urlParams:false});
     setupLive(link, env.appClip);
-    if (env.appClip) installRemoteQuit(link, env);
+    if (env.appClip) prepareQuitPermission();
+    installRemoteQuit(link, env);
     const channel = 'default-apps.preferences.v1';
     if (env.appClip) {
       link.onMessage(channel, values => applyShared(values));
