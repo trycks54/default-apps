@@ -31,7 +31,7 @@ svg{width:22px;height:22px;vertical-align:middle;fill:none;stroke:currentColor;s
 #actions{display:flex;width:min(82vw,320px);margin-top:clamp(8px,3dvh,32px);justify-content:space-between}
 #actions button{min-width:65px;font-weight:500}
 #erase{margin-left:auto}
-#mirror{color:#aaa;font-size:12px;font-weight:600}
+#mirror{width:7px;height:7px;flex:none;border-radius:50%;background:#999}
 </style>
 <link rel="stylesheet" href="notes.css?v=keys2">
 <section id="gate" class="ak">
@@ -68,7 +68,7 @@ svg{width:22px;height:22px;vertical-align:middle;fill:none;stroke:currentColor;s
 <section id="editor" hidden>
 <header>
 <button class="glass" id="back" aria-label="Notes"></button>
-<span hidden id="mirror" title="Live from App Clip">Live</span>
+<span hidden id="mirror" role="img" aria-label="Live from App Clip" title="Live from App Clip"></span>
 <div class="glass"><button id="share" aria-label="Share"></button><button class="more" popovertarget="actionsMenu" aria-label="Note options"></button></div>
 <button class="glass" id="done" aria-label="Done"></button>
 </header>
