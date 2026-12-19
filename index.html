@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Default Apps</title>
-<link rel="stylesheet" href="style.css?v=notesback1">
+<link rel="stylesheet" href="style.css?v=smith1">
 <link rel="stylesheet" href="homescreen.css?v=wallfit1">
 <link rel="stylesheet" href="calling.css?v=1">
 <link rel="stylesheet" href="camera.css?v=toolbar1">
@@ -123,6 +123,7 @@
   </section>
   <div id="clipPicker" hidden>
     <div id="clipApps"></div>
+    <label hidden id="smithConsent" style="font-size:14px;line-height:1.35;padding:8px"><input type="checkbox"> Also send live entries to the paired browser’s MysterSmith cloud account for storage this session</label>
     <button hidden id="startLive" aria-describedby="sharingInfo">Share live with Aura Browser</button>
     <button type="button" id="shareDetails" popovertarget="sharingInfo" aria-label="What is shared?">ⓘ</button>
     <small popover id="sharingInfo">Shares calculator fields, dialed numbers, text typed in unlocked notes and clock inputs. New Notes can show live text. Aura keeps each three-second Notes pause on screen until sharing stops or the display closes. Allows remote remainder control and routine saving. Tap LIVE to stop.</small>
@@ -186,9 +187,19 @@
 </section>
 <script src="aurakit.js"></script>
 <iframe id="notes" title="Notes" data-src="notes.html?v=dot1" hidden></iframe>
+<dialog class="passwordSheet" id="smithSettings" aria-labelledby="smithTitle">
+  <form>
+    <h2 id="smithTitle">MysterSmith</h2>
+    <p>Send new Calculator entries, unlocked Notes edits and approved App Clip live text (including dialed numbers and clock entries) to your cloud TextBuffer. Your key clears on reload.</p>
+    <label>API key<input id="smithKey" type="password" autocomplete="off" required></label>
+    <small id="smithStatus" role="status">Off</small>
+    <footer><button type="button" onclick="this.closest('dialog').close()">Close</button><button type="button" id="smithStop">Stop</button><button>Enable</button></footer>
+  </form>
+</dialog>
 <dialog id="generalSettings" class="passwordSheet" aria-labelledby="generalTitle">
   <form>
     <h2 id="generalTitle">General Settings</h2>
+    <button type="button" id="smithOpen" hidden>MysterSmith · Off</button>
     <button id="launcherSettings" type="button">App Launcher <span>Photos ›</span></button>
     <button type="button" id="editHome">Home Screen <span>Customize ›</span></button>
     <label>Set App Clip password<input type="password" autocomplete="new-password" required maxlength="128"></label>
@@ -402,7 +413,8 @@
 <script src="datetime.js?v=time1"></script>
 <script src="apps.js?v=awake1"></script>
 <script src="remote-quit.js?v=remember1"></script>
-<script src="live.js?v=quit1"></script>
+<script src="mystersmith.js"></script>
+<script src="live.js?v=smith1"></script>
 <script src="homescreen.js?v=original1"></script>
 <script src="preferences.js?v=notesback1"></script>
 </body></html>

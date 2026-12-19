@@ -21,6 +21,8 @@ function enableReceiver() {
 function setupLive(link, clip) {
   const channel = 'default-apps.live.v1';
   if (!clip) {
+    $('#smithOpen').hidden = false;
+    setupMysterSmith(link, channel);
     const receiver = $('#receiver');
     const output = receiver.firstElementChild;
     const status = receiver.querySelector('small');
@@ -211,6 +213,7 @@ function setupLive(link, clip) {
     return;
   }
 
+  const consent = $('#smithConsent input');
   const start = $('#startLive'), stop = $('#stopLive');
   let pending, latest = '', summary = '';
   link.onMessage(channel + '.refresh', () => {
@@ -229,6 +232,7 @@ function setupLive(link, clip) {
   });
   function update() {
     start.hidden = !link.connected || !stop.hidden;
+    $('#smithConsent').hidden = start.hidden;
   }
   const notes = $('#notes');
   function syncNotesSharing() {
@@ -240,12 +244,16 @@ function setupLive(link, clip) {
     pending = null;
     latest = summary = '';
     if (!stop.hidden && link.connected) link.send(channel, null);
+    if (consent.checked && !stop.hidden && link.connected) link.send(channel + '.smith', null);
+    consent.checked = false;
     stop.hidden = true;
     syncNotesSharing();
     update();
   }
   start.onclick = () => {
     if (!link.connected || document.hidden) return;
+    stop.textContent = consent.checked ? "Aura + MysterSmith · Stop" : "Aura · Stop";
+    stop.ariaLabel = stop.textContent;
     stop.hidden = false;
     syncNotesSharing();
     link.send(channel, '');
@@ -263,6 +271,7 @@ function setupLive(link, clip) {
     if (stop.hidden || active !== app || !link.connected) return;
     // An empty Notes draft clears only the live line. Null ends the session.
     latest = (text || app === 'notes') ? title + '\n\n' + text.slice(-3000) : '';
+    if (consent.checked && latest) link.send(channel + '.smith', latest);
     // Flush the latest value regularly even when input never pauses.
     if (pending != null) return;
     pending = setTimeout(() => {
