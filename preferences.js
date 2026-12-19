@@ -106,7 +106,30 @@
     renderWatchMode();
   };
   // Sync the library separately from the editable picker controls.
-  const settings = [...sheet.querySelectorAll('input,select')].filter(input => !input.closest('#forcePresets'));
+  const phoneField = $('#performanceNumber'), sharePhone = $('#sharePerformancePhone');
+  const validPhone = value => typeof value === 'string' && /^\+?\d{7,15}$/.test(value);
+  let phonePlan = load('phonePlan');
+  if (!validPhone(phonePlan?.number)) phonePlan = {number:'', share:false};
+  function setPhoneTarget(value) {
+    const number = validPhone(value) ? value : '';
+    if ($('#phone').dataset.performanceNumber !== number) $('#performanceCall').close();
+    $('#phone').dataset.performanceNumber = number;
+  }
+  function savePhonePlan() {
+    const number = phoneField.value.replace(/[\s().-]/g,'');
+    if (phoneField.value.trim() && !validPhone(number)) {
+      $('#phoneError').textContent = 'Enter 7–15 digits with an optional leading +.';
+      return false;
+    }
+    const plan = {number, share:!!number && sharePhone.checked};
+    try { localStorage.setItem(prefix+'phonePlan', JSON.stringify(plan)); }
+    catch { $('#phoneError').textContent = 'Could not save this number.'; return false; }
+    phonePlan = plan;
+    setPhoneTarget(number);
+    publish('performanceNumber',plan.share ? number : '');
+    return true;
+  }
+  const settings = [...sheet.querySelectorAll('input,select')].filter(input => !input.closest('#forcePresets,#performancePhone'));
   const presetList = $('#presetList'), presetName = $('#presetName'), status = $('#presetStatus');
   const watchInputs = [$('#watchForce'), $('#watchDelay'), mode, ...slots];
   const storedPresets = load('stopwatchPresets');
@@ -204,6 +227,11 @@
 
   function openPreferences() {
     if (!canConfigure) return;
+    if (active === 'phone') {
+      phoneField.value = phonePlan.number;
+      sharePhone.checked = phonePlan.share;
+      $('#phoneError').textContent = '';
+    }
     $('#prefTitle').textContent = names[active] + ' Settings';
     for (const panel of sheet.querySelectorAll('[data-app]')) panel.hidden = panel.dataset.app !== active;
     $('#cameraGrid').checked = !$('#grid').classList.contains('off');
@@ -268,6 +296,7 @@
   picker.addEventListener('showChoices', showChoices);
   sheet.querySelector('form').onsubmit = e => {
     e.preventDefault();
+    if (active === 'phone' && !savePhonePlan()) return;
     const before = JSON.stringify(forcePlan);
     if (active === 'calc') applyCalculatorSettings();
     if (active === 'clock') saveWatch();
@@ -411,7 +440,8 @@
     finally { button.disabled = false; }
   };
   function snapshot() {
-    const values = {clipVerifier:verifier, grouping, stopwatchPresets:presets, watchActiveIndex:activeIndex, watchSelection};
+    const performanceNumber = canConfigure ? (phonePlan.share ? phonePlan.number : '') : $('#phone').dataset.performanceNumber;
+    const values = {performanceNumber, clipVerifier:verifier, grouping, stopwatchPresets:presets, watchActiveIndex:activeIndex, watchSelection};
     for (const input of settings) {
       values[input.id] = input.type === 'checkbox' ? input.checked : input.value;
     }
@@ -424,6 +454,7 @@
   // Only share committed preferences. Private app content stays on this device.
   function applyShared(values, cached = false) {
     if (!values || typeof values !== 'object') return;
+    setPhoneTarget(values.performanceNumber);
     const incoming = values.clipVerifier;
     if (incoming && Array.isArray(incoming.salt) && incoming.salt.length === 16 && typeof incoming.hash === 'string') {
       verifier = incoming;
@@ -645,6 +676,7 @@
     frame.src = frame.dataset.src + (env.appClip ? '&mode=compose' : '');
     supportsVolume = !!env.caps?.volumeButtons;
     canConfigure = !env.appClip;
+    if (canConfigure) setPhoneTarget(phonePlan.number);
     if (canConfigure) {
       for (const [url, name] of appPresets) $('#appPresets').append(new Option(name, url));
       photos.hidden = !launchURL(assignment);

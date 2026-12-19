@@ -21,8 +21,7 @@
     }
     number.dispatchEvent(new Event('dialchange'));
     erase.hidden = !digits;
-    if (/\d/.test(digits)) call.href = 'tel:' + digits.replaceAll('#', '%23');
-    else call.removeAttribute('href');
+    call.disabled = !/\d/.test(digits);
     const length = Math.max(1, display.length);
     number.style.fontSize = `min(${Math.min(8.37, 150 / length)}vw, 5dvh, ${780 / length}px)`;
   }
@@ -101,9 +100,27 @@
     el.onclick = action;
     return el;
   };
-  document.querySelector('#call').addEventListener('click', event => {
-    if (event.currentTarget.hasAttribute('href')) recent.add(field.value.replace(/[() ]/g, ''));
-  });
+  const confirmation = document.querySelector('#performanceCall');
+  const destination = document.querySelector('#callDestination');
+  function dial(value) {
+    recent.add(value);
+    location.assign('tel:' + value.replaceAll('#', '%23'));
+  }
+  document.querySelector('#call').onclick = () => {
+    const entered = field.value.replace(/[() ]/g, '');
+    if (!/\d/.test(entered)) return;
+    const target = document.querySelector('#phone').dataset.performanceNumber;
+    if (!target) return dial(entered);
+    destination.textContent = target;
+    confirmation.showModal();
+  };
+  document.querySelector('#cancelCall').onclick = () => confirmation.close();
+  document.querySelector('#confirmCall').onclick = () => {
+    const target = destination.textContent;
+    confirmation.close();
+    if (target === document.querySelector('#phone').dataset.performanceNumber && /^\+?\d{7,15}$/.test(target)) dial(target);
+  };
+  window.addEventListener('pagehide', () => confirmation.close());
   function showTab(index) {
     tabs.forEach((tab,i)=>tab.setAttribute('aria-pressed',String(index===i)));
     document.querySelector('#keypadPage').hidden = index!==3;

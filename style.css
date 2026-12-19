@@ -341,3 +341,8 @@ body.photo-preview #appStatus{display:flex}
 #homeScreen #shareDetails{position:static;width:44px;height:44px;color:#80c3ff;font-size:20px;vertical-align:middle}
 #startLive[hidden]+#shareDetails{display:none}
 #sharingInfo{width:min(88vw,340px);padding:20px;border-radius:18px;background:#242427;color:white;font-size:15px;line-height:1.45;border:1px solid #ffffff30;text-align:left}
+
+#preferences #performanceNumber{width:100%;font-size:17px;padding:12px;border:0;border-radius:12px;color:white;background:#323235;user-select:text;-webkit-user-select:text}
+#preferences #phoneError{color:#ff8982}
+#callDestination{display:block;font-size:22px;overflow-wrap:anywhere}
+#performanceCall #confirmCall{color:#44dc70}
