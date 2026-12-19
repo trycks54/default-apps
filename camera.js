@@ -8,7 +8,6 @@ function setupCamera(){
   const shutterSound=new Audio('assets/iphone-camera-shutter.mp3');
   shutterSound.volume=.18;
   const tools=$('#options');
-  const cards=setupCardChange(video,tools);
   function status(text,kind=''){
     $('#status').textContent=text;
     $('#status').dataset.kind=kind;
@@ -198,7 +197,7 @@ function setupCamera(){
     ctx.save();
     ctx.translate(photo.width/2,photo.height/2);
     if(live && document.body.classList.contains('front-camera-active')) ctx.scale(-1,1);
-    ctx.drawImage(live ? cards.frame() : source,-w*scale/2,-h*scale/2,w*scale,h*scale);
+    ctx.drawImage(source,-w*scale/2,-h*scale/2,w*scale,h*scale);
     ctx.restore();
     const thumb=new Image();
     thumb.alt='Latest photo';
@@ -246,7 +245,6 @@ function setupCamera(){
   return {
     open:startCamera,
     close(){
-      cards.close();
       dismiss(false);
       tools.hidden=true;
       stream?.getTracks().forEach(track=>track.stop());
