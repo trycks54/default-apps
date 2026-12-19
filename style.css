@@ -273,8 +273,6 @@ body.photo-preview #appStatus{display:flex}
 #screenSample{height:15dvh;display:grid;place-items:center;background-color:black;border-radius:16px;font-size:20px}
 #screenOptions #removeWallpaper{float:right;color:#ff6961}
 #screenWarning{display:block;clear:both;color:#ffb369}
-#stopLive:not([hidden]){position:fixed;top:max(6dvh,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:40;min-height:44px;padding:0 10px;color:#ff8187;font-size:12px;font-weight:700}
-#stopLive span{background:#30171c;border-radius:16px;padding:5px 10px;pointer-events:none}
 
 #infoPosition{font:inherit;color:white;background:#323235;border:none;border-radius:10px;padding:9px}
 #screenSample{padding:8px;min-height:88px}
